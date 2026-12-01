@@ -1,0 +1,130 @@
+{
+  "_comment": "Every lesson in the app. A lesson is one entry here plus one scene; see scripts/core/lesson_catalog.gd for the fields and the README for how to add one. Ids are stable: saves and the backend use them.",
+  "schema_version": 1,
+  "messages": {
+    "intro": "{goal}",
+    "next": "Next: {step}. {hint}",
+    "ask": "{hint}",
+    "step_done": "Yes! {why}",
+    "wrong_object": "The {object} doesn't go in the {zone}. {hint}",
+    "wrong_fit": "{problem} {hint}",
+    "too_early": "Not yet. First: {missing}. {hint}",
+    "lesson_done": "You finished {title}. Score {score}, time {time}, mistakes {mistakes}."
+  },
+  "lessons": [
+    {
+      "id": "computers.assembly",
+      "title": "Build a computer",
+      "subject": "computers",
+      "description": "Put a real PC together, part by part, and learn what each part does.",
+      "scene": "res://lessons/computers/assembly/assembly.tscn",
+      "intro": [
+        "Build this computer inside its case. Every part has a job.",
+        "Grab a part and drop it where it belongs. Your tutor explains each step, and why a part doesn't fit."
+      ],
+      "goal": "Mount the motherboard, then add the CPU, memory, storage, graphics card and power supply.",
+      "learned": [
+        "The motherboard connects every part so they can talk to each other.",
+        "The CPU runs the instructions. It only fits a board with the same socket.",
+        "RAM holds what the computer is working on right now. DDR4 and DDR5 don't mix.",
+        "The SSD keeps files when the power is off.",
+        "The graphics card draws the picture, and the power supply feeds every part."
+      ],
+      "score": {"start": 100, "per_mistake": 10, "per_hint": 0, "min": 0},
+      "objects": {
+        "Motherboard": {"type": "motherboard", "name": "B650 motherboard", "spec": {"socket": "AM5", "ram": "DDR5"}},
+        "Cpu": {"type": "cpu", "name": "Ryzen 5 7600 CPU", "spec": {"socket": "AM5"}},
+        "CpuOld": {"type": "cpu", "name": "Core i5-6500 CPU", "spec": {"socket": "LGA1151"}},
+        "Ram": {"type": "ram", "name": "DDR5 memory", "spec": {"ram": "DDR5"}},
+        "RamOld": {"type": "ram", "name": "DDR4 memory", "spec": {"ram": "DDR4"}},
+        "Ssd": {"type": "storage", "name": "M.2 SSD", "spec": {"bus": "m2"}},
+        "Gpu": {"type": "gpu", "name": "RTX 4060 Ti graphics card"},
+        "Psu": {"type": "psu", "name": "850 W power supply", "spec": {"watts": 850}}
+      },
+      "rules": {
+        "cpu_socket": {
+          "field": "socket",
+          "with": "motherboard",
+          "message": "That's the {object.name}. Its socket is {object.socket}, and this motherboard's socket is {other.socket}, so its contacts and notches don't match."
+        },
+        "ram_type": {
+          "field": "ram",
+          "with": "motherboard",
+          "message": "That's {object.ram} memory, and this board takes {other.ram}. The notch is in a different place, so it can't go in."
+        }
+      },
+      "steps": [
+        {
+          "id": "computers.assembly.place_board",
+          "title": "Mount the motherboard",
+          "type": "place",
+          "zone": "Case/BoardTray",
+          "zone_name": "motherboard tray",
+          "accepts": "motherboard",
+          "hint": "Pick up the motherboard, the big board, and lower it onto the tray in the case.",
+          "why": "The motherboard connects every other part, so in this lesson it goes in first."
+        },
+        {
+          "id": "computers.assembly.install_cpu",
+          "title": "Install the CPU",
+          "type": "place",
+          "zone": "Motherboard/CpuSocket",
+          "zone_name": "CPU socket",
+          "accepts": "cpu",
+          "requires": ["computers.assembly.place_board"],
+          "rule": "cpu_socket",
+          "hint": "Find the CPU that matches the board's AM5 socket and set it into the square socket.",
+          "why": "The CPU is the brain: it runs every instruction of every program."
+        },
+        {
+          "id": "computers.assembly.install_ram",
+          "title": "Add the memory",
+          "type": "place",
+          "zone": "Motherboard/RamSlot",
+          "zone_name": "memory slot",
+          "accepts": "ram",
+          "requires": ["computers.assembly.place_board"],
+          "rule": "ram_type",
+          "hint": "This board takes DDR5. Push the DDR5 stick into the long slot beside the CPU.",
+          "why": "RAM holds what the CPU is working on right now. It's fast, and it empties when the power goes off."
+        },
+        {
+          "id": "computers.assembly.install_storage",
+          "title": "Add the storage",
+          "type": "place",
+          "zone": "Motherboard/M2Slot",
+          "zone_name": "M.2 slot",
+          "accepts": "storage",
+          "requires": ["computers.assembly.place_board"],
+          "hint": "The small flat stick is the M.2 SSD. It lies flat in the M.2 slot on the board.",
+          "why": "The SSD keeps the operating system, programs and files, even with the power off."
+        },
+        {
+          "id": "computers.assembly.install_gpu",
+          "title": "Install the graphics card",
+          "type": "place",
+          "zone": "Motherboard/PcieSlot",
+          "zone_name": "PCIe slot",
+          "accepts": "gpu",
+          "requires": ["computers.assembly.place_board"],
+          "hint": "The graphics card is the long card with two fans. Its gold edge goes into the long PCIe slot.",
+          "why": "The graphics card draws every frame you see on the screen."
+        },
+        {
+          "id": "computers.assembly.install_psu",
+          "title": "Mount the power supply",
+          "type": "place",
+          "zone": "Case/PsuBay",
+          "zone_name": "power supply bay",
+          "accepts": "psu",
+          "hint": "The heavy box with the big fan is the power supply. It goes in the bay next to the motherboard.",
+          "why": "The power supply turns wall power into the steady voltages every part needs."
+        }
+      ],
+      "tutor": {
+        "notes": "Audience: high school and community college students new to hardware. Explain what each part does in one or two plain sentences. When a part doesn't fit, say why (socket, memory type) before saying what to try.",
+        "done": "Every part is in: the board connects them, the CPU and memory run programs, the SSD stores them, the graphics card shows them and the power supply feeds them. Score {score}, time {time}, mistakes {mistakes}. A real build would add the CPU cooler and the cables next."
+      }
+    }
+  ]
+}
