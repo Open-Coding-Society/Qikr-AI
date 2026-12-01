@@ -25,6 +25,9 @@ signal removed(object, zone)
 @export var object_type: StringName = &""
 ## The name shown to students.
 @export var display_name: String = ""
+## Hide the "Name" tag once the object is in its place (it would float over
+## whatever it was put on).
+@export var hide_name_when_installed := false
 
 ## Everything the lesson data says about it (LessonCatalog.object_spec).
 var spec: Dictionary = {}
@@ -140,6 +143,9 @@ func install(zone: Area3D, at: Transform3D) -> void:
 	global_transform = at
 	is_installed = true
 	installed_zone = zone
+	var tag := get_node_or_null("Name") as Node3D
+	if tag and hide_name_when_installed:
+		tag.visible = false
 	installed.emit(self, zone)
 
 
@@ -149,5 +155,8 @@ func pull_out() -> void:
 	var zone := installed_zone
 	is_installed = false
 	installed_zone = null
+	var tag := get_node_or_null("Name") as Node3D
+	if tag:
+		tag.visible = true
 	if zone:
 		removed.emit(self, zone)

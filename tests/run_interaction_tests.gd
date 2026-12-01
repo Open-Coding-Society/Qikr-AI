@@ -39,7 +39,7 @@ func tests() -> Array:
 		_test_menu_from_data, _test_menu_progress, _test_tutor_panel, _test_success_screen,
 		_test_room, _test_main_scene,
 		_test_lesson_wires_data, _test_lesson_mistakes, _test_lesson_to_the_end, _test_lesson_hint_and_leave,
-		_test_lesson_path_effects_and_decoys, _test_lesson_reports_scene_problems,
+		_test_caption_and_markers, _test_lesson_path_effects_and_decoys, _test_lesson_reports_scene_problems,
 		_test_no_screen_ui, _test_theme_owns_the_colors]
 
 
@@ -371,13 +371,14 @@ func _test_vr_grabber() -> void:
 	check("a hand grabs the nearest object in reach", grabber.try_grab_with(right) == cube and grabber.holding_hand == right)
 	right.rotation.y = PI / 2.0
 	grabber._process(0.016)
-	check("the object turns with the wrist", absf(cube.global_rotation.y - PI / 2.0) < 0.01 and cube.global_position.distance_to(right.global_position) < 0.031, cube.global_rotation)
+	check("the object comes to the hand and turns with the wrist", absf(cube.global_rotation.y - PI / 2.0) < 0.01
+		and cube.global_position.is_equal_approx(right.global_position), cube.global_position)
 	right.rotation.y = 0.0
 	grabber._process(0.016)
 	check("one object at a time", grabber.try_grab_with(left) == null and not far.is_held)
-	right.global_position = Vector3(1.03, 1, 0)
+	right.global_position = Vector3(1.0, 1, 0)
 	grabber._process(0.016)
-	check("the object follows the hand, keeping its offset", cube.global_position.is_equal_approx(Vector3(1, 1, 0)), cube.global_position)
+	check("the object follows the hand", cube.global_position.is_equal_approx(Vector3(1, 1, 0)), cube.global_position)
 	await _settle()
 	grabber._on_released("trigger_click", left)
 	check("the other hand letting go changes nothing", grabber.held == cube)
@@ -660,9 +661,13 @@ func _test_lesson_mistakes() -> void:
 	var ball: GrabbableObject = scene.get_node("Ball")
 	_put(ball, scene.get_node("Table/TraySpot"))
 	await _settle()
-	check("a wrong object is a mistake", scene.runner.mistakes() == 1 and not ball.is_installed)
+	check("an object let go over a place meant for other things just goes home: not a mistake",
+		scene.runner.mistakes() == 0 and not ball.is_installed and ball.global_position.is_equal_approx(ball.home_transform.origin))
+	_put(ball, scene.get_node("Tray/CubeHole"))
+	await _settle()
+	check("the wrong one of its own choices is a mistake", scene.runner.mistakes() == 1 and not ball.is_installed)
 	check("...and the tutor explains, as a correction",
-		scene.last_message == "The ball doesn't go in the table. Put the tray on the table." and scene.tutor_panel.message_kind == "warn", scene.last_message)
+		scene.last_message == "The ball doesn't go in the square hole. The cube goes in the square hole." and scene.tutor_panel.message_kind == "warn", scene.last_message)
 	_put(cube, scene.get_node("Tray/CubeHole"))
 	await _settle()
 	check("too early is a mistake, and the tutor says what comes first",
@@ -679,7 +684,8 @@ func _test_lesson_mistakes() -> void:
 		scene.runner.mistakes() == 3 and scene.last_message == "The big cube is big; the blue tray is small. The cube goes in the square hole.", scene.last_message)
 	var mistakes: Array = scene.runner.result().step_results[1].mistakes
 	check("each mistake is kept with its kind and what happened",
-		mistakes.size() == 2 and mistakes[0].kind == "too_early" and mistakes[1].kind == "wrong_fit" and mistakes[1].detail == "big cube on square hole", mistakes)
+		mistakes.size() == 3 and mistakes[0].kind == "wrong_object" and mistakes[1].kind == "too_early" and mistakes[2].kind == "wrong_fit"
+		and mistakes[2].detail == "big cube on square hole", mistakes)
 
 
 func _test_lesson_to_the_end() -> void:
@@ -687,7 +693,7 @@ func _test_lesson_to_the_end() -> void:
 	await _settle()
 	var finished := []
 	scene.lesson_finished.connect(func(result) -> void: finished.append(result))
-	_put(scene.get_node("Ball"), scene.get_node("Table/TraySpot"))
+	_put(scene.get_node("Ball"), scene.get_node("Tray/CubeHole"))
 	_put(scene.get_node("Tray"), scene.get_node("Table/TraySpot"))
 	_put(scene.get_node("Cube"), scene.get_node("Tray/CubeHole"))
 	await _settle()
@@ -733,6 +739,29 @@ func _test_lesson_hint_and_leave() -> void:
 	check("pressing Leave twice doesn't save twice", saves.results(SORTING).size() == 1)
 
 
+func _test_caption_and_markers() -> void:
+	var scene := _path_scene()
+	var caption := Label3D.new()
+	caption.name = "Caption"
+	scene.add_child(caption)
+	scene.caption = caption
+	for node_name in ["A", "B"]:
+		var marker := MeshInstance3D.new()
+		marker.name = "Marker"
+		scene.get_node("Track/" + node_name).add_child(marker)
+	scene._update_guides()
+	await _settle()
+	var a_marker: Node3D = scene.get_node("Track/A/Marker")
+	var b_marker: Node3D = scene.get_node("Track/B/Marker")
+	check("once a group of places is reached, each of its markers shows", a_marker.visible and b_marker.visible)
+	_put(scene.get_node("Marble"), scene.get_node("Track/A"))
+	await _settle()
+	check("a place that is done loses its marker; the rest keep theirs", not a_marker.visible and b_marker.visible)
+	check("the caption carries the first sentence of what the tutor said", caption.text == "Yes!", caption.text)
+	check("first sentences are cut cleanly", LessonScene.first_sentence("Not the left dock. The right one has a flag.") == "Not the left dock."
+		and LessonScene.first_sentence("One line only") == "One line only" and LessonScene.first_sentence("Yes! A is the start.\n\nNext: B.") == "Yes!")
+
+
 func _test_lesson_path_effects_and_decoys() -> void:
 	var scene := _path_scene()
 	await _settle()
@@ -744,7 +773,8 @@ func _test_lesson_path_effects_and_decoys() -> void:
 	check("skipping ahead on the path is too early", scene.runner.mistakes() == 1 and scene.last_message.begins_with("Not yet. First: Roll to A."), scene.last_message)
 	_put(marble, scene.get_node("Dock/Left"))
 	await _settle()
-	check("a decoy does nothing while its step isn't the one to do", scene.runner.mistakes() == 1)
+	check("a decoy says too early just as the right place would, so it doesn't give itself away",
+		scene.runner.mistakes() == 2 and scene.last_message.begins_with("Not yet. First: Roll to B."), scene.last_message)
 	_put(marble, scene.get_node("Track/A"))
 	_put(marble, scene.get_node("Track/B"))
 	await _settle()
@@ -756,14 +786,14 @@ func _test_lesson_path_effects_and_decoys() -> void:
 	await _settle()
 	check("the right place and its decoys glow alike, so the glow gives nothing away",
 		scene.get_node("Dock/Right").is_highlighted() and scene.get_node("Dock/Left").is_highlighted())
-	check("now the decoy is a wrong_place mistake", scene.runner.mistakes() == 2
-		and scene.runner.result().step_results[2].mistakes[0].kind == "wrong_place", scene.runner.result().step_results[2])
+	check("now the decoy is a wrong_place mistake", scene.runner.mistakes() == 3
+		and scene.runner.result().step_results[2].mistakes[1].kind == "wrong_place", scene.runner.result().step_results[2])
 	check("...and the tutor names the place and gives the hint", scene.last_message == "Not the left dock. The right dock is the one with the flag.", scene.last_message)
 	_put(marble, scene.get_node("Dock/Right"))
 	await _settle()
 	check("the right place finishes the lesson", scene.runner.state == LessonRunner.State.DONE and marble.is_installed)
 	check("the last step's effect hides the node again", not flag.visible)
-	check("the score reflects both mistakes", saves.results(PATH)[0].score == 80, saves.results(PATH))
+	check("the score reflects the three mistakes", saves.results(PATH)[0].score == 70, saves.results(PATH))
 
 
 func _test_lesson_reports_scene_problems() -> void:

@@ -23,7 +23,7 @@
       "scene": "res://lessons/biology/heart/heart.tscn",
       "intro": [
         "This is a human heart, drawn many times its real size. Walk around it and look inside.",
-        "First, name its parts: grab a label and put it on the part it names."
+        "First, name its parts: grab a label and put it in the empty slot whose line points to that part."
       ],
       "goal": "Label the chambers and valves, follow one drop of blood through the heart, then fix the valve that leaks.",
       "learned": [
@@ -52,7 +52,7 @@
           "zone": "Heart/Tags/RightAtrium",
           "zone_name": "right atrium",
           "accepts": "label_right_atrium",
-          "hint": "The right atrium is the upper chamber on the heart's right side. That is on your left when you face the heart.",
+          "hint": "The right atrium is the upper chamber on the heart's right side. That is on your left when you face it from the front.",
           "why": "The right atrium collects blood coming back from the body."
         },
         {
@@ -63,8 +63,8 @@
           "zone": "Heart/Tags/RightVentricle",
           "zone_name": "right ventricle",
           "accepts": "label_right_ventricle",
-          "hint": "The right ventricle is the lower chamber, right under the right atrium.",
-          "why": "The right ventricle pumps blood to the lungs. That trip is short, so its wall is thin."
+          "hint": "The right ventricle is the lower chamber, directly below the right atrium.",
+          "why": "The right ventricle pumps blood to the lungs. The lungs are close and easy to push blood through, so its wall is thinner than the left ventricle's."
         },
         {
           "id": "biology.heart.label_left_atrium",
@@ -75,7 +75,7 @@
           "zone_name": "left atrium",
           "accepts": "label_left_atrium",
           "hint": "The left atrium is the upper chamber on the heart's left side, on your right as you face it.",
-          "why": "The left atrium collects fresh blood coming back from the lungs."
+          "why": "The left atrium collects oxygen-rich blood coming back from the lungs."
         },
         {
           "id": "biology.heart.label_left_ventricle",
@@ -97,7 +97,7 @@
           "zone_name": "tricuspid valve",
           "accepts": "label_tricuspid",
           "hint": "The tricuspid valve is the door between the two right chambers: right atrium above, right ventricle below.",
-          "why": "The tricuspid valve lets blood drop from the right atrium into the right ventricle, and stops it going back up."
+          "why": "The tricuspid valve lets blood flow from the right atrium into the right ventricle, and stops it going back up."
         },
         {
           "id": "biology.heart.label_mitral",
@@ -107,7 +107,7 @@
           "zone": "Heart/Tags/Mitral",
           "zone_name": "mitral valve",
           "accepts": "label_mitral",
-          "hint": "The mitral valve is the door between the two left chambers: left atrium above, left ventricle below.",
+          "hint": "The mitral valve (also called the bicuspid valve) is the door between the two left chambers: left atrium above, left ventricle below.",
           "why": "The mitral valve lets blood into the left ventricle and shuts when the ventricle squeezes."
         },
         {
@@ -123,8 +123,8 @@
             "biology.heart.label_left_atrium", "biology.heart.label_left_ventricle",
             "biology.heart.label_tricuspid", "biology.heart.label_mitral"
           ],
-          "hint": "Now follow one drop of blood. Grab the blue drop and carry it to the vena cava, the big vein at the top of the right side.",
-          "why": "This blood has given its oxygen to the body, so it is drawn blue. The vena cava is the vein that brings it home.",
+          "hint": "Now follow one drop of blood. Grab the blue drop and carry it to the superior vena cava, the big blue vein entering the top of the right atrium, on your left.",
+          "why": "This blood has given up much of its oxygen to the body, so it is drawn blue. Two big veins, the superior and inferior vena cava, bring it back to the heart.",
           "tutor": {"too_early": "Not yet. Finish the labels first: {missing}."}
         },
         {
@@ -137,8 +137,8 @@
           "zone_name": "right atrium",
           "accepts": "blood",
           "requires": ["biology.heart.flow_from_body"],
-          "hint": "From the vena cava the blood pours into the chamber right below it.",
-          "why": "The right atrium fills, then squeezes the blood down through the tricuspid valve."
+          "hint": "From the vena cava the blood pours into the chamber directly below it.",
+          "why": "Most of the blood flows straight down through the open tricuspid valve. Then the atrium squeezes to push the rest through."
         },
         {
           "id": "biology.heart.flow_right_ventricle",
@@ -150,7 +150,7 @@
           "zone_name": "right ventricle",
           "accepts": "blood",
           "requires": ["biology.heart.flow_right_atrium"],
-          "hint": "Take the drop down through the tricuspid valve into the lower right chamber.",
+          "hint": "Take the drop down through the tricuspid valve into the right ventricle, the chamber below.",
           "why": "The right ventricle is the pump for the lungs."
         },
         {
@@ -160,10 +160,10 @@
           "guide": false,
           "pass_through": true,
           "zone": "Heart/Flow/Lungs",
-          "zone_name": "pulmonary artery",
+          "zone_name": "lungs",
           "accepts": "blood",
           "requires": ["biology.heart.flow_right_ventricle"],
-          "hint": "The right ventricle pumps up and out through the pulmonary artery, the blue vessel that leads to the lungs.",
+          "hint": "The right ventricle pumps the blood up through the pulmonary valve into the pulmonary artery, the blue vessel. Follow it out to the lungs.",
           "why": "In the lungs the blood drops off carbon dioxide and picks up oxygen. Watch the drop turn red.",
           "effects": [{"node": "BloodDrop", "tint": "#E5484D"}]
         },
@@ -177,7 +177,7 @@
           "zone_name": "left atrium",
           "accepts": "blood",
           "requires": ["biology.heart.flow_lungs"],
-          "hint": "Fresh blood returns from the lungs to the upper chamber on the left side.",
+          "hint": "Oxygen-rich blood comes back from the lungs through the pulmonary veins, the short red vessels, into the left atrium: the upper chamber, on your right.",
           "why": "The left atrium collects the oxygen-rich blood and passes it down through the mitral valve."
         },
         {
@@ -190,8 +190,8 @@
           "zone_name": "left ventricle",
           "accepts": "blood",
           "requires": ["biology.heart.flow_left_atrium"],
-          "hint": "Take the drop down through the mitral valve into the lower left chamber.",
-          "why": "The left ventricle is the strongest pump in your body."
+          "hint": "Take the drop down through the mitral valve into the left ventricle, the chamber below.",
+          "why": "The left ventricle is the strongest chamber of your heart."
         },
         {
           "id": "biology.heart.flow_to_body",
@@ -203,8 +203,8 @@
           "zone_name": "aorta",
           "accepts": "blood",
           "requires": ["biology.heart.flow_left_ventricle"],
-          "hint": "The left ventricle pumps up and out through the aorta, the big red artery arching over the top.",
-          "why": "That is one full trip. But look at the left side: with each beat, some blood is slipping backward.",
+          "hint": "The left ventricle pumps up through the aortic valve into the aorta, the big red artery that arches over the top.",
+          "why": "That is one full trip. But look at the heart's left side, on your right: with each beat, some blood is slipping backward.",
           "effects": [{"node": "Heart/Leak", "show": true}]
         },
         {
@@ -221,7 +221,7 @@
             "Heart/Seats/Pulmonary": "pulmonary valve"
           },
           "hint": "Blood is leaking back from the left ventricle up into the left atrium. Put the replacement valve on the door between those two chambers.",
-          "why": "A leaky mitral valve lets blood slip backward, so less reaches the body and the heart works harder. Surgeons repair or replace it.",
+          "why": "A leaky mitral valve (mitral regurgitation) lets blood slip backward, so less reaches the body and the heart works harder. Surgeons can repair a badly leaking valve or replace it.",
           "effects": [{"node": "Heart/Leak", "show": false}],
           "tutor": {
             "wrong_place": "Not the {zone}. The leak goes from the left ventricle back into the left atrium. Which valve sits between those two?"

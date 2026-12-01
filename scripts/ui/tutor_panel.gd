@@ -188,7 +188,7 @@ func _step_row(title: String, state: String) -> Control:
 	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var fill := UITheme.CLEAR
 	var ring := UITheme.HAIRLINE_STRONG
-	var color := UITheme.TEXT_MUTED
+	var color := UITheme.TEXT_SOFT
 	var font: Font = null
 	match state:
 		"done":

@@ -10,6 +10,10 @@ extends Area3D
 ## A child Marker3D named "SnapPoint" sets where an installed object's origin
 ## goes; without one the zone's own origin is used.
 ##
+## A child named "Marker", if the scene has one, shows that there is a place
+## here at all; the lesson shows it when its turn comes and hides it once the
+## zone is done.
+##
 ## A child named "Highlight" is shown while the zone is a place to look at.
 ## If the scene doesn't have one, the zone makes a soft glowing ball that
 ## fits inside its collision box, so it shows from every side.
@@ -64,6 +68,7 @@ func _ready() -> void:
 		_highlight = _make_highlight()
 	if _highlight:
 		_highlight.visible = false
+	set_marker(false)
 
 
 func is_filled() -> bool:
@@ -117,6 +122,13 @@ func remove(object: GrabbableObject) -> void:
 	installed_objects.erase(object)
 	object.pull_out()
 	removed.emit(self, object)
+
+
+## Shows or hides the zone's "Marker" child, if it has one.
+func set_marker(on: bool) -> void:
+	var marker := get_node_or_null("Marker") as Node3D
+	if marker:
+		marker.visible = on
 
 
 ## Shows or hides the "do this next" glow.
