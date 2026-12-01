@@ -1,0 +1,14 @@
+# Godot's import cache and editor state; every computer rebuilds it.
+.godot/
+
+# Each computer makes its own with Project > Install Android Build Template.
+/android/
+
+# Exported apps.
+build/
+
+# Export credentials and per-machine settings stay local. Never commit keys.
+export_credentials.cfg
+.env
+*.keystore
+.DS_Store
