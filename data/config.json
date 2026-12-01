@@ -1,7 +1,9 @@
 {
-  "_comment": "App settings. Turning on a backend or another tutor is a change here, not in the code. Never put keys, tokens or passwords in this file.",
+  "_comment": "App settings. Turning on a backend or another tutor is a change here, not in the code: tutor_provider is \"local\" or the res:// path of a provider script; save_sync is the res:// path of a sync script and needs api_enabled and backend_url. Never put keys, tokens or passwords in this file.",
   "schema_version": 1,
   "backend_url": "",
   "api_enabled": false,
-  "tutor_provider": "local"
+  "tutor_provider": "local",
+  "tutor_timeout_s": 4,
+  "save_sync": ""
 }

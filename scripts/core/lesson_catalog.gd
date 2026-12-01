@@ -18,7 +18,9 @@ extends RefCounted
 ##   objects                   node path -> {type, name, spec}: what can be grabbed
 ##   rules                     name -> a fit rule (scripts/core/fit_rules.gd)
 ##   steps                     the tasks, in teaching order (see below)
-##   tutor                     {notes, done}: notes for a tutor, its last words
+##   tutor                     {notes, done, messages}: notes for an AI tutor,
+##                             its last words, and this lesson's own wording
+##                             for events (it wins over the file's "messages")
 ##
 ## A step:
 ##   id, title, type           type is one of StepChecker.TYPES
@@ -28,7 +30,7 @@ extends RefCounted
 ##   optional                  true when the lesson can finish without it
 ##   rule                      a name in the lesson's rules
 ##   tutor                     event -> text, to override the shared messages
-##   plus the fields its type needs ("place": zone, accepts, zone_name)
+##   plus the fields its type needs ("place": zone, zone_name, accepts)
 ##
 ## Bad data is reported with the field that's wrong, e.g.
 ## `computers.assembly.install_cpu.zone: must be text`, and a lesson with any
@@ -76,6 +78,10 @@ static func load_from(path := DEFAULT_PATH):
 	if typeof(data) != TYPE_DICTIONARY:
 		catalog.errors.append("%s: not a JSON object" % path)
 		return catalog
+	var version = data.get("schema_version", SCHEMA_VERSION)
+	if typeof(version) in [TYPE_INT, TYPE_FLOAT] and version > SCHEMA_VERSION:
+		catalog.errors.append("%s: schema_version %s is newer than this app understands (%d)" % [path, version, SCHEMA_VERSION])
+		return catalog
 	catalog.read(data)
 	return catalog
 
@@ -105,6 +111,20 @@ func step(lesson_id: String, step_id: String) -> Dictionary:
 		if entry.id == step_id:
 			return entry
 	return {}
+
+
+## Everything known about one object of a lesson, flat, as the fit rules and
+## the tutor use it: its own spec fields plus "type", "name" and "path".
+## {} when the lesson has no such object.
+static func object_spec(lesson_data: Dictionary, path: String) -> Dictionary:
+	var object = lesson_data.get("objects", {}).get(path)
+	if typeof(object) != TYPE_DICTIONARY:
+		return {}
+	var spec: Dictionary = (object.get("spec", {}) as Dictionary).duplicate(true)
+	spec["type"] = object.get("type", "")
+	spec["name"] = object.get("name", "")
+	spec["path"] = path
+	return spec
 
 
 func ids() -> PackedStringArray:
@@ -146,6 +166,8 @@ func _read_lesson(entry, where: String) -> void:
 	if typeof(entry.get("tutor", {})) != TYPE_DICTIONARY:
 		errors.append("%s.tutor: must be an object" % id)
 	_check_steps(entry.get("steps"), id, rules)
+	if errors.size() == before:
+		_check_fits_together(entry, id)
 	if errors.size() > before:
 		return
 	var copy: Dictionary = entry.duplicate(true)
@@ -174,8 +196,13 @@ func _check_score(score, id: String) -> void:
 	for key in score:
 		if not SCORE_DEFAULTS.has(key):
 			errors.append("%s.score.%s: isn't a score rule (use %s)" % [id, key, ", ".join(SCORE_DEFAULTS.keys())])
-		elif not typeof(score[key]) in [TYPE_INT, TYPE_FLOAT] or score[key] < 0:
-			errors.append("%s.score.%s: must be a number, 0 or more" % [id, key])
+		elif not typeof(score[key]) in [TYPE_INT, TYPE_FLOAT] or score[key] < 0 or score[key] != floorf(score[key]):
+			errors.append("%s.score.%s: must be a whole number, 0 or more" % [id, key])
+			return
+	var merged := SCORE_DEFAULTS.duplicate()
+	merged.merge(score, true)
+	if merged.min > merged.start:
+		errors.append("%s.score.min: can't be more than start" % id)
 
 
 func _check_objects(objects, id: String) -> void:
@@ -238,6 +265,47 @@ func _check_steps(steps, id: String, rules: Dictionary) -> void:
 		seen.append(step_id)
 	if required == 0:
 		errors.append("%s.steps: at least one step must not be optional" % id)
+
+
+## Checks that the lesson's pieces refer to each other correctly: data that
+## looks fine field by field but could never work. A step must take a kind of
+## object the lesson has; a rule must compare fields that exist; and every
+## {slot} in a rule's message must have something to fill it.
+func _check_fits_together(entry: Dictionary, id: String) -> void:
+	var types := {}
+	var fields := {}
+	for path in entry.get("objects", {}):
+		var spec := object_spec(entry, path)
+		types[spec.type] = true
+		for key in spec:
+			fields[key] = true
+			fields["%s/%s" % [spec.type, key]] = true
+	for entry_step in entry.steps:
+		for type in StepChecker.object_types(entry_step):
+			if not types.has(type):
+				errors.append("%s.accepts: the lesson has no object of type %s" % [entry_step.id, type])
+	var slot := RegEx.new()
+	slot.compile("\\{([^{}]*)\\}")
+	var rules: Dictionary = entry.get("rules", {})
+	for rule_name in rules:
+		var rule: Dictionary = rules[rule_name]
+		var where := "%s.rules.%s" % [id, rule_name]
+		var other_field: String = rule.get("other_field", rule.field)
+		if not types.has(rule.with):
+			errors.append("%s.with: the lesson has no object of type %s" % [where, rule.with])
+		elif not fields.has("%s/%s" % [rule.with, other_field]):
+			errors.append("%s: no %s object has the field %s" % [where, rule.with, other_field])
+		if not fields.has(rule.field):
+			errors.append("%s.field: no object has the field %s" % [where, rule.field])
+		for found in slot.search_all(rule.message):
+			var parts: PackedStringArray = found.get_string(1).split(".")
+			var known := false
+			if parts.size() == 2 and parts[0] == "object":
+				known = fields.has(parts[1])
+			elif parts.size() == 2 and parts[0] == "other":
+				known = fields.has("%s/%s" % [rule.with, parts[1]])
+			if not known:
+				errors.append("%s.message: nothing fills {%s}" % [where, found.get_string(1)])
 
 
 ## True for dotted ids of `parts` parts: lowercase letters, digits and _.

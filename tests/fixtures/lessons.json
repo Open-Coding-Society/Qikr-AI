@@ -35,9 +35,9 @@
          "tutor": {"step_done": "Cube sorted."}},
         {"id": "shapes.sorting.place_ball", "title": "Place the ball", "type": "place", "zone": "Tray/BallHole", "zone_name": "round hole", "accepts": "ball",
          "requires": ["shapes.sorting.place_tray"], "hint": "The ball goes in the round hole."},
-        {"id": "shapes.sorting.bonus", "title": "Stack a spare", "type": "place", "zone": "Table/Spare", "accepts": "cube", "optional": true}
+        {"id": "shapes.sorting.bonus", "title": "Stack a spare", "type": "place", "zone": "Table/Spare", "zone_name": "spare spot", "accepts": "cube", "optional": true}
       ],
-      "tutor": {"notes": "For young learners.", "done": "All sorted!"}
+      "tutor": {"notes": "For young learners.", "done": "All sorted! Score {score}.", "messages": {"ask": "Look at the holes. {hint}"}}
     }
   ]
 }

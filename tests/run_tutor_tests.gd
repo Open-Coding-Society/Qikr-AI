@@ -11,6 +11,7 @@ const LESSON := "shapes.sorting"
 const TRAY := "shapes.sorting.place_tray"
 const CUBE := "shapes.sorting.place_cube"
 const BONUS := "shapes.sorting.bonus"
+const SLOW := "res://tests/fixtures/slow_tutor.gd"
 
 var tutor: Node
 
@@ -18,7 +19,8 @@ var tutor: Node
 func tests() -> Array:
 	return [_test_next_and_ask, _test_step_done, _test_wrong_object, _test_wrong_fit, _test_too_early,
 		_test_intro_and_done, _test_unknown_lesson_or_event, _test_real_lessons_answer_every_event,
-		_test_provider_by_name, _test_other_provider_plugs_in, _test_silent_provider_falls_back,
+		_test_missing_words_leave_no_gap, _test_provider_by_name, _test_other_provider_plugs_in,
+		_test_silent_provider_falls_back, _test_slow_provider_times_out, _test_stale_answer_not_announced,
 		_test_hint_announced]
 
 
@@ -26,6 +28,7 @@ func before_each() -> void:
 	if tutor == null:
 		tutor = service("TutorService", TutorServiceScript)
 	tutor.use_catalog(LessonCatalog.load_from("res://tests/fixtures/lessons.json"))
+	tutor.timeout_s = 4.0
 	tutor.use_provider("local")
 
 
@@ -33,7 +36,7 @@ func _test_next_and_ask() -> void:
 	var next: String = await tutor.get_hint(LESSON, CUBE, {"event": "next"})
 	check("the next step is named with its hint", next == "Next: Place the cube. The cube goes in the square hole.", next)
 	var ask: String = await tutor.get_hint(LESSON, CUBE, {"event": "ask"})
-	check("with no shared text for an event, the built-in one is used", ask == "The cube goes in the square hole.", ask)
+	check("a lesson's own wording for an event wins over the shared text", ask == "Look at the holes. The cube goes in the square hole.", ask)
 	var plain: String = await tutor.get_hint(LESSON, CUBE)
 	check("with no context it gives the next-step hint", plain == next, plain)
 
@@ -68,9 +71,9 @@ func _test_too_early() -> void:
 
 func _test_intro_and_done() -> void:
 	var intro: String = await tutor.get_hint(LESSON, "", {"event": "intro"})
-	check("the intro is the lesson's goal", intro == "Sort every shape.", intro)
+	check("the intro is the lesson's intro lines", intro == "Put each shape in its hole.", intro)
 	var done: String = await tutor.get_hint(LESSON, "", {"event": "lesson_done", "score": 90})
-	check("the end uses the lesson's own last words", done == "All sorted!", done)
+	check("the end uses the lesson's own last words, with the score", done == "All sorted! Score 90.", done)
 
 
 func _test_unknown_lesson_or_event() -> void:
@@ -94,6 +97,13 @@ func _test_real_lessons_answer_every_event() -> void:
 	check("every step of every real lesson answers every event, with no empty slots", gaps.is_empty(), gaps)
 
 
+func _test_missing_words_leave_no_gap() -> void:
+	var text: String = await tutor.get_hint(LESSON, BONUS, {"event": "wrong_object"})
+	check("with no object named, the sentence still reads", text == "The part doesn't go in the spare spot.", text)
+	var nowhere: String = await tutor.get_hint("nope.nope", "", {"event": "wrong_object", "object": "ball"})
+	check("with no step, the place still has a name", nowhere == "The ball doesn't go in the that spot." or nowhere.contains("that spot"), nowhere)
+
+
 func _test_provider_by_name() -> void:
 	check("the local provider is the default", tutor.provider is LocalTutorProvider and tutor.provider_name == "local")
 	tutor.use_provider("ghost")
@@ -101,20 +111,42 @@ func _test_provider_by_name() -> void:
 
 
 func _test_other_provider_plugs_in() -> void:
-	TutorServiceScript.providers["fake_api"] = SlowProvider
-	tutor.use_provider("fake_api")
+	tutor.use_provider(SLOW, {"tutor_timeout_s": 9})
+	check("a provider is picked by its script path alone", tutor.provider_name == SLOW)
+	check("...and is handed the config and the service to hang requests on",
+		tutor.provider.host == tutor and tutor.provider.timeout_from_config == 9.0)
 	var text: String = await tutor.get_hint(LESSON, CUBE, {"event": "ask", "object": "ball"})
-	TutorServiceScript.providers.erase("fake_api")
 	check("another provider answers through the same call, even after a wait",
 		text == "AI says: Place the cube (ask, ball) in Sort the shapes", text)
 
 
 func _test_silent_provider_falls_back() -> void:
-	TutorServiceScript.providers["silent"] = SilentProvider
-	tutor.use_provider("silent")
-	var text: String = await tutor.get_hint(LESSON, CUBE, {"event": "ask"})
-	TutorServiceScript.providers.erase("silent")
-	check("a provider with no answer falls back to the lesson's hint", text == "The cube goes in the square hole.", text)
+	tutor.use_provider(SLOW)
+	var text: String = await tutor.get_hint(LESSON, CUBE, {"event": "ask", "say_nothing": true})
+	check("a provider with no answer falls back to the lesson's hint", text == "Look at the holes. The cube goes in the square hole.", text)
+
+
+func _test_slow_provider_times_out() -> void:
+	tutor.use_provider(SLOW)
+	tutor.timeout_s = 0.05
+	var before := Time.get_ticks_msec()
+	var text: String = await tutor.get_hint(LESSON, CUBE, {"event": "ask", "wait_frames": -1})
+	check("a provider that never answers is given up on", Time.get_ticks_msec() - before < 2000)
+	check("...and the lesson's own hint is used", text == "Look at the holes. The cube goes in the square hole.", text)
+
+
+func _test_stale_answer_not_announced() -> void:
+	tutor.use_provider(SLOW)
+	var heard := []
+	var listen := func(_lesson_id, _step_id, text) -> void: heard.append(text)
+	tutor.hint_given.connect(listen)
+	tutor.get_hint(LESSON, TRAY, {"event": "next", "object": "old", "wait_frames": 6})
+	var newer: String = await tutor.get_hint(LESSON, CUBE, {"event": "ask", "object": "new", "wait_frames": 1})
+	for i in 10:
+		await process_frame
+	tutor.hint_given.disconnect(listen)
+	check("the newest question is answered", newer == "AI says: Place the cube (ask, new) in Sort the shapes", newer)
+	check("an older answer that arrives late is not shown over it", heard == [newer], heard)
 
 
 func _test_hint_announced() -> void:
@@ -123,21 +155,5 @@ func _test_hint_announced() -> void:
 	tutor.hint_given.connect(listen)
 	await tutor.get_hint(LESSON, CUBE, {"event": "ask"})
 	tutor.hint_given.disconnect(listen)
-	check("each hint is announced for the tutor panel", heard == [[LESSON, CUBE, "The cube goes in the square hole."]], heard)
+	check("each hint is announced for the tutor panel", heard == [[LESSON, CUBE, "Look at the holes. The cube goes in the square hole."]], heard)
 
-
-## Stands in for an HTTP provider: it answers after a wait, like a request.
-class SlowProvider:
-	extends RefCounted
-
-	func get_hint(lesson: Dictionary, step: Dictionary, context: Dictionary) -> String:
-		await Engine.get_main_loop().process_frame
-		return "AI says: %s (%s, %s) in %s" % [step.title, context.event, context.object, lesson.title]
-
-
-## A provider whose request failed.
-class SilentProvider:
-	extends RefCounted
-
-	func get_hint(_lesson: Dictionary, _step: Dictionary, _context: Dictionary) -> String:
-		return ""

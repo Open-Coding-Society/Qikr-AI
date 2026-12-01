@@ -15,13 +15,14 @@ extends RefCounted
 ##   missing   titles of the steps that must come first
 ##   score, time, mistakes   for "lesson_done"
 ##
-## The words come from three places, most specific first:
+## The words come from four places, most specific first:
 ##   1. the step's own "tutor" text for the event
-##   2. the file's shared "messages" for the event
-##   3. FALLBACKS below
+##   2. the lesson's "tutor.messages" for the event
+##   3. the file's shared "messages" for the event
+##   4. FALLBACKS below
 
 const FALLBACKS := {
-	"intro": "{goal}",
+	"intro": "{intro}",
 	"next": "{hint}",
 	"ask": "{hint}",
 	"step_done": "Yes! {why}",
@@ -42,11 +43,12 @@ func get_hint(lesson: Dictionary, step: Dictionary, context: Dictionary) -> Stri
 	var values := {
 		"title": lesson.get("title", ""),
 		"goal": lesson.get("goal", ""),
+		"intro": " ".join(PackedStringArray(lesson.get("intro", []))) if not lesson.get("intro", []).is_empty() else lesson.get("goal", ""),
 		"step": step.get("title", ""),
 		"hint": step.get("hint", ""),
 		"why": step.get("why", ""),
-		"zone": context.get("zone", step.get("zone_name", "")),
-		"object": context.get("object", "that"),
+		"zone": context.get("zone", step.get("zone_name", "that spot")),
+		"object": context.get("object", "part"),
 		"problem": context.get("problem", ""),
 		"missing": ", ".join(PackedStringArray(missing)) if typeof(missing) == TYPE_ARRAY else str(missing),
 		"score": context.get("score", ""),
@@ -63,8 +65,11 @@ func _template(lesson: Dictionary, step: Dictionary, event: String) -> String:
 	var own: Dictionary = step.get("tutor", {})
 	if own.has(event):
 		return str(own[event])
-	if event == "lesson_done" and lesson.get("tutor", {}).has("done"):
-		return str(lesson.tutor.done)
+	var lesson_tutor: Dictionary = lesson.get("tutor", {})
+	if event == "lesson_done" and lesson_tutor.has("done"):
+		return str(lesson_tutor.done)
+	if typeof(lesson_tutor.get("messages")) == TYPE_DICTIONARY and lesson_tutor.messages.has(event):
+		return str(lesson_tutor.messages[event])
 	if messages.has(event):
 		return str(messages[event])
 	return FALLBACKS.get(event, FALLBACKS["next"])

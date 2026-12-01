@@ -11,6 +11,8 @@ const DEFAULTS := {
 	"backend_url": "",
 	"api_enabled": false,
 	"tutor_provider": "local",
+	"tutor_timeout_s": 4,
+	"save_sync": "",
 }
 
 static var _shared: Dictionary = {}
@@ -38,6 +40,8 @@ static func load_from(path := DEFAULT_PATH) -> Dictionary:
 	if typeof(data) != TYPE_DICTIONARY:
 		push_warning("Config %s isn't a JSON object; using the defaults" % path)
 		return config
+	if typeof(data.get("schema_version", 1)) in [TYPE_INT, TYPE_FLOAT] and data.get("schema_version", 1) > DEFAULTS.schema_version:
+		push_warning("Config %s is from a newer version of the app; unknown settings are ignored" % path)
 	for key in data:
 		if not DEFAULTS.has(key):
 			config[key] = data[key]

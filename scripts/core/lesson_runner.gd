@@ -6,11 +6,19 @@ extends RefCounted
 ## The lesson's scene tells the runner what happened (a step was finished, a
 ## mistake was made, a hint was asked for). The runner keeps count and, once
 ## every step that isn't optional is done, emits `finished` with the result.
+## An optional step is a bonus: it can be done any time before the last
+## required step, and the lesson never waits for it.
+##
+## A step result's `time_s` is when the step was finished, in seconds since
+## the lesson started; the gaps between steps show where time was spent.
 ##
 ## The result is what gets saved and, later, sent to a backend, so a teacher
 ## can see who did which lesson, how each step went, the score and the time:
-##   {lesson_id, completed, score, duration_s, mistakes, hints,
+##   {lesson_id, completed, started_at, score, duration_s, mistakes, hints,
 ##    step_results: [{step_id, done, time_s, hints, mistakes: [{kind, detail, at_s}]}]}
+
+const StepChecker := preload("res://scripts/core/step_checker.gd")
+const FitRules := preload("res://scripts/core/fit_rules.gd")
 
 signal started
 signal step_completed(step_id: String)
@@ -28,10 +36,16 @@ var _order: PackedStringArray = []
 var _steps: Dictionary = {}
 var _started_at := 0.0
 var _finished_at := 0.0
+## When the lesson started, as a UTC date and time, for the saved result.
+var _started_wall := ""
+## Seconds spent paused so far, and when the current pause began (-1: not paused).
+var _paused_total := 0.0
+var _paused_at := -1.0
 
 
 func _init(lesson_data: Dictionary = {}, clock_fn := Callable()) -> void:
-	lesson = lesson_data
+	# A copy, so nothing the runner does can change the catalog's lesson.
+	lesson = lesson_data.duplicate(true)
 	clock = clock_fn if clock_fn.is_valid() else func() -> float: return Time.get_ticks_msec() / 1000.0
 	for entry in lesson.get("steps", []):
 		_order.append(entry.id)
@@ -45,7 +59,25 @@ func start() -> void:
 		return
 	state = State.RUNNING
 	_started_at = clock.call()
+	_started_wall = Time.get_datetime_string_from_system(true) + "Z"
 	started.emit()
+
+
+## Stops the clock while the player is away (the headset came off, the app
+## lost focus). Time paused doesn't count. Safe to call twice.
+func pause() -> void:
+	if state == State.RUNNING and _paused_at < 0.0:
+		_paused_at = clock.call()
+
+
+func resume() -> void:
+	if _paused_at >= 0.0:
+		_paused_total += clock.call() - _paused_at
+		_paused_at = -1.0
+
+
+func is_paused() -> bool:
+	return _paused_at >= 0.0
 
 
 func lesson_id() -> String:
@@ -95,6 +127,44 @@ func current_step_id() -> String:
 	return optional_pick if state != State.DONE else ""
 
 
+## The step that is about a place in the scene (a zone's node path), or "".
+func step_for_zone(zone_path: String) -> String:
+	for step_id in _order:
+		if str(step(step_id).get("zone", "")) == zone_path:
+			return step_id
+	return ""
+
+
+## Decides about an object being used on a step, before anything is changed.
+## `object` is its spec (LessonCatalog.object_spec) and `placed` the specs of
+## the objects already in place. Returns {outcome, ...}:
+##   "ok"            it belongs: place it, then check the step
+##   "wrong_object"  the step doesn't take this kind of object
+##   "too_early"     a step it requires isn't done; "missing" has their titles
+##   "wrong_fit"     right kind, but a rule of the lesson fails; "problem" says why
+##   "ignored"       nothing to decide (unknown or finished step, lesson over)
+## The three in the middle are mistakes; the scene records them and asks the
+## tutor to explain.
+func judge(step_id: String, object: Dictionary, placed: Array = []) -> Dictionary:
+	var definition := step(step_id)
+	if definition.is_empty() or state == State.DONE or is_done(step_id):
+		return {"outcome": "ignored"}
+	if not StepChecker.accepts(definition, object):
+		return {"outcome": "wrong_object"}
+	var waiting := missing_requirements(step_id)
+	if not waiting.is_empty():
+		var titles := PackedStringArray()
+		for need in waiting:
+			titles.append(str(step(need).get("title", need)))
+		return {"outcome": "too_early", "missing": titles}
+	var rule: Dictionary = lesson.get("rules", {}).get(definition.get("rule", ""), {})
+	if not rule.is_empty():
+		var problem := FitRules.check(rule, object, placed)
+		if problem != "":
+			return {"outcome": "wrong_fit", "problem": problem}
+	return {"outcome": "ok"}
+
+
 ## Marks a step done. False when it can't be (unknown, done already, a
 ## requirement is missing, or the lesson is over).
 func complete_step(step_id: String) -> bool:
@@ -105,6 +175,7 @@ func complete_step(step_id: String) -> bool:
 	_steps[step_id].time_s = _elapsed()
 	step_completed.emit(step_id)
 	if _all_required_done():
+		resume()
 		state = State.DONE
 		_finished_at = clock.call()
 		finished.emit(result())
@@ -184,7 +255,7 @@ func duration_s() -> int:
 		State.READY:
 			return 0
 		State.DONE:
-			return int(round(_finished_at - _started_at))
+			return int(round(_finished_at - _started_at - _paused_total))
 	return _elapsed()
 
 
@@ -202,6 +273,7 @@ func result() -> Dictionary:
 	return {
 		"lesson_id": lesson_id(),
 		"completed": state == State.DONE,
+		"started_at": _started_wall,
 		"score": score(),
 		"duration_s": duration_s(),
 		"mistakes": mistakes(),
@@ -210,8 +282,12 @@ func result() -> Dictionary:
 	}
 
 
+## Whole seconds of lesson time so far, not counting pauses.
 func _elapsed() -> int:
-	return int(round(clock.call() - _started_at)) if state != State.READY else 0
+	if state == State.READY:
+		return 0
+	var now: float = _paused_at if _paused_at >= 0.0 else clock.call()
+	return int(round(now - _started_at - _paused_total))
 
 
 func _target(step_id: String) -> String:

@@ -38,14 +38,14 @@
         "Ram": {"type": "ram", "name": "DDR5 memory", "spec": {"ram": "DDR5"}},
         "RamOld": {"type": "ram", "name": "DDR4 memory", "spec": {"ram": "DDR4"}},
         "Ssd": {"type": "storage", "name": "M.2 SSD", "spec": {"bus": "m2"}},
-        "Gpu": {"type": "gpu", "name": "RTX 4060 Ti graphics card", "spec": {"plug": "pcie8"}},
+        "Gpu": {"type": "gpu", "name": "RTX 4060 Ti graphics card"},
         "Psu": {"type": "psu", "name": "850 W power supply", "spec": {"watts": 850}}
       },
       "rules": {
         "cpu_socket": {
           "field": "socket",
           "with": "motherboard",
-          "message": "That's the {object.name}. Its socket is {object.socket}, and this motherboard's socket is {other.socket}, so the pins don't line up."
+          "message": "That's the {object.name}. Its socket is {object.socket}, and this motherboard's socket is {other.socket}, so its contacts and notches don't match."
         },
         "ram_type": {
           "field": "ram",
@@ -62,7 +62,7 @@
           "zone_name": "motherboard tray",
           "accepts": "motherboard",
           "hint": "Pick up the motherboard, the big board, and lower it onto the tray in the case.",
-          "why": "The motherboard connects every other part, so it goes in first."
+          "why": "The motherboard connects every other part, so in this lesson it goes in first."
         },
         {
           "id": "computers.assembly.install_cpu",
@@ -106,12 +106,9 @@
           "zone": "Motherboard/PcieSlot",
           "zone_name": "PCIe slot",
           "accepts": "gpu",
-          "requires": ["computers.assembly.install_storage"],
-          "hint": "The graphics card is the long card with fans. It goes in the long PCIe slot.",
-          "why": "The graphics card draws every frame you see. It sits over the M.2 slot, which is why the SSD went in first.",
-          "tutor": {
-            "too_early": "Not yet. The graphics card sits over the M.2 slot, so first: {missing}."
-          }
+          "requires": ["computers.assembly.place_board"],
+          "hint": "The graphics card is the long card with two fans. Its gold edge goes into the long PCIe slot.",
+          "why": "The graphics card draws every frame you see on the screen."
         },
         {
           "id": "computers.assembly.install_psu",
@@ -120,13 +117,13 @@
           "zone": "Case/PsuBay",
           "zone_name": "power supply bay",
           "accepts": "psu",
-          "hint": "The heavy box with the fan is the power supply. It goes in the bay at the side of the case.",
+          "hint": "The heavy box with the big fan is the power supply. It goes in the bay next to the motherboard.",
           "why": "The power supply turns wall power into the steady voltages every part needs."
         }
       ],
       "tutor": {
         "notes": "Audience: high school and community college students new to hardware. Explain what each part does in one or two plain sentences. When a part doesn't fit, say why (socket, memory type) before saying what to try.",
-        "done": "The computer is built: the board connects it, the CPU and memory run it, the SSD stores it, the graphics card shows it and the power supply feeds it."
+        "done": "Every part is in: the board connects them, the CPU and memory run programs, the SSD stores them, the graphics card shows them and the power supply feeds them. Score {score}, time {time}, mistakes {mistakes}. A real build would add the CPU cooler and the cables next."
       }
     }
   ]
