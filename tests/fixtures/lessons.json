@@ -1,0 +1,43 @@
+{
+  "_comment": "A made-up lesson for the tests. It is on purpose nothing like the real ones, to show the engine names no lesson.",
+  "schema_version": 1,
+  "messages": {
+    "next": "Next: {step}. {hint}",
+    "wrong_object": "The {object} doesn't go in the {zone}. {hint}",
+    "too_early": "Not yet. First: {missing}. {hint}"
+  },
+  "lessons": [
+    {
+      "id": "shapes.sorting",
+      "title": "Sort the shapes",
+      "subject": "shapes",
+      "scene": "res://tests/fixtures/sorting.tscn",
+      "intro": ["Put each shape in its hole."],
+      "goal": "Sort every shape.",
+      "learned": ["A shape only fits a hole of its size."],
+      "score": {"start": 100, "per_mistake": 25, "per_hint": 5},
+      "objects": {
+        "Tray": {"type": "tray", "name": "blue tray", "spec": {"size": "small", "colors": ["red", "green"]}},
+        "Cube": {"type": "cube", "name": "small cube", "spec": {"size": "small", "color": "red"}},
+        "BigCube": {"type": "cube", "name": "big cube", "spec": {"size": "big", "color": "blue"}},
+        "Ball": {"type": "ball", "name": "ball", "spec": {"weight": 2}}
+      },
+      "rules": {
+        "same_size": {"field": "size", "with": "tray", "message": "The {object.name} is {object.size}; the {other.name} is {other.size}."},
+        "known_color": {"field": "color", "with": "tray", "other_field": "colors", "op": "in", "message": "The tray has no {object.color}."}
+      },
+      "steps": [
+        {"id": "shapes.sorting.place_tray", "title": "Set down the tray", "type": "place", "zone": "Table/TraySpot", "zone_name": "table", "accepts": "tray",
+         "hint": "Put the tray on the table.", "why": "Everything sits on the tray."},
+        {"id": "shapes.sorting.place_cube", "title": "Place the cube", "type": "place", "zone": "Tray/CubeHole", "zone_name": "square hole", "accepts": "cube",
+         "requires": ["shapes.sorting.place_tray"], "rule": "same_size",
+         "hint": "The cube goes in the square hole.", "why": "Square sides match the square hole.",
+         "tutor": {"step_done": "Cube sorted."}},
+        {"id": "shapes.sorting.place_ball", "title": "Place the ball", "type": "place", "zone": "Tray/BallHole", "zone_name": "round hole", "accepts": "ball",
+         "requires": ["shapes.sorting.place_tray"], "hint": "The ball goes in the round hole."},
+        {"id": "shapes.sorting.bonus", "title": "Stack a spare", "type": "place", "zone": "Table/Spare", "accepts": "cube", "optional": true}
+      ],
+      "tutor": {"notes": "For young learners.", "done": "All sorted!"}
+    }
+  ]
+}
