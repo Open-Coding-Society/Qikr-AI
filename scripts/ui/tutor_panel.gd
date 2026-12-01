@@ -95,7 +95,7 @@ func _show_row(row: Control) -> void:
 		refresh()
 
 
-## Hides the buttons once the lesson is over.
+## Turns the Hint button off once the lesson is over.
 func set_buttons_enabled(on: bool) -> void:
 	hint_button.disabled = not on
 	refresh()
@@ -119,7 +119,7 @@ func _talk_side() -> Control:
 	var face := PanelContainer.new()
 	face.custom_minimum_size = Vector2(68, 68)
 	face.add_theme_stylebox_override("panel", UITheme.box(UITheme.ACCENT, UITheme.RADIUS_PILL))
-	var letter := UITheme.label("Q", UITheme.SIZE_HEADING - 4, Color.WHITE, UITheme.bold())
+	var letter := UITheme.label("Q", UITheme.SIZE_CARD_TITLE, UITheme.ON_ACCENT, UITheme.bold())
 	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	face.add_child(letter)
@@ -127,7 +127,7 @@ func _talk_side() -> Control:
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", -2)
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	names.add_child(UITheme.heading("Your tutor", UITheme.SIZE_BODY + 4))
+	names.add_child(UITheme.heading("Your tutor", UITheme.SIZE_CARD_TITLE))
 	_title = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_MUTED)
 	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	names.add_child(_title)
@@ -136,7 +136,7 @@ func _talk_side() -> Control:
 
 	_bubble = UITheme.surface(30)
 	_bubble.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_message = UITheme.label("", UITheme.SIZE_BODY + 6, UITheme.TEXT)
+	_message = UITheme.label("", UITheme.SIZE_SPEECH, UITheme.TEXT)
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_bubble.add_child(_message)
 	column.add_child(_bubble)
@@ -186,7 +186,7 @@ func _step_row(title: String, state: String) -> Control:
 	var dot := Panel.new()
 	dot.custom_minimum_size = Vector2(18, 18)
 	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var fill := Color(0, 0, 0, 0)
+	var fill := UITheme.CLEAR
 	var ring := UITheme.HAIRLINE_STRONG
 	var color := UITheme.TEXT_MUTED
 	var font: Font = null
@@ -204,7 +204,7 @@ func _step_row(title: String, state: String) -> Control:
 			color = UITheme.TEXT_SOFT
 	dot.add_theme_stylebox_override("panel", UITheme.box(fill, UITheme.RADIUS_PILL, ring, 2))
 	line.add_child(dot)
-	var name_label := UITheme.label(title, UITheme.SIZE_TINY + 2, color, font)
+	var name_label := UITheme.label(title, UITheme.SIZE_STEP, color, font)
 	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

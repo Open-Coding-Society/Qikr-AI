@@ -27,6 +27,10 @@ const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
 ## Where "Leave lesson" and "All lessons" go.
 @export_file("*.tscn") var menu_scene := "res://scenes/main.tscn"
 
+## Seconds between the last step and the success screen, so the player sees
+## what their last move did before a panel comes up in front of it.
+@export var finish_delay := 1.6
+
 ## Emitted when the lesson is over and its result is saved.
 signal lesson_finished(result: Dictionary)
 
@@ -46,6 +50,8 @@ var catalog = null
 var last_message := ""
 
 var _said := 0
+var _left := false
+var _saved_on_leaving := false
 
 @onready var room: Node = get_node_or_null("Room")
 @onready var tutor_panel: Node = get_node_or_null("TutorPanel")
@@ -67,6 +73,8 @@ func _ready() -> void:
 	runner.finished.connect(_on_finished)
 	if room and room.get("grabber"):
 		room.grabber.object_grabbed.connect(_on_grabbed)
+	if room and room.has_signal("player_away"):
+		room.player_away.connect(func(away: bool) -> void: runner.pause() if away else runner.resume())
 	if tutor_panel:
 		tutor_panel.set_lesson(lesson.title)
 		tutor_panel.hint_pressed.connect(give_hint)
@@ -161,13 +169,17 @@ func give_hint() -> void:
 ## Leaves for the lesson picker. A lesson left part way is still saved, as a
 ## run that wasn't completed, so a teacher can see where a student stopped.
 func leave() -> void:
-	if runner and runner.state == LessonRunner.State.RUNNING:
+	if runner and runner.state == LessonRunner.State.RUNNING and not _saved_on_leaving:
 		_save(runner.result())
+		_saved_on_leaving = true
+	_left = true
+	_said += 1
 	if is_inside_tree() and menu_scene != "" and ResourceLoader.exists(menu_scene):
 		get_tree().change_scene_to_file(menu_scene)
 
 
 func replay() -> void:
+	_said += 1
 	if is_inside_tree() and get_tree().current_scene == self:
 		get_tree().reload_current_scene()
 
@@ -272,11 +284,10 @@ func _on_finished(result: Dictionary) -> void:
 	var progress: Dictionary = saves.progress(lesson_id) if saves else {}
 	if tutor_panel:
 		tutor_panel.set_buttons_enabled(false)
-	if success_screen:
-		success_screen.show_result(lesson, result, progress, "")
 	lesson_finished.emit(result)
 	_said += 1
 	var mine := _said
+	_show_success_later(result, progress)
 	var words: String = await _ask("", {
 		"event": "lesson_done",
 		"score": result.score,
@@ -286,8 +297,19 @@ func _on_finished(result: Dictionary) -> void:
 	if mine != _said or not is_inside_tree():
 		return
 	_show(words, "good")
-	if success_screen:
+	if success_screen and success_screen.visible:
 		success_screen.set_tutor_text(words)
+
+
+## Brings the success screen up after `finish_delay`.
+func _show_success_later(result: Dictionary, progress: Dictionary) -> void:
+	if success_screen == null:
+		return
+	if finish_delay > 0.0 and is_inside_tree():
+		await get_tree().create_timer(finish_delay).timeout
+	if not is_instance_valid(self) or not is_inside_tree() or _left:
+		return
+	success_screen.show_result(lesson, result, progress, last_message if runner.state == LessonRunner.State.DONE else "")
 
 
 func _save(result: Dictionary) -> void:
@@ -325,21 +347,30 @@ static func tint(node: Node3D, color: Color) -> void:
 
 
 ## Refreshes the panel's steps and lights up where the next step happens.
+## A step with decoys lights them too, so the glow never gives the answer
+## away, and a step with "guide": false lights nothing: finding the place is
+## the task.
 func _update_guides() -> void:
 	var current := runner.current_step_id()
+	var guided: bool = runner.step(current).get("guide", true) and runner.state != LessonRunner.State.DONE
 	for zone in zone_steps:
-		zone.set_highlight(zone_steps[zone] == current and not zone.is_filled())
+		zone.set_highlight(guided and zone_steps[zone] == current and not zone.is_filled())
+	for zone in decoys:
+		zone.set_highlight(guided and decoys[zone].step_id == current)
 	if tutor_panel:
 		tutor_panel.set_steps(step_states())
 
 
-## Asks the tutor and returns the words, without showing them.
+## Asks the tutor and returns the words, without showing them. The tutor
+## may take a while; if this scene is gone by then, nothing happens.
 func _ask(step_id: String, context: Dictionary) -> String:
 	var tutor := get_node_or_null("/root/TutorService") if is_inside_tree() else null
 	if tutor == null:
 		return ""
-	var text: String = await tutor.get_hint(lesson_id, step_id, context)
-	return text
+	var answer := {"text": ""}
+	var waiting := func() -> void: answer.text = await tutor.get_hint(lesson_id, step_id, context)
+	await waiting.call()
+	return answer.text
 
 
 func _show(text: String, kind: String) -> void:

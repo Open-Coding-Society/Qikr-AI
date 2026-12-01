@@ -10,9 +10,9 @@ extends Area3D
 ## A child Marker3D named "SnapPoint" sets where an installed object's origin
 ## goes; without one the zone's own origin is used.
 ##
-## A child named "Highlight" is shown while the zone is the next thing to do.
-## If the scene doesn't have one, the zone makes a soft glowing pad the size
-## of its collision box.
+## A child named "Highlight" is shown while the zone is a place to look at.
+## If the scene doesn't have one, the zone makes a soft glowing ball that
+## fits inside its collision box, so it shows from every side.
 
 const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
 
@@ -89,6 +89,9 @@ func judge(object: GrabbableObject) -> void:
 			if is_filled():
 				return
 			var at := snap_transform() * Transform3D(Basis(), Vector3(stack_spacing * installed_objects.size(), 0, 0))
+			# The object takes the zone's place and facing but keeps its own
+			# size, even when the zone sits under something scaled.
+			at.basis = at.basis.orthonormalized().scaled(object.global_transform.basis.get_scale())
 			if pass_through:
 				visited = true
 				object.move_home(at)
@@ -127,7 +130,7 @@ func set_highlight(on: bool) -> void:
 	if on and is_inside_tree():
 		_highlight.scale = Vector3.ONE
 		_pulse = create_tween().set_loops()
-		_pulse.tween_property(_highlight, "scale", Vector3(1.06, 1.0, 1.06), 0.7).set_trans(Tween.TRANS_SINE)
+		_pulse.tween_property(_highlight, "scale", Vector3.ONE * 1.12, 0.7).set_trans(Tween.TRANS_SINE)
 		_pulse.tween_property(_highlight, "scale", Vector3.ONE, 0.7).set_trans(Tween.TRANS_SINE)
 
 
@@ -135,15 +138,19 @@ func is_highlighted() -> bool:
 	return _highlight != null and _highlight.visible
 
 
-## A thin glowing pad under the zone, sized from its collision box.
+## A glowing ball at the snap point, sized from the zone's collision box.
 func _make_highlight() -> Node3D:
-	var size := Vector3(0.06, 0.0, 0.06)
+	var size := Vector3(0.06, 0.06, 0.06)
 	for child in get_children():
 		if child is CollisionShape3D and child.shape is BoxShape3D:
 			size = child.shape.size
 			break
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(size.x, 0.002, size.z)
+	var radius := minf(size.x, minf(size.y, size.z)) * 0.3
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = 16
+	mesh.rings = 8
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -155,7 +162,7 @@ func _make_highlight() -> Node3D:
 	pad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if _snap_point == null:
 		_snap_point = get_node_or_null("SnapPoint")
-	pad.position = (_snap_point.position if _snap_point else Vector3.ZERO) + Vector3(0, 0.001, 0)
+	pad.position = _snap_point.position if _snap_point else Vector3.ZERO
 	add_child(pad)
 	return pad
 

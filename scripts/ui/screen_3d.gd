@@ -18,6 +18,11 @@ extends Node3D
 ## Seconds the panel keeps redrawing after the last change or pointer move
 ## (long enough for a hover or press to finish animating).
 @export var live_time := 0.4
+## Turn the panel to keep facing the player as they walk around. It only
+## turns once they are well off to one side, and then smoothly.
+@export var follow_player := false
+## How far off to the side (degrees) the player must be before it turns.
+@export var follow_after := 30.0
 
 var viewport: SubViewport
 ## Put the panel's controls under this; it fills the panel.
@@ -29,6 +34,8 @@ var _mesh: MeshInstance3D
 var _shape: CollisionShape3D
 var _last_pixel := Vector2.ZERO
 var _live := 0.0
+var _follow_wait := 0.0
+var _turning: Tween
 
 
 func _ready() -> void:
@@ -50,7 +57,11 @@ func _ready() -> void:
 	quad.size = size
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# Cut out, not blended: the panels are nearly opaque, and a cut-out quad
+	# writes depth, so it sorts right against everything and costs no overdraw.
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	material.alpha_scissor_threshold = 0.5
+	material.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
 	material.albedo_texture = viewport.get_texture()
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	_mesh = MeshInstance3D.new()
@@ -75,11 +86,38 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if follow_player:
+		_follow_wait -= delta
+		if _follow_wait <= 0.0:
+			_follow_wait = 0.25
+			_face_player()
 	if _live <= 0.0:
 		return
 	_live -= delta
 	if _live <= 0.0:
 		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
+## How far (degrees) the panel would have to turn to face a point straight on.
+func angle_to(point: Vector3) -> float:
+	var to_point := point - global_position
+	to_point.y = 0.0
+	var facing := global_transform.basis.z
+	facing.y = 0.0
+	if to_point.length() < 0.05 or facing.length() < 0.01:
+		return 0.0
+	return rad_to_deg(facing.signed_angle_to(to_point, Vector3.UP))
+
+
+func _face_player() -> void:
+	var view := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if view == null or not is_visible_in_tree():
+		return
+	var off := angle_to(view.global_position)
+	if absf(off) < follow_after or (_turning and _turning.is_running()):
+		return
+	_turning = create_tween()
+	_turning.tween_property(self, "rotation:y", rotation.y + deg_to_rad(off), 0.35).set_trans(Tween.TRANS_SINE)
 
 
 ## Redraws the panel. Call it after changing anything on it.
@@ -116,8 +154,11 @@ func control_to_world(control: Control) -> Vector3:
 	return pixel_to_world(control.get_global_rect().get_center())
 
 
-## The pointer moved over the panel.
+## The pointer moved over the panel. A pointer resting on one spot sends
+## nothing, so a panel that is only being looked at isn't redrawn.
 func pointer_move(pixel: Vector2) -> void:
+	if pixel.distance_to(_last_pixel) < 1.0:
+		return
 	var event := InputEventMouseMotion.new()
 	event.position = pixel
 	event.global_position = pixel

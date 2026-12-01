@@ -13,6 +13,12 @@ const SURFACE_HOVER := Color(0.165, 0.180, 0.212, 1.0)
 const SURFACE_PRESSED := Color(0.094, 0.102, 0.122, 1.0)
 const HAIRLINE := Color(1, 1, 1, 0.09)
 const HAIRLINE_STRONG := Color(1, 1, 1, 0.22)
+## A dark tint for a chip that sits on a picture, and "no color at all".
+const SHADE := Color(0, 0, 0, 0.45)
+const CLEAR := Color(0, 0, 0, 0)
+## A picture that can't be chosen yet is dimmed.
+const DIMMED := Color(0.62, 0.62, 0.62)
+const UNDIMMED := Color(1, 1, 1)
 
 # Text.
 const TEXT := Color(0.965, 0.972, 0.984)
@@ -24,6 +30,7 @@ const ACCENT := Color("#0A84FF")
 const ACCENT_HOVER := Color("#3D9BFF")
 const ACCENT_PRESSED := Color("#0668CC")
 const ACCENT_SOFT := Color(0.039, 0.518, 1.0, 0.18)
+const ON_ACCENT := Color(1, 1, 1)
 const GOOD := Color("#34D399")
 const GOOD_SOFT := Color(0.204, 0.827, 0.6, 0.16)
 const WARN := Color("#FBBF24")
@@ -35,13 +42,20 @@ const RADIUS_CARD := 30
 const RADIUS_SMALL := 18
 const RADIUS_PILL := 999
 
-# Text sizes.
-const SIZE_DISPLAY := 76
-const SIZE_TITLE := 54
-const SIZE_HEADING := 38
-const SIZE_BODY := 30
-const SIZE_SMALL := 24
-const SIZE_TINY := 20
+# Text sizes, in pixels of a panel's texture. Panels are drawn at about
+# 1000 pixels per meter and read from 1.2 to 1.6 m, so the smallest text is
+# about 26 mm tall: readable in a headset.
+const SIZE_DISPLAY := 80
+const SIZE_TITLE := 56
+const SIZE_HEADING := 42
+const SIZE_BODY := 34
+const SIZE_SMALL := 29
+const SIZE_TINY := 26
+# Sizes that sit between those, named for what they are used for.
+const SIZE_CARD_TITLE := 38
+const SIZE_SPEECH := 38
+const SIZE_STEP := 26
+const SIZE_STAT := 76
 
 ## Two-color washes for a lesson with no picture yet, picked by its subject.
 const WASHES := [
@@ -59,13 +73,13 @@ static var _semibold: Font
 ## The heading font: the default font, made heavier.
 static func bold() -> Font:
 	if _bold == null:
-		_bold = _weighted(0.9)
+		_bold = _weighted(0.7)
 	return _bold
 
 
 static func semibold() -> Font:
 	if _semibold == null:
-		_semibold = _weighted(0.45)
+		_semibold = _weighted(0.35)
 	return _semibold
 
 

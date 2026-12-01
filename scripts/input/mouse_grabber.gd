@@ -20,6 +20,10 @@ signal object_dropped(object)
 @export var camera: Camera3D
 ## How far the mouse ray reaches (meters).
 @export var reach: float = 6.0
+## A zone for the held kind of object wins over the zone in front of it only
+## when it is this close behind (meters). Zones for different things often
+## share a spot; a zone far behind is a different answer.
+@export var same_spot := 0.2
 
 var held: GrabbableObject = null
 ## The zone the mouse points at while carrying, or null.
@@ -79,6 +83,7 @@ func zone_at(origin: Vector3, direction: Vector3) -> Area3D:
 	query.collide_with_bodies = false
 	var skipped: Array[RID] = []
 	var first: Area3D = null
+	var first_at := Vector3.ZERO
 	for i in 12:
 		query.exclude = skipped
 		var hit := camera.get_world_3d().direct_space_state.intersect_ray(query)
@@ -86,11 +91,15 @@ func zone_at(origin: Vector3, direction: Vector3) -> Area3D:
 			break
 		var zone := hit.collider as Area3D
 		if zone and zone.has_method("snap_transform") and not (held and held.is_ancestor_of(zone)) and not zone.is_filled():
-			# A zone for this kind of object wins over one that merely is in front.
-			if held and zone.accepts == held.object_type:
-				return zone
 			if first == null:
 				first = zone
+				first_at = hit.position
+				if held == null or zone.accepts == held.object_type:
+					return zone
+			elif zone.accepts == held.object_type and hit.position.distance_to(first_at) <= same_spot:
+				return zone
+			elif hit.position.distance_to(first_at) > same_spot:
+				break
 		skipped.append(hit.rid)
 	return first
 

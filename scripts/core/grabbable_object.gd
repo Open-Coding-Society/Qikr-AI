@@ -49,14 +49,16 @@ func _ready() -> void:
 
 
 ## Gives the object its lesson data, and shows its name on a child Label3D
-## called "Name" if it has one.
+## called "Name" if it has one (or the spec's "label", when the words on the
+## object should differ from what it is called in a sentence).
 func describe(new_spec: Dictionary) -> void:
 	spec = new_spec
 	object_type = StringName(str(new_spec.get("type", "")))
 	display_name = str(new_spec.get("name", ""))
 	var tag := get_node_or_null("Name") as Label3D
 	if tag:
-		tag.text = display_name.left(1).to_upper() + display_name.substr(1)
+		var words := str(new_spec.get("label", display_name))
+		tag.text = words.left(1).to_upper() + words.substr(1)
 
 
 func can_grab() -> bool:

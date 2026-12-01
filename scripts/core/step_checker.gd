@@ -15,6 +15,8 @@ extends RefCounted
 ##              decoys        node path -> name: other zones that look like
 ##                            an answer. Dropping the object there is a
 ##                            "wrong_place" mistake.
+##              guide         false to not light up the zone when the step
+##                            is next: finding the place is the task
 ##
 ## is_done() reads the world as plain data, so it can be tested with no scene:
 ##   {"zones": {"<node path>": {"filled": true, "objects": ["cpu"]}}}
@@ -30,8 +32,9 @@ static func problems(step: Dictionary, where: String) -> PackedStringArray:
 			for key in ["zone", "zone_name", "accepts"]:
 				if typeof(step.get(key)) != TYPE_STRING or step[key] == "":
 					found.append("%s.%s: must be text" % [where, key])
-			if typeof(step.get("pass_through", false)) != TYPE_BOOL:
-				found.append("%s.pass_through: must be true or false" % where)
+			for flag in ["pass_through", "guide"]:
+				if typeof(step.get(flag, false)) != TYPE_BOOL:
+					found.append("%s.%s: must be true or false" % [where, flag])
 			var decoys = step.get("decoys", {})
 			if typeof(decoys) != TYPE_DICTIONARY:
 				found.append("%s.decoys: must map node paths to names" % where)

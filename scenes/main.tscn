@@ -8,12 +8,13 @@
 script = ExtResource("1_menu_room")
 
 [node name="Room" parent="." instance=ExtResource("2_room")]
-focus = Vector3(0, 1.45, -1.9)
-distance = 1.75
+focus = Vector3(0, 1.45, -1.6)
+distance = 1.9
 pitch_degrees = 0.0
+max_yaw = 55.0
 
 [node name="LessonMenu" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -1.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -1.6)
 script = ExtResource("3_menu")
-size = Vector2(2.4, 1.35)
-pixels_per_meter = 800.0
+size = Vector2(1.92, 1.08)
+pixels_per_meter = 1000.0

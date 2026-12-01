@@ -94,9 +94,17 @@ func screen_under():
 	return _screen
 
 
-func _physics_process(delta: float) -> void:
+## Every drawn frame, so the ray never lags behind the hand.
+func _process(delta: float) -> void:
 	if not in_vr:
 		return
+	# A controller that is asleep or set down reports no pose: no ray then.
+	if not hand.get_has_tracking_data():
+		_ray.visible = false
+		_dot.visible = false
+		_aim({})
+		return
+	_ray.visible = true
 	var from := hand.global_position
 	var forward := -hand.global_transform.basis.z
 	var hit := _cast(from, forward)
@@ -136,6 +144,9 @@ func _aim(hit: Dictionary) -> void:
 	var screen = null
 	if not hit.is_empty() and hit.collider.has_meta("screen"):
 		screen = hit.collider.get_meta("screen")
+		# A panel only shows from the front, so it can't be pressed from behind.
+		if screen.global_transform.basis.z.dot(hit.normal) < 0.0:
+			screen = null
 	if screen != _screen and _screen and is_instance_valid(_screen):
 		_screen.pointer_exit()
 	_screen = screen

@@ -17,7 +17,10 @@ extends RefCounted
 ##   goal                      one sentence: what "done" is
 ##   learned                   lines for the success screen
 ##   score                     {start, per_mistake, per_hint, min}
-##   objects                   node path -> {type, name, spec}: what can be grabbed
+##   objects                   node path -> {type, name, label, spec}: what can
+##                             be grabbed. `name` is how a sentence calls it,
+##                             `label` the words written on it (else its name),
+##                             `spec` the lesson's own facts about it
 ##   rules                     name -> a fit rule (scripts/core/fit_rules.gd)
 ##   steps                     the tasks, in teaching order (see below)
 ##   tutor                     {notes, done, messages}: notes for an AI tutor,
@@ -148,6 +151,7 @@ static func object_spec(lesson_data: Dictionary, path: String) -> Dictionary:
 	var spec: Dictionary = (object.get("spec", {}) as Dictionary).duplicate(true)
 	spec["type"] = object.get("type", "")
 	spec["name"] = object.get("name", "")
+	spec["label"] = object.get("label", spec["name"])
 	spec["path"] = path
 	return spec
 
@@ -264,6 +268,8 @@ func _check_objects(objects, id: String) -> void:
 		for key in ["type", "name"]:
 			if typeof(object.get(key)) != TYPE_STRING or object[key] == "":
 				errors.append("%s.%s: must be text" % [where, key])
+		if typeof(object.get("label", "")) != TYPE_STRING:
+			errors.append("%s.label: must be text" % where)
 		if typeof(object.get("spec", {})) != TYPE_DICTIONARY:
 			errors.append("%s.spec: must be an object" % where)
 

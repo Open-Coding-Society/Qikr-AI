@@ -1,33 +1,52 @@
 extends Node3D
-## The room everything happens in: light, floor, the player and the input
-## layer. The menu and every lesson instance scenes/room.tscn and add their
-## own things to it.
+## The space everything happens in: light, the player and the input layer.
+## The menu and every lesson instance scenes/room.tscn and add their own
+## things to it.
 ##
-## Two ways in, picked once at start. In a headset (OpenXR is running) the
-## player stands at the XROrigin3D, walks around for real, grabs with the
-## controllers and points with one of them. On a laptop the Camera3D is used:
-## the mouse grabs and clicks, and dragging with the right button (or the
-## arrow keys) walks the camera around `focus`. Either way `grabber` and
-## `pointer` behave the same, so lessons don't care which is in use.
+## Two ways in, picked once at start.
+##
+## In a headset (OpenXR is running) the app is mixed reality: the player sees
+## their real room through the headset, and only the lesson's own things (the
+## model, the labels, the panels) are drawn into it. There is no virtual
+## room. They stand at the XROrigin3D, walk around for real, grab with the
+## controllers and point with one of them. Flicking a thumbstick left or
+## right turns the lesson around them, for small rooms.
+##
+## On a laptop there is no real room to show, so a dark floor and sky are
+## drawn and the Camera3D is used: the mouse grabs and clicks, and dragging
+## with the right button (or the arrow keys) walks the camera around `focus`.
+##
+## Either way `grabber` and `pointer` behave the same, so lessons don't care
+## which is in use.
 
 const MouseGrabber := preload("res://scripts/input/mouse_grabber.gd")
 const VRGrabber := preload("res://scripts/input/vr_grabber.gd")
 const Pointer := preload("res://scripts/input/pointer.gd")
 
-## Settings, comfort "seated": the headset player sits, so the room is set
+## The player left (true) or came back (false): the headset came off or the
+## system menu opened. Lessons stop their clock while away.
+signal player_away(away: bool)
+
+## Settings, comfort "seated": the headset player sits, so everything is set
 ## this much lower around them (meters).
 const SEATED_LOWER := 0.35
+## Degrees one flick of the thumbstick turns the lesson around the player.
+const SNAP_TURN := 30.0
 
-## What the laptop camera looks at and walks around (meters).
+## What the laptop camera looks at and walks around, and what a headset
+## player's snap turn swings around (meters).
 @export var focus := Vector3(0, 1.3, -1.2)
 ## How far the laptop camera is from `focus`, and how far it may go.
 @export var distance := 2.1
 @export var min_distance := 0.9
 @export var max_distance := 3.5
 ## The laptop camera's starting angles around `focus` (degrees): left or
-## right, and up or down.
+## right, and up or down. `max_yaw` keeps it from going behind a flat menu.
 @export var yaw_degrees := 0.0
 @export var pitch_degrees := 8.0
+@export var max_yaw := 180.0
+## In the headset, show the real room instead of a virtual one.
+@export var passthrough := true
 
 @onready var camera: Camera3D = $Camera3D
 @onready var mouse_grabber: MouseGrabber = $MouseGrabber
@@ -39,8 +58,11 @@ const SEATED_LOWER := 0.35
 var grabber: Node
 ## True when the app is running in a headset.
 var in_vr := false
+## True when the real room is showing behind the lesson.
+var seeing_real_room := false
 
 var _orbiting := false
+var _turn_ready := true
 
 
 func _ready() -> void:
@@ -49,16 +71,11 @@ func _ready() -> void:
 	mouse_grabber.camera = camera
 	pointer.camera = camera
 	if in_vr:
-		# The headset sets the frame rate, so the window's vsync must not hold it back.
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-		get_viewport().use_xr = true
-		$XROrigin3D/XRCamera3D.make_current()
-		mouse_grabber.set_process_unhandled_input(false)
-		grabber = vr_grabber
+		start_headset(xr)
 	else:
 		camera.make_current()
 		xr_origin.visible = false
-		vr_grabber.set_physics_process(false)
+		vr_grabber.set_process(false)
 		grabber = mouse_grabber
 		_place_camera()
 	pointer.grabber = grabber
@@ -67,6 +84,51 @@ func _ready() -> void:
 	var saves := get_node_or_null("/root/SaveService")
 	if saves:
 		saves.profile_changed.connect(apply_settings)
+
+
+## Sets the room up for the headset.
+func start_headset(xr: XRInterface) -> void:
+	# The headset sets the frame rate, so the window's vsync must not hold it
+	# back, and physics should tick as often as frames are drawn.
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var rate := float(xr.get("display_refresh_rate")) if xr.get("display_refresh_rate") != null else 0.0
+	if rate >= 60.0:
+		Engine.physics_ticks_per_second = int(round(rate))
+	get_viewport().use_xr = true
+	$XROrigin3D/XRCamera3D.make_current()
+	mouse_grabber.set_process_unhandled_input(false)
+	grabber = vr_grabber
+	if passthrough:
+		show_real_room(xr)
+	for signal_name in ["session_visible", "session_stopping"]:
+		if xr.has_signal(signal_name):
+			xr.connect(signal_name, func() -> void: player_away.emit(true))
+	if xr.has_signal("session_focussed"):
+		xr.connect("session_focussed", func() -> void: player_away.emit(false))
+
+
+## Mixed reality: the headset's cameras show the real room, and the virtual
+## floor and sky are taken away so only the lesson is drawn over it. If the
+## headset can't do it, the virtual room stays.
+func show_real_room(xr: XRInterface) -> void:
+	if not xr.get_supported_environment_blend_modes().has(XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND):
+		push_warning("This headset has no passthrough; keeping the virtual room")
+		return
+	xr.environment_blend_mode = XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND
+	get_viewport().transparent_bg = true
+	clear_virtual_room()
+	seeing_real_room = true
+
+
+## Hides the virtual floor and makes the background see-through. The lights
+## stay, so the lesson's things are still lit.
+func clear_virtual_room() -> void:
+	var environment: Environment = $WorldEnvironment.environment.duplicate()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.0, 0.0, 0.0, 0.0)
+	$WorldEnvironment.environment = environment
+	$Floor.visible = false
+	$Stage.visible = false
 
 
 ## Applies the learner's settings: seated or standing, and which hand points.
@@ -98,6 +160,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if in_vr:
+		_read_snap_turn()
 		return
 	var turn := Input.get_axis("ui_left", "ui_right")
 	var tilt := Input.get_axis("ui_down", "ui_up")
@@ -108,10 +171,39 @@ func _process(delta: float) -> void:
 ## Walks the laptop camera around `focus`: degrees left or right and up or
 ## down, and meters nearer or farther.
 func orbit(yaw_by: float, pitch_by: float, distance_by := 0.0) -> void:
-	yaw_degrees = wrapf(yaw_degrees + yaw_by, -180.0, 180.0)
+	yaw_degrees = wrapf(yaw_degrees + yaw_by, -180.0, 180.0) if max_yaw >= 180.0 else clampf(yaw_degrees + yaw_by, -max_yaw, max_yaw)
 	pitch_degrees = clampf(pitch_degrees + pitch_by, -20.0, 70.0)
 	distance = clampf(distance + distance_by, min_distance, max_distance)
 	_place_camera()
+
+
+## Swings the headset player around `focus`, so they see the lesson from
+## another side without walking. Positive turns them to the right.
+func turn_player(degrees: float) -> void:
+	var around := Transform3D(Basis(Vector3.UP, deg_to_rad(degrees)), Vector3.ZERO)
+	var placed := xr_origin.global_transform
+	placed.origin -= Vector3(focus.x, 0.0, focus.z)
+	placed = around * placed
+	placed.origin += Vector3(focus.x, 0.0, focus.z)
+	xr_origin.global_transform = placed
+
+
+## A flick of either thumbstick left or right is one snap turn. The stick
+## has to come back to the middle before it turns again. The pointing hand's
+## stick is left alone while it is over a panel (there it scrolls).
+func _read_snap_turn() -> void:
+	var push := 0.0
+	for hand in [$XROrigin3D/LeftHand, $XROrigin3D/RightHand]:
+		if pointer.screen_under() != null and pointer.hand and hand.tracker == pointer.hand.tracker:
+			continue
+		var x: float = hand.get_vector2("primary").x
+		if absf(x) > absf(push):
+			push = x
+	if absf(push) < 0.3:
+		_turn_ready = true
+	elif absf(push) > 0.7 and _turn_ready:
+		_turn_ready = false
+		turn_player(SNAP_TURN * signf(push))
 
 
 func _place_camera() -> void:

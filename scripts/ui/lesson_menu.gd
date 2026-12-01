@@ -93,13 +93,13 @@ func _top_bar() -> Control:
 	var mark := PanelContainer.new()
 	mark.custom_minimum_size = Vector2(64, 64)
 	mark.add_theme_stylebox_override("panel", UITheme.box(UITheme.ACCENT, UITheme.RADIUS_SMALL))
-	var letter := UITheme.label("Q", UITheme.SIZE_HEADING, Color.WHITE, UITheme.bold())
+	var letter := UITheme.label("Q", UITheme.SIZE_HEADING, UITheme.ON_ACCENT, UITheme.bold())
 	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	mark.add_child(letter)
 	bar.add_child(mark)
 	var names := VBoxContainer.new()
-	names.add_theme_constant_override("separation", -4)
+	names.add_theme_constant_override("separation", 2)
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_child(UITheme.heading("VR Lessons", UITheme.SIZE_HEADING))
 	names.add_child(UITheme.label("Step inside the lesson. Your tutor is with you.", UITheme.SIZE_SMALL, UITheme.TEXT_MUTED))
@@ -185,10 +185,10 @@ func _card(entry: Dictionary) -> Button:
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		card.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	card.pressed.connect(select.bind(entry.id))
-	var frame := UITheme.image_frame(entry.image, entry.subject)
+	var frame := UITheme.image_frame(entry.image, entry.id)
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	if not entry.playable:
-		frame.get_node("Picture").modulate = Color(0.62, 0.62, 0.62)
+		frame.get_node("Picture").modulate = UITheme.DIMMED
 	card.add_child(frame)
 	frame.add_child(UITheme.scrim(0.9))
 	var margin := MarginContainer.new()
@@ -202,9 +202,9 @@ func _card(entry: Dictionary) -> Button:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(column)
 	if not entry.playable:
-		column.add_child(UITheme.chip("Coming soon", Color(0, 0, 0, 0.45), UITheme.TEXT_SOFT))
+		column.add_child(UITheme.chip("Coming soon", UITheme.SHADE, UITheme.TEXT_SOFT))
 		column.add_child(UITheme.spacer(0, 8))
-	column.add_child(UITheme.heading(entry.title, UITheme.SIZE_HEADING - 4))
+	column.add_child(UITheme.heading(entry.title, UITheme.SIZE_CARD_TITLE))
 	column.add_child(UITheme.label(entry.subject.capitalize(), UITheme.SIZE_TINY, UITheme.TEXT_SOFT, UITheme.semibold()))
 	# The ring that marks the selected card (and a faint one on hover).
 	var ring := Panel.new()
@@ -220,12 +220,12 @@ func _card(entry: Dictionary) -> Button:
 
 
 func _paint_ring(id: String, hovered: bool) -> void:
-	var color := Color(0, 0, 0, 0)
+	var color := UITheme.CLEAR
 	if id == selected_id:
 		color = UITheme.ACCENT
 	elif hovered:
 		color = UITheme.HAIRLINE_STRONG
-	_rings[id].add_theme_stylebox_override("panel", UITheme.box(Color(0, 0, 0, 0), UITheme.RADIUS_CARD, color, 5))
+	_rings[id].add_theme_stylebox_override("panel", UITheme.box(UITheme.CLEAR, UITheme.RADIUS_CARD, color, 5))
 	refresh()
 
 
@@ -233,18 +233,18 @@ func _show_selected() -> void:
 	var entry := _entry(selected_id)
 	if entry.is_empty() or _hero_title == null:
 		return
-	_hero_picture.texture = UITheme.picture_for(entry.image, entry.subject)
-	_hero_picture.modulate = Color.WHITE if entry.playable else Color(0.7, 0.7, 0.7)
+	_hero_picture.texture = UITheme.picture_for(entry.image, entry.id)
+	_hero_picture.modulate = UITheme.UNDIMMED if entry.playable else UITheme.DIMMED
 	_hero_title.text = entry.title
 	_hero_text.text = entry.description
 	for old in _hero_chips.get_children():
 		_hero_chips.remove_child(old)
 		old.queue_free()
-	_hero_chips.add_child(UITheme.chip(entry.subject.capitalize(), UITheme.ACCENT, Color.WHITE))
+	_hero_chips.add_child(UITheme.chip(entry.subject.capitalize(), UITheme.ACCENT, UITheme.ON_ACCENT))
 	if entry.steps > 0:
-		_hero_chips.add_child(UITheme.chip("%d steps" % entry.steps, Color(0, 0, 0, 0.45)))
+		_hero_chips.add_child(UITheme.chip("%d steps" % entry.steps, UITheme.SHADE))
 	if entry.minutes > 0:
-		_hero_chips.add_child(UITheme.chip("About %d min" % entry.minutes, Color(0, 0, 0, 0.45)))
+		_hero_chips.add_child(UITheme.chip("About %d min" % entry.minutes, UITheme.SHADE))
 	start_button.disabled = not entry.playable
 	var saves := _saves()
 	var progress: Dictionary = saves.progress(entry.id) if saves and entry.playable else {}

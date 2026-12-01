@@ -23,12 +23,12 @@ background_mode = 2
 sky = SubResource("Sky_room")
 ambient_light_source = 2
 ambient_light_color = Color(0.72, 0.78, 0.9, 1)
-ambient_light_energy = 0.55
+ambient_light_energy = 0.75
 reflected_light_source = 2
-tonemap_mode = 2
+tonemap_mode = 0
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
-albedo_color = Color(0.075, 0.085, 0.11, 1)
+albedo_color = Color(0.03, 0.034, 0.045, 1)
 roughness = 0.85
 
 [sub_resource type="PlaneMesh" id="Mesh_floor"]
@@ -36,7 +36,7 @@ material = SubResource("Mat_floor")
 size = Vector2(14, 14)
 
 [sub_resource type="StandardMaterial3D" id="Mat_stage"]
-albedo_color = Color(0.13, 0.15, 0.2, 1)
+albedo_color = Color(0.055, 0.064, 0.085, 1)
 roughness = 0.6
 
 [sub_resource type="CylinderMesh" id="Mesh_stage"]

@@ -33,7 +33,7 @@ var stage: Node3D
 
 
 func tests() -> Array:
-	return [_test_snap_and_reject, _test_zone_choice, _test_pass_through, _test_removable, _test_highlight,
+	return [_test_snap_and_reject, _test_zone_choice, _test_pass_through, _test_removable, _test_install_keeps_size, _test_highlight,
 		_test_overlap_drop, _test_mouse_grabber, _test_vr_grabber,
 		_test_screen_maths, _test_screen_redraw, _test_pointer_clicks, _test_pointer_leaves_grabs_alone,
 		_test_menu_from_data, _test_menu_progress, _test_tutor_panel, _test_success_screen,
@@ -139,6 +139,7 @@ func _sorting_scene(with_panels := true) -> Node3D:
 	scene.lesson_id = SORTING
 	scene.catalog = catalog
 	scene.menu_scene = ""
+	scene.finish_delay = 0.0
 	var table := _group(scene, "Table")
 	_zone(table, "TraySpot", Vector3(0, 1, 0))
 	_zone(table, "Spare", Vector3(0.6, 1, 0))
@@ -161,6 +162,7 @@ func _path_scene() -> Node3D:
 	scene.lesson_id = PATH
 	scene.catalog = catalog
 	scene.menu_scene = ""
+	scene.finish_delay = 0.0
 	var track := _group(scene, "Track")
 	_zone(track, "A", Vector3(0, 1, 0))
 	_zone(track, "B", Vector3(0.5, 1, 0))
@@ -271,6 +273,24 @@ func _test_removable() -> void:
 	check("let go, it goes home", plug.global_position.is_equal_approx(Vector3(1, 1, 0)))
 
 
+## Zones under something scaled or turned still place objects at their own size.
+func _test_install_keeps_size() -> void:
+	var big := _group(stage, "Big")
+	big.scale = Vector3.ONE * 4.0
+	big.rotation.y = 0.5
+	var zone := _zone(big, "Slot", Vector3(0.1, 0, 0), "cube")
+	var cube := _object(stage, "Cube", Vector3(2, 1, 0), "cube")
+	_put(cube, zone)
+	check("an object placed in a zone under a scaled parent keeps its own size", cube.is_installed and cube.global_transform.basis.get_scale().is_equal_approx(Vector3.ONE),
+		cube.global_transform.basis.get_scale())
+	check("...and takes the zone's place and facing", cube.global_position.is_equal_approx(zone.global_position) and absf(cube.global_rotation.y - 0.5) < 0.01)
+	var gate := _zone(big, "Gate", Vector3(0.3, 0, 0), "cube")
+	gate.pass_through = true
+	var marble := _object(stage, "Marble", Vector3(3, 1, 0), "cube")
+	_put(marble, gate)
+	check("the same goes for an object passing through", marble.global_transform.basis.get_scale().is_equal_approx(Vector3.ONE))
+
+
 func _test_highlight() -> void:
 	var zone := _zone(stage, "Slot", Vector3(0, 1, 0), "cube")
 	check("a zone makes its own highlight, hidden at first", zone.has_node("Highlight") and not zone.is_highlighted())
@@ -349,15 +369,24 @@ func _test_vr_grabber() -> void:
 	check("a hand far from everything grabs nothing", grabber.try_grab_with(right) == null)
 	right.global_position = Vector3(0.03, 1, 0)
 	check("a hand grabs the nearest object in reach", grabber.try_grab_with(right) == cube and grabber.holding_hand == right)
+	right.rotation.y = PI / 2.0
+	grabber._process(0.016)
+	check("the object turns with the wrist", absf(cube.global_rotation.y - PI / 2.0) < 0.01 and cube.global_position.distance_to(right.global_position) < 0.031, cube.global_rotation)
+	right.rotation.y = 0.0
+	grabber._process(0.016)
 	check("one object at a time", grabber.try_grab_with(left) == null and not far.is_held)
 	right.global_position = Vector3(1.03, 1, 0)
-	grabber._physics_process(0.016)
+	grabber._process(0.016)
 	check("the object follows the hand, keeping its offset", cube.global_position.is_equal_approx(Vector3(1, 1, 0)), cube.global_position)
 	await _settle()
 	grabber._on_released("trigger_click", left)
 	check("the other hand letting go changes nothing", grabber.held == cube)
+	grabber._on_pressed("grip_click", right)
+	grabber._on_pressed("trigger_click", right)
+	grabber._on_released("trigger_click", right)
+	check("squeezing both buttons and relaxing one finger doesn't drop it", grabber.held == cube)
 	grabber._on_released("grip_click", right)
-	check("letting go over a zone installs it", cube.is_installed and cube.installed_zone == zone and grabber.held == null)
+	check("letting go of the last button over a zone installs it", cube.is_installed and cube.installed_zone == zone and grabber.held == null)
 	left.global_position = far.global_position
 	grabber._on_pressed("by_button", left)
 	check("a button that isn't a grab button does nothing", grabber.held == null)
@@ -395,6 +424,11 @@ func _test_screen_redraw() -> void:
 	await create_timer(0.3).timeout
 	screen.pointer_move(Vector2(10, 10))
 	check("pointing at it draws it again, so hovers show", screen.is_live())
+	await create_timer(0.3).timeout
+	for i in 5:
+		screen.pointer_move(Vector2(10.2, 10.1))
+	check("a pointer resting on one spot doesn't keep it redrawing", not screen.is_live())
+	screen.pointer_move(Vector2(40, 10))
 	screen.visible = false
 	await _settle()
 	check("a hidden panel isn't drawn and can't be pointed at", not screen.is_live() and screen.body.get_child(0).disabled)
@@ -425,6 +459,7 @@ func _test_pointer_clicks() -> void:
 	check("the pointer knows what it is on", pointer.screen_under() == screen)
 	check("clicking beside the button presses nothing", pointer.click_at(screen.pixel_to_world(Vector2(380, 380)), Vector3(0, 1, 1)) and presses[0] == 1)
 	check("clicking past the panel hits nothing", not pointer.click_at(Vector3(3, 1, -1), Vector3(3, 1, 1)) and pointer.screen_under() == null)
+	check("a panel can't be pressed from behind, where it doesn't show", not pointer.click_at(target, Vector3(0, 1, -3)) and presses[0] == 1, presses)
 	screen.click(button)
 	check("a panel can click its own control (for tests and demos)", presses[0] == 2)
 	check("the ray is stretched from the hand to what it hits",
@@ -562,7 +597,25 @@ func _test_room() -> void:
 	saves.set_setting("pointer_hand", "left")
 	check("...and changes when the setting does", room.pointer.hand == room.get_node("XROrigin3D/LeftAim"))
 	saves.set_setting("comfort", "seated")
-	check("seated comfort lowers the room around the player", room.xr_origin.position.y > 0.0)
+	check("seated comfort lowers the room around the player", is_equal_approx(room.xr_origin.position.y, room.SEATED_LOWER))
+	saves.set_setting("comfort", "standing")
+	var away := []
+	room.player_away.connect(func(gone) -> void: away.append(gone))
+	room.clear_virtual_room()
+	var environment: Environment = room.get_node("WorldEnvironment").environment
+	check("for mixed reality the virtual floor and sky are taken away", not room.get_node("Floor").visible and not room.get_node("Stage").visible
+		and environment.background_mode == Environment.BG_COLOR and environment.background_color.a == 0.0)
+	check("...and the lights stay, so the lesson is still lit", room.get_node("KeyLight").visible and environment.ambient_light_energy > 0.0)
+	check("the project asks the headset for passthrough", ProjectSettings.get_setting("xr/openxr/extensions/meta/passthrough", false) == true
+		and str(ProjectSettings.get_setting("xr/openxr/environment_blend_mode", "0")) == "2" and room.passthrough)
+	var start: Vector3 = room.xr_origin.global_position
+	room.turn_player(90.0)
+	var focus_flat := Vector3(room.focus.x, 0, room.focus.z)
+	check("a snap turn swings the player around what they are looking at, at the same distance",
+		is_equal_approx(room.xr_origin.global_position.distance_to(focus_flat), start.distance_to(focus_flat))
+		and not room.xr_origin.global_position.is_equal_approx(start), room.xr_origin.global_position)
+	room.turn_player(-90.0)
+	check("...and back", room.xr_origin.global_position.is_equal_approx(start))
 	check("the room knows where the eyes are", room.eye_position() == room.camera.global_position)
 
 
@@ -591,6 +644,9 @@ func _test_lesson_wires_data() -> void:
 		and scene.tutor_panel.text().contains("locked Place the cube") and scene.tutor_panel.text().contains("0 of 4 done"), scene.tutor_panel.text())
 	check("the place for the current step is lit, the others aren't",
 		scene.get_node("Table/TraySpot").is_highlighted() and not hole.is_highlighted())
+	scene.runner.lesson.steps[0]["guide"] = false
+	scene._update_guides()
+	check("a step marked as unguided lights nothing: finding the place is the task", not scene.get_node("Table/TraySpot").is_highlighted())
 	check("the success screen waits, hidden", not scene.success_screen.visible)
 	check("the world is plain data for the step checker", scene.world().zones["Tray/CubeHole"] == {"filled": false, "objects": []})
 
@@ -666,12 +722,15 @@ func _test_lesson_hint_and_leave() -> void:
 	check("...and the hint is counted", scene.runner.hints() == 1 and scene.runner.result().step_results[0].hints == 1)
 	scene.leave()
 	check("leaving before starting saves nothing", saves.results(SORTING).is_empty())
+	scene._left = false
 	_put(scene.get_node("Tray"), scene.get_node("Table/TraySpot"))
 	await _settle()
 	scene.tutor_panel.click(scene.tutor_panel.exit_button)
 	var runs: Array = saves.results(SORTING)
 	check("leaving part way saves the run as not completed", runs.size() == 1 and runs[0].completed == false and runs[0].hints == 1, runs)
 	check("...and the lesson doesn't count as done", not saves.is_lesson_done(SORTING) and saves.progress(SORTING).attempts == 1)
+	scene.leave()
+	check("pressing Leave twice doesn't save twice", saves.results(SORTING).size() == 1)
 
 
 func _test_lesson_path_effects_and_decoys() -> void:
@@ -695,6 +754,8 @@ func _test_lesson_path_effects_and_decoys() -> void:
 	check("...and a node is tinted", material is StandardMaterial3D and material.albedo_color.is_equal_approx(Color.RED), material)
 	_put(marble, scene.get_node("Dock/Left"))
 	await _settle()
+	check("the right place and its decoys glow alike, so the glow gives nothing away",
+		scene.get_node("Dock/Right").is_highlighted() and scene.get_node("Dock/Left").is_highlighted())
 	check("now the decoy is a wrong_place mistake", scene.runner.mistakes() == 2
 		and scene.runner.result().step_results[2].mistakes[0].kind == "wrong_place", scene.runner.result().step_results[2])
 	check("...and the tutor names the place and gives the hint", scene.last_message == "Not the left dock. The right dock is the one with the flag.", scene.last_message)
@@ -744,11 +805,17 @@ func _test_theme_owns_the_colors() -> void:
 	for hit in _files_with(["res://scripts/ui"], ["Color(", "Color.html", "font_size\", "], ["gd"]):
 		if not hit.begins_with("res://scripts/ui/ui_theme.gd"):
 			hits.append(hit)
-	var allowed := hits.filter(func(hit: String) -> bool:
-		return not hit.contains("Color(0, 0, 0, 0") and not hit.contains("Color(0.6") and not hit.contains("Color(0.7"))
-	check("panels take their colors and sizes from ui_theme.gd", allowed.is_empty(), allowed)
+	check("panels take their colors from ui_theme.gd", hits.is_empty(), hits)
+	var sums := _files_with(["res://scripts/ui"], ["SIZE_BODY +", "SIZE_SMALL +", "SIZE_TINY +", "SIZE_HEADING -", "SIZE_DISPLAY -", "SIZE_TITLE -"], ["gd"])
+	check("panels use the theme's named text sizes, not sums of them", sums.is_empty(), sums)
 	check("seconds read as minutes and seconds", UITheme.clock_text(75) == "1:15" and UITheme.clock_text(5) == "0:05" and UITheme.clock_text(600) == "10:00")
-	check("the same text always gets the same wash", UITheme.wash("biology") != null and absi(hash("biology")) % UITheme.WASHES.size() == absi(hash("biology")) % UITheme.WASHES.size())
+	var first: GradientTexture2D = UITheme.wash("biology.heart")
+	var again: GradientTexture2D = UITheme.wash("biology.heart")
+	check("the same text always gets the same wash", first.gradient.get_color(0) == again.gradient.get_color(0))
+	var colors := {}
+	for seed_text in ["a.one", "b.two", "c.three", "d.four", "e.five", "f.six", "g.seven", "h.eight"]:
+		colors[UITheme.wash(seed_text).gradient.get_color(0)] = true
+	check("different lessons get different washes", colors.size() >= 3, colors.size())
 
 
 ## Lines (outside comments) in files under `folders` that contain any of `words`.
