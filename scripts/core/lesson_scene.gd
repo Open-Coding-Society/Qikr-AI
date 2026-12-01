@@ -8,6 +8,9 @@ extends Node3D
 ##   Room            an instance of scenes/room.tscn (camera, hands, pointer)
 ##   TutorPanel      scripts/ui/tutor_panel.gd (optional)
 ##   SuccessScreen   scripts/ui/success_screen.gd (optional)
+##   Caption         a Label3D near the action (optional): it shows the first
+##                   sentence of what the tutor says, where the player is
+##                   already looking
 ##   and a GrabbableObject or SnapZone at every node path the lesson's data
 ##   names (its objects, each step's zone and decoys).
 ##
@@ -29,7 +32,10 @@ const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
 
 ## Seconds between the last step and the success screen, so the player sees
 ## what their last move did before a panel comes up in front of it.
-@export var finish_delay := 1.6
+@export var finish_delay := 3.0
+## In the headset the success screen comes up this far in front of the
+## player (meters), wherever they are standing.
+@export var success_distance := 1.4
 
 ## Emitted when the lesson is over and its result is saved.
 signal lesson_finished(result: Dictionary)
@@ -56,6 +62,7 @@ var _saved_on_leaving := false
 @onready var room: Node = get_node_or_null("Room")
 @onready var tutor_panel: Node = get_node_or_null("TutorPanel")
 @onready var success_screen: Node = get_node_or_null("SuccessScreen")
+@onready var caption: Label3D = get_node_or_null("Caption") as Label3D
 
 
 func _ready() -> void:
@@ -221,16 +228,38 @@ func _placed() -> Array:
 	return specs
 
 
-func _judge_drop(_zone: SnapZone, object: GrabbableObject, step_id: String) -> Dictionary:
-	return runner.judge(step_id, object.spec, _placed())
+## A drop on a step's zone. A wrong kind of object is a mistake only among
+## zones that are a choice for it: a label on the wrong label slot counts,
+## but a label let go over a place meant for something else entirely does
+## not; it just goes home.
+func _judge_drop(zone: SnapZone, object: GrabbableObject, step_id: String) -> Dictionary:
+	var verdict := runner.judge(step_id, object.spec, _placed())
+	if verdict.get("outcome") == "wrong_object" and not _is_choice_for(zone, object):
+		return {"outcome": "ignored"}
+	return verdict
 
 
-## A drop on a decoy: a mistake when its step is the thing to do now and the
-## object is the one that step takes; otherwise nothing.
+## A drop on a decoy: the wrong place when its step is the thing to do now
+## and the object is the one that step takes. Too early is said here just as
+## it is on the right place, so a decoy never gives itself away by staying
+## quiet. Anything else is nothing.
 func _judge_decoy(_zone: SnapZone, object: GrabbableObject, step_id: String) -> Dictionary:
-	if runner.judge(step_id, object.spec, _placed()).get("outcome") == "ok":
-		return {"outcome": "wrong_place"}
+	var verdict := runner.judge(step_id, object.spec, _placed())
+	match verdict.get("outcome"):
+		"ok":
+			return {"outcome": "wrong_place"}
+		"too_early":
+			return verdict
 	return {"outcome": "ignored"}
+
+
+## True when the zone belongs to a group of zones (it and its siblings) that
+## this kind of object can go in.
+func _is_choice_for(zone: SnapZone, object: GrabbableObject) -> bool:
+	for sibling in zone.get_parent().get_children():
+		if sibling is SnapZone and sibling.accepts == object.object_type:
+			return true
+	return false
 
 
 func _on_grabbed(_object: GrabbableObject) -> void:
@@ -309,7 +338,23 @@ func _show_success_later(result: Dictionary, progress: Dictionary) -> void:
 		await get_tree().create_timer(finish_delay).timeout
 	if not is_instance_valid(self) or not is_inside_tree() or _left:
 		return
+	_bring_to_player(success_screen)
 	success_screen.show_result(lesson, result, progress, last_message if runner.state == LessonRunner.State.DONE else "")
+
+
+## In the headset, puts a panel in front of the player, facing them, where
+## they are standing now. On a laptop it stays where the scene put it.
+func _bring_to_player(panel: Node3D) -> void:
+	if room == null or not room.get("in_vr"):
+		return
+	var view := get_viewport().get_camera_3d()
+	if view == null:
+		return
+	var ahead := -view.global_transform.basis.z
+	ahead.y = 0.0
+	ahead = ahead.normalized() if ahead.length() > 0.1 else Vector3.FORWARD
+	panel.global_position = view.global_position + ahead * success_distance + Vector3(0, -0.12, 0)
+	panel.look_at(panel.global_position + ahead, Vector3.UP)
 
 
 func _save(result: Dictionary) -> void:
@@ -357,6 +402,14 @@ func _update_guides() -> void:
 		zone.set_highlight(guided and zone_steps[zone] == current and not zone.is_filled())
 	for zone in decoys:
 		zone.set_highlight(guided and decoys[zone].step_id == current)
+	# A zone's marker shows there is a place there. It appears once the
+	# lesson has reached that group of zones, and goes when the zone is done.
+	var reached := {}
+	for zone in zone_steps:
+		if runner.is_done(zone_steps[zone]) or runner.is_available(zone_steps[zone]):
+			reached[zone.get_parent()] = true
+	for zone in zone_steps:
+		zone.set_marker(reached.has(zone.get_parent()) and not zone.is_filled() and runner.state != LessonRunner.State.DONE)
 	if tutor_panel:
 		tutor_panel.set_steps(step_states())
 
@@ -379,6 +432,18 @@ func _show(text: String, kind: String) -> void:
 	last_message = text
 	if tutor_panel:
 		tutor_panel.show_message(text, kind)
+	if caption:
+		caption.text = first_sentence(text)
+
+
+## The first sentence of a message, for the caption.
+static func first_sentence(text: String) -> String:
+	var line := text.get_slice("\n", 0).strip_edges()
+	for mark in [". ", "! ", "? "]:
+		var at := line.find(mark)
+		if at >= 0:
+			line = line.left(at + 1)
+	return line
 
 
 func _problem(message: String) -> void:

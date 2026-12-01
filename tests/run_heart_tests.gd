@@ -24,7 +24,8 @@ var scene: Node3D
 
 
 func tests() -> Array:
-	return [_test_scene_matches_data, _test_layout, _test_opening, _test_labels, _test_wrong_label,
+	return [_test_scene_matches_data, _test_layout, _test_zones_dont_overlap, _test_opening, _test_labels, _test_wrong_label,
+		_test_headset_drops_forgive_near_misses, _test_valve_too_early, _test_text_fits,
 		_test_flow_in_order, _test_blood_turns_red, _test_leak_and_fix, _test_whole_lesson_clean,
 		_test_played_with_the_mouse, _test_heart_beats_without_moving_zones, _test_menu_opens_it]
 
@@ -63,6 +64,16 @@ func _settle() -> void:
 	for i in 3:
 		await physics_frame
 	await process_frame
+
+
+## The headset way: carry the object to a point and let go. What it lands
+## in is whatever it overlaps there; nothing says which zone was meant.
+func _carry(object: GrabbableObject, point: Vector3) -> void:
+	object.grab()
+	object.global_position = point
+	await _settle()
+	object.drop()
+	await _settle()
 
 
 ## Picks an object up and lets it go on a zone, as a grabber would.
@@ -127,7 +138,7 @@ func _test_layout() -> void:
 	for object in scene.objects:
 		lowest = minf(lowest, object.global_position.y)
 		highest = maxf(highest, object.global_position.y)
-	check("everything to grab or fill is between table height and a raised hand", lowest >= 0.7 and highest <= 1.9, [lowest, highest])
+	check("everything to grab or fill is between table height and a raised hand", lowest >= 0.65 and highest <= 1.85, [lowest, highest])
 	var crowded := []
 	var tags: Array = scene.get_node("Heart/Tags").find_children("*", "Area3D", false, false)
 	for a in tags:
@@ -147,6 +158,121 @@ func _test_layout() -> void:
 	check("the leak sits at the mitral valve, between the left chambers",
 		scene.get_node("Heart/Leak").global_position.distance_to(_seat("Mitral").global_position) < 0.1)
 	check("the tutor panel and the success screen are 3D panels in the room", scene.tutor_panel is Node3D and scene.success_screen is Node3D)
+
+
+## Zones that are a choice between each other must not overlap, or a drop
+## near one lands in its neighbor.
+func _test_zones_dont_overlap() -> void:
+	await _settle()
+	var clashes := []
+	for group in ["Heart/Tags", "Heart/Flow", "Heart/Seats"]:
+		var zones: Array = scene.get_node(group).find_children("*", "Area3D", false, false)
+		for i in zones.size():
+			for j in range(i + 1, zones.size()):
+				if _box_of(zones[i]).intersects(_box_of(zones[j])):
+					clashes.append("%s/%s and %s" % [group, zones[i].name, zones[j].name])
+	check("no two places of the same kind overlap", clashes.is_empty(), clashes)
+	var valve_box: Vector3 = scene.get_node("NewValve/CollisionShape3D").shape.size
+	var near := []
+	var seats: Array = scene.get_node("Heart/Seats").find_children("*", "Area3D", false, false)
+	for a in seats:
+		for b in seats:
+			if a != b and a.global_position.distance_to(b.global_position) < valve_box.x + 0.06:
+				near.append("%s/%s" % [a.name, b.name])
+	check("the valve seats are far enough apart for the valve to touch only one", near.is_empty(), near)
+	var caption: Label3D = scene.get_node("Caption")
+	check("the tutor's caption is over the heart, above everything that is grabbed", caption.global_position.y > 1.85 and absf(caption.global_position.x) < 0.2)
+
+
+func _box_of(zone: Area3D) -> AABB:
+	var size: Vector3 = zone.get_node("CollisionShape3D").shape.size
+	return AABB(zone.global_position - size / 2.0, size)
+
+
+## In the headset a drop is judged by what the object touches. Letting go on
+## the part itself, or a little off target, must not cost points.
+func _test_headset_drops_forgive_near_misses() -> void:
+	await _settle()
+	await _carry(_label("RightAtrium"), scene.get_node("Heart/Model/RightAtrium").global_position + Vector3(0, 0, 0.15))
+	check("a label let go on the chamber itself, not its slot, is not a mistake",
+		scene.runner.mistakes() == 0 and not _label("RightAtrium").is_installed, [scene.runner.mistakes(), scene.last_message])
+	await _carry(_label("Mitral"), _seat("Mitral").global_position)
+	check("a label let go on a valve is not a mistake either", scene.runner.mistakes() == 0, scene.last_message)
+	await _carry(_label("RightAtrium"), _tag("RightAtrium").global_position + Vector3(0.05, 0.02, 0.03))
+	check("a label let go a little off its slot still goes in", _label("RightAtrium").is_installed and scene.runner.mistakes() == 0)
+	_place_all_labels()
+	var drop: GrabbableObject = scene.get_node("BloodDrop")
+	for node_name in ["VenaCava", "RightAtrium", "RightVentricle"]:
+		_put(drop, _flow(node_name))
+	await _carry(drop, _seat("Tricuspid").global_position)
+	check("the blood drop let go on a valve is not a mistake", scene.runner.mistakes() == 0, scene.last_message)
+	var toward_aorta := (_flow("Aorta").global_position - _flow("Lungs").global_position).normalized()
+	await _carry(drop, _flow("Lungs").global_position + toward_aorta * 0.07)
+	check("a drop let go a little off the lungs still counts as the lungs",
+		scene.runner.is_done("biology.heart.flow_lungs") and scene.runner.mistakes() == 0, [scene.runner.mistakes(), scene.last_message])
+	check("the lungs are away from the heart, where the pulmonary artery leads",
+		_flow("Lungs").global_position.distance_to(_flow("Aorta").global_position) > 0.35
+		and _flow("Lungs").global_position.distance_to(scene.get_node("Heart/Model/Lung").global_position) < 0.2)
+	_put(drop, _flow("LeftAtrium"))
+	await _carry(drop, _seat("Mitral").global_position)
+	check("taking the drop 'down through the mitral valve' and letting go there is not a mistake", scene.runner.mistakes() == 0, scene.last_message)
+
+
+func _test_valve_too_early() -> void:
+	await _settle()
+	var valve: GrabbableObject = scene.get_node("NewValve")
+	_put(valve, _seat("Mitral"))
+	_put(valve, _seat("Tricuspid"))
+	await _settle()
+	var kinds := []
+	for mistake in scene.runner.result().step_results[13].mistakes:
+		kinds.append(mistake.kind)
+	check("the valve used too early gets the same answer on every seat, so none gives itself away", kinds == ["too_early", "too_early"], kinds)
+	var flow_markers := scene.get_node("Heart/Flow").find_children("Marker", "MeshInstance3D", true, false)
+	check("the blood drop's rings are hidden while the labels are being placed",
+		flow_markers.size() == 7 and flow_markers.all(func(marker) -> bool: return not marker.visible))
+	_place_all_labels()
+	await _settle()
+	check("they appear when the blood drop's turn comes", flow_markers.all(func(marker) -> bool: return marker.visible))
+	_put(scene.get_node("BloodDrop"), _flow("VenaCava"))
+	await _settle()
+	check("...and each goes once the drop has been there", not _flow("VenaCava").get_node("Marker").visible and _flow("Lungs").get_node("Marker").visible)
+
+
+## What the tutor says must fit its panel, and a label's words its plate.
+func _test_text_fits() -> void:
+	await _settle()
+	var steps: Array = scene.lesson.steps
+	var long := []
+	for i in steps.size():
+		var said: String = await tutor.get_hint(LESSON, steps[i].id, {"event": "step_done"})
+		if i + 1 < steps.size():
+			said += "\n\n" + await tutor.get_hint(LESSON, steps[i + 1].id, {"event": "next"})
+		if said.length() > 400:
+			long.append("%s: %d" % [steps[i].id, said.length()])
+	check("praise plus the next step's hint is never too long for the tutor's bubble", long.is_empty(), long)
+	var panel: Node3D = scene.tutor_panel
+	var longest := ""
+	for step in steps:
+		var said: String = "Yes! %s\n\nNext: %s. %s" % [step.why, step.title, step.hint]
+		if said.length() > longest.length():
+			longest = said
+	panel.show_message(longest, "good")
+	await _settle()
+	var viewport_height: float = panel.viewport.size.y
+	check("with the longest message up, the Hint and Leave buttons are still on the panel",
+		panel.hint_button.get_global_rect().end.y <= viewport_height and panel.exit_button.get_global_rect().end.y <= viewport_height,
+		[panel.hint_button.get_global_rect().end.y, viewport_height])
+	var wide := []
+	for node_name in LABELS:
+		var tag: Label3D = _label(node_name).get_node("Name")
+		var width := tag.font.get_string_size(tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.font_size).x * tag.pixel_size if tag.font else \
+			ThemeDB.fallback_font.get_string_size(tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.font_size).x * tag.pixel_size
+		if width > 0.28:
+			wide.append("%s: %.3f m" % [tag.text, width])
+	check("each label's words fit on its plate with room to spare", wide.is_empty(), wide)
+	var caption: Label3D = scene.get_node("Caption")
+	check("the caption shows what the tutor is saying, cut to one sentence", caption.text != "" and scene.last_message.begins_with(caption.text.trim_suffix(".")), caption.text)
 
 
 func _test_opening() -> void:
@@ -182,7 +308,7 @@ func _test_wrong_label() -> void:
 	_put(_label("RightVentricle"), _tag("RightAtrium"))
 	await _settle()
 	check("a label on the wrong part is a mistake and goes back", scene.runner.mistakes() == 1 and not _label("RightVentricle").is_installed)
-	check("the tutor says what that spot is, without giving the answer away",
+	check("the tutor says what that spot is",
 		scene.last_message == "That spot is the right atrium, so the right ventricle label doesn't go there. Look for the part it names.", scene.last_message)
 	check("the mistake is kept for a teacher: which step, what kind, what happened",
 		scene.runner.result().step_results[0].mistakes == [{"kind": "wrong_object", "detail": "right ventricle label on right atrium", "at_s": 0}],
@@ -251,7 +377,8 @@ func _test_leak_and_fix() -> void:
 	await _settle()
 	check("the wrong valve is a mistake, and the tutor reasons toward the right one",
 		scene.runner.mistakes() == 1 and scene.last_message == "Not the tricuspid valve. The leak goes from the left ventricle back into the left atrium. Which valve sits between those two?", scene.last_message)
-	check("the valve is still in hand's reach and the leak still shows", not valve.is_installed and leak.visible)
+	check("the valve went back to where it waits, and the leak still shows", not valve.is_installed and leak.visible
+		and valve.global_position.is_equal_approx(valve.home_transform.origin))
 	_put(valve, _seat("Aortic"))
 	await _settle()
 	check("another wrong valve is another mistake of the kind wrong_place",
@@ -259,6 +386,9 @@ func _test_leak_and_fix() -> void:
 	_put(valve, _seat("Mitral"))
 	await _settle()
 	check("the right valve stops the leak and ends the lesson", valve.is_installed and not leak.visible and scene.runner.state == LessonRunner.State.DONE)
+	check("the new valve sits on the mitral valve itself, with its name tag gone",
+		valve.global_position.distance_to(scene.get_node("Heart/Model/ValveMitral").global_position) < 0.03 and not valve.get_node("Name").visible,
+		valve.global_position.distance_to(scene.get_node("Heart/Model/ValveMitral").global_position))
 	var run: Dictionary = saves.results(LESSON)[0]
 	check("the result is saved: completed, 14 steps, two mistakes, score 90", run.completed and run.step_results.size() == 14 and run.mistakes == 2 and run.score == 90, run.score)
 	check("the success screen shows it with what the lesson taught",
@@ -314,11 +444,13 @@ func _test_heart_beats_without_moving_zones() -> void:
 	var zone_at := zone.global_position
 	var rest := chamber.scale
 	var smallest := rest.x
-	for i in 40:
-		await process_frame
-		smallest = minf(smallest, chamber.scale.x)
 	var beat: Node = scene.get_node("Heart/BeatVentricles")
-	check("the ventricles squeeze", beat.beat_strength(beat.beat_time / 2.0) > 0.99 and beat.amount < 1.0)
+	for i in 90:
+		beat._process(1.0 / 60.0)
+		smallest = minf(smallest, chamber.scale.x)
+	check("the ventricles really get smaller on each beat", smallest < rest.x * 0.93 and smallest > rest.x * 0.85, [smallest, rest.x])
+	var leak_beat: Node = scene.get_node("Heart/Leak/Beat")
+	check("the leak pulses while the ventricles squeeze, not after", leak_beat.delay == beat.delay and leak_beat.beat_time <= beat.beat_time)
 	check("a beat is over before the next one starts", is_zero_approx(beat.beat_strength(beat.period - 0.01)))
 	check("the atria squeeze first, then the ventricles", scene.get_node("Heart/BeatAtria").delay < beat.delay)
 	check("the places to put things don't move with the beat", zone.global_position == zone_at and zone.scale == Vector3.ONE)

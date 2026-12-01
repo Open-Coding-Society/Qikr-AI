@@ -5,7 +5,8 @@ extends Node
 ## The twin of mouse_grabber.gd: the same signals and the same `held`, and it
 ## only calls grab() and drop(), so lessons work the same with either.
 ##
-## A held object keeps its place in the hand and turns with the wrist. It is
+## A held object comes to the hand and turns with the wrist, so where the
+## hand is, is where the object will be dropped. It is
 ## let go only when every grab button on that hand is up, so squeezing grip
 ## and trigger together and then relaxing one finger doesn't drop it.
 
@@ -77,6 +78,9 @@ func try_grab_with(hand: XRController3D) -> GrabbableObject:
 		held = object
 		holding_hand = hand
 		_in_hand = hand.global_transform.affine_inverse() * object.global_transform
+		# Bring it to the hand: what gets judged on a drop is where the
+		# object is, and small targets can't be hit with an offset.
+		_in_hand.origin = Vector3.ZERO
 		_tap(hand, 0.35)
 		object_grabbed.emit(object)
 		return object

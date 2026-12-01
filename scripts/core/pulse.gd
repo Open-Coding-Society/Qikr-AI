@@ -38,6 +38,8 @@ func _ready() -> void:
 			_nodes.append(node)
 			_rest_scale.append(node.scale)
 			_rest_position.append(node.position)
+		else:
+			push_warning("Pulse %s: there is no node at %s, so it won't beat" % [name, path])
 	_time = -delay
 	set_process(not _nodes.is_empty())
 
@@ -45,6 +47,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	for i in _nodes.size():
+		if not is_instance_valid(_nodes[i]):
+			continue
 		var strength := beat_strength(_time - stagger * i)
 		_nodes[i].scale = _rest_scale[i] * lerpf(1.0, amount, strength)
 		if nudge != 0.0:

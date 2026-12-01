@@ -111,7 +111,10 @@ func _process(delta: float) -> void:
 	var length := reach if hit.is_empty() else from.distance_to(hit.position)
 	_ray.global_transform = ray_transform(from, forward, length)
 	_aim(hit)
-	_dot.visible = _screen != null
+	# The ray only shows on a panel, and never from a hand that is carrying
+	# something, so it doesn't draw across the lesson.
+	_ray.visible = _screen != null and not _busy_grabbing()
+	_dot.visible = _ray.visible
 	if _screen:
 		_dot.global_position = hit.position
 	_scroll_cooldown = maxf(0.0, _scroll_cooldown - delta)
