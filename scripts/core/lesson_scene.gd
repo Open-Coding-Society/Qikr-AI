@@ -1,0 +1,355 @@
+extends Node3D
+## The script on the root of every lesson scene. The scene says *where*
+## things are; data/lessons.json says *what* they are, what the student reads
+## and how the lesson is scored. So a new lesson is a new scene plus a data
+## entry, with no new code.
+##
+## What the scene needs:
+##   Room            an instance of scenes/room.tscn (camera, hands, pointer)
+##   TutorPanel      scripts/ui/tutor_panel.gd (optional)
+##   SuccessScreen   scripts/ui/success_screen.gd (optional)
+##   and a GrabbableObject or SnapZone at every node path the lesson's data
+##   names (its objects, each step's zone and decoys).
+##
+## On load it gives each object and zone its data, then turns grabs, drops
+## and button presses into lesson runner calls, tutor hints and panel
+## updates. When the runner finishes it saves the result and shows the
+## success screen.
+
+const LessonCatalog := preload("res://scripts/core/lesson_catalog.gd")
+const LessonRunner := preload("res://scripts/core/lesson_runner.gd")
+const StepChecker := preload("res://scripts/core/step_checker.gd")
+const SnapZone := preload("res://scripts/core/snap_zone.gd")
+const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
+
+## The lesson's id in data/lessons.json.
+@export var lesson_id: String = ""
+## Where "Leave lesson" and "All lessons" go.
+@export_file("*.tscn") var menu_scene := "res://scenes/main.tscn"
+
+## Emitted when the lesson is over and its result is saved.
+signal lesson_finished(result: Dictionary)
+
+var lesson: Dictionary = {}
+var runner: LessonRunner
+var objects: Array[GrabbableObject] = []
+## Every zone the lesson uses, by node path, and the step each one is for.
+var zones: Dictionary = {}
+var zone_steps: Dictionary = {}
+## Decoy zones: node path -> {step_id, name}.
+var decoys: Dictionary = {}
+## What is wrong with the scene or the data (also printed as errors).
+var problems: PackedStringArray = []
+## Where lessons come from; tests set it before the scene enters the tree.
+var catalog = null
+## The last thing the tutor said, and how it was framed.
+var last_message := ""
+
+var _said := 0
+
+@onready var room: Node = get_node_or_null("Room")
+@onready var tutor_panel: Node = get_node_or_null("TutorPanel")
+@onready var success_screen: Node = get_node_or_null("SuccessScreen")
+
+
+func _ready() -> void:
+	if catalog == null:
+		catalog = LessonCatalog.shared()
+	lesson = catalog.lesson(lesson_id)
+	if lesson.is_empty():
+		_problem('there is no lesson "%s" in data/lessons.json' % lesson_id)
+		if tutor_panel:
+			tutor_panel.show_message("This lesson couldn't be loaded: %s" % lesson_id, "warn")
+			tutor_panel.exit_pressed.connect(leave)
+		return
+	runner = LessonRunner.new(lesson)
+	_apply_data()
+	runner.finished.connect(_on_finished)
+	if room and room.get("grabber"):
+		room.grabber.object_grabbed.connect(_on_grabbed)
+	if tutor_panel:
+		tutor_panel.set_lesson(lesson.title)
+		tutor_panel.hint_pressed.connect(give_hint)
+		tutor_panel.exit_pressed.connect(leave)
+	if success_screen:
+		success_screen.replay_pressed.connect(replay)
+		success_screen.menu_pressed.connect(leave)
+	_update_guides()
+	say("", {"event": "intro"})
+
+
+## Away from the lesson (the headset came off, the window lost focus): the
+## clock stops, so the time on the result is time spent learning.
+func _notification(what: int) -> void:
+	if runner == null:
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		runner.pause()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
+		runner.resume()
+
+
+## Gives the scene's objects and zones their data. The data is the one place
+## types, names and hints live; the scene only places the nodes.
+func _apply_data() -> void:
+	for path in lesson.objects:
+		var object := get_node_or_null(path) as GrabbableObject
+		if object == null:
+			_problem('object "%s" isn\'t a GrabbableObject in %s' % [path, scene_file_path])
+			continue
+		object.describe(LessonCatalog.object_spec(lesson, path))
+		objects.append(object)
+	for step in lesson.steps:
+		if not step.has("zone"):
+			continue
+		var zone := _zone_at(step.zone)
+		if zone == null:
+			continue
+		zone.accepts = StringName(str(step.get("accepts", "")))
+		zone.display_name = str(step.get("zone_name", ""))
+		zone.pass_through = step.get("pass_through", false)
+		zone.judge_with = _judge_drop.bind(step.id)
+		zones[step.zone] = zone
+		zone_steps[zone] = step.id
+		zone.snapped.connect(_on_snapped)
+		zone.rejected.connect(_on_rejected)
+		zone.removed.connect(_on_removed)
+		var step_decoys: Dictionary = step.get("decoys", {})
+		for path in step_decoys:
+			var decoy := _zone_at(path)
+			if decoy == null:
+				continue
+			decoy.accepts = zone.accepts
+			decoy.display_name = str(step_decoys[path])
+			decoy.judge_with = _judge_decoy.bind(step.id)
+			decoy.rejected.connect(_on_rejected)
+			decoys[decoy] = {"step_id": step.id, "name": decoy.display_name}
+	# Anything grabbable or droppable the data doesn't list would never count.
+	for node in find_children("*", "Node3D", true, false):
+		if node is GrabbableObject and not objects.has(node):
+			_problem('"%s" is in the scene but not in the lesson\'s objects' % get_path_to(node))
+		elif node is SnapZone and not zone_steps.has(node) and not decoys.has(node):
+			_problem('"%s" is in the scene but no step uses it' % get_path_to(node))
+
+
+func _zone_at(path: String) -> SnapZone:
+	var zone := get_node_or_null(path) as SnapZone
+	if zone == null:
+		_problem('zone "%s" isn\'t a SnapZone in %s' % [path, scene_file_path])
+	return zone
+
+
+## Asks the tutor about a moment and shows the answer on the panel. An
+## answer that arrives after a newer question was asked is dropped.
+func say(step_id: String, context: Dictionary, kind := "info") -> void:
+	_said += 1
+	var mine := _said
+	var text: String = await _ask(step_id, context)
+	if mine == _said:
+		_show(text, kind)
+
+
+## The Hint button: counts a hint and asks the tutor about the current step.
+func give_hint() -> void:
+	if runner == null or runner.state == LessonRunner.State.DONE:
+		return
+	var step_id := runner.current_step_id()
+	runner.record_hint(step_id)
+	say(step_id, {"event": "ask"})
+
+
+## Leaves for the lesson picker. A lesson left part way is still saved, as a
+## run that wasn't completed, so a teacher can see where a student stopped.
+func leave() -> void:
+	if runner and runner.state == LessonRunner.State.RUNNING:
+		_save(runner.result())
+	if is_inside_tree() and menu_scene != "" and ResourceLoader.exists(menu_scene):
+		get_tree().change_scene_to_file(menu_scene)
+
+
+func replay() -> void:
+	if is_inside_tree() and get_tree().current_scene == self:
+		get_tree().reload_current_scene()
+
+
+## The world as plain data, for the step checker.
+func world() -> Dictionary:
+	var zone_states := {}
+	for path in zones:
+		var zone: SnapZone = zones[path]
+		var types := []
+		for object in zone.installed_objects:
+			types.append(String(object.object_type))
+		zone_states[path] = {"filled": zone.is_filled(), "objects": types}
+	return {"zones": zone_states}
+
+
+## The steps as the tutor panel shows them.
+func step_states() -> Array:
+	var current := runner.current_step_id()
+	var states := []
+	for step_id in runner.step_ids():
+		var state := "locked"
+		if runner.is_done(step_id):
+			state = "done"
+		elif step_id == current:
+			state = "current"
+		elif runner.is_available(step_id):
+			state = "open"
+		states.append({"id": step_id, "title": runner.step(step_id).get("title", ""), "state": state})
+	return states
+
+
+## The specs of every object that is in place, for the fit rules.
+func _placed() -> Array:
+	var specs := []
+	for object in objects:
+		if object.is_installed:
+			specs.append(object.spec)
+	return specs
+
+
+func _judge_drop(_zone: SnapZone, object: GrabbableObject, step_id: String) -> Dictionary:
+	return runner.judge(step_id, object.spec, _placed())
+
+
+## A drop on a decoy: a mistake when its step is the thing to do now and the
+## object is the one that step takes; otherwise nothing.
+func _judge_decoy(_zone: SnapZone, object: GrabbableObject, step_id: String) -> Dictionary:
+	if runner.judge(step_id, object.spec, _placed()).get("outcome") == "ok":
+		return {"outcome": "wrong_place"}
+	return {"outcome": "ignored"}
+
+
+func _on_grabbed(_object: GrabbableObject) -> void:
+	runner.start()
+
+
+func _on_snapped(zone: SnapZone, _object: GrabbableObject) -> void:
+	var step_id: String = zone_steps[zone]
+	var step := runner.step(step_id)
+	if not StepChecker.is_done(step, world()) or not runner.complete_step(step_id):
+		return
+	_apply_effects(step.get("effects", []))
+	_update_guides()
+	if runner.state == LessonRunner.State.DONE:
+		return
+	_said += 1
+	var mine := _said
+	var praise: String = await _ask(step_id, {"event": "step_done"})
+	var next_id := runner.current_step_id()
+	var next: String = await _ask(next_id, {"event": "next"}) if next_id != "" else ""
+	if mine == _said:
+		_show("%s\n\n%s" % [praise, next] if next != "" else praise, "good")
+
+
+func _on_rejected(zone: SnapZone, object: GrabbableObject, verdict: Dictionary) -> void:
+	var step_id: String = zone_steps.get(zone, decoys.get(zone, {}).get("step_id", ""))
+	var outcome := str(verdict.get("outcome", "wrong_object"))
+	runner.record_mistake(step_id, outcome, "%s on %s" % [object.display_name, zone.display_name])
+	var context := {
+		"event": outcome,
+		"object": object.display_name,
+		"zone": zone.display_name,
+		"problem": verdict.get("problem", ""),
+		"missing": verdict.get("missing", []),
+	}
+	say(step_id, context, "warn")
+
+
+func _on_removed(zone: SnapZone, _object: GrabbableObject) -> void:
+	if runner.reopen_step(zone_steps[zone]):
+		_update_guides()
+
+
+func _on_finished(result: Dictionary) -> void:
+	for zone in zone_steps:
+		zone.locked = true
+	for zone in decoys:
+		zone.locked = true
+	var saves := get_node_or_null("/root/SaveService")
+	_save(result)
+	var progress: Dictionary = saves.progress(lesson_id) if saves else {}
+	if tutor_panel:
+		tutor_panel.set_buttons_enabled(false)
+	if success_screen:
+		success_screen.show_result(lesson, result, progress, "")
+	lesson_finished.emit(result)
+	_said += 1
+	var mine := _said
+	var words: String = await _ask("", {
+		"event": "lesson_done",
+		"score": result.score,
+		"time": "%d:%02d" % [result.duration_s / 60, result.duration_s % 60],
+		"mistakes": result.mistakes,
+	})
+	if mine != _said or not is_inside_tree():
+		return
+	_show(words, "good")
+	if success_screen:
+		success_screen.set_tutor_text(words)
+
+
+func _save(result: Dictionary) -> void:
+	var saves := get_node_or_null("/root/SaveService")
+	if saves:
+		saves.record_result(lesson_id, result.step_results, result.score, result.duration_s,
+			{"completed": result.completed, "hints": result.hints, "started_at": result.started_at})
+
+
+## Carries out a step's effects: tint a node, or show or hide one.
+func _apply_effects(effects: Array) -> void:
+	for effect in effects:
+		var node := get_node_or_null(str(effect.get("node", ""))) as Node3D
+		if node == null:
+			_problem('effect node "%s" isn\'t in %s' % [effect.get("node", ""), scene_file_path])
+			continue
+		if effect.has("show"):
+			node.visible = effect.show
+		if effect.has("tint"):
+			tint(node, Color.html(effect.tint))
+
+
+## Colors every mesh under a node.
+static func tint(node: Node3D, color: Color) -> void:
+	var meshes: Array = node.find_children("*", "MeshInstance3D", true, false)
+	if node is MeshInstance3D:
+		meshes.append(node)
+	for mesh in meshes:
+		var material := StandardMaterial3D.new()
+		var old = mesh.material_override if mesh.material_override else (mesh.mesh.surface_get_material(0) if mesh.mesh and mesh.mesh.get_surface_count() > 0 else null)
+		if old is StandardMaterial3D:
+			material = old.duplicate()
+		material.albedo_color = color
+		mesh.material_override = material
+
+
+## Refreshes the panel's steps and lights up where the next step happens.
+func _update_guides() -> void:
+	var current := runner.current_step_id()
+	for zone in zone_steps:
+		zone.set_highlight(zone_steps[zone] == current and not zone.is_filled())
+	if tutor_panel:
+		tutor_panel.set_steps(step_states())
+
+
+## Asks the tutor and returns the words, without showing them.
+func _ask(step_id: String, context: Dictionary) -> String:
+	var tutor := get_node_or_null("/root/TutorService") if is_inside_tree() else null
+	if tutor == null:
+		return ""
+	var text: String = await tutor.get_hint(lesson_id, step_id, context)
+	return text
+
+
+func _show(text: String, kind: String) -> void:
+	if text == "" or not is_inside_tree():
+		return
+	last_message = text
+	if tutor_panel:
+		tutor_panel.show_message(text, kind)
+
+
+func _problem(message: String) -> void:
+	problems.append(message)
+	push_error("Lesson %s: %s" % [lesson_id, message])
