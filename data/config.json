@@ -1,0 +1,7 @@
+{
+  "_comment": "App settings. Turning on a backend or another tutor is a change here, not in the code. Never put keys, tokens or passwords in this file.",
+  "schema_version": 1,
+  "backend_url": "",
+  "api_enabled": false,
+  "tutor_provider": "local"
+}
