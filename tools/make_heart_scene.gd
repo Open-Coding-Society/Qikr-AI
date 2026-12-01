@@ -1,0 +1,431 @@
+extends SceneTree
+## Builds lessons/biology/heart/heart.tscn: the heart lesson's scene, with a
+## placeholder heart made of simple shapes.
+##
+##   godot --headless --script res://tools/make_heart_scene.gd
+##
+## Everything under Heart/Model is only for looks. When a real heart model
+## arrives, replace that node; the zones, labels and panels around it stay.
+## Positions are in meters. The heart is drawn about eight times real size
+## and seen from the front, so the heart's right side is on the viewer's left.
+
+const OUT := "res://lessons/biology/heart/heart.tscn"
+
+const LessonScene := preload("res://scripts/core/lesson_scene.gd")
+const SnapZone := preload("res://scripts/core/snap_zone.gd")
+const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
+const Pulse := preload("res://scripts/core/pulse.gd")
+const TutorPanel := preload("res://scripts/ui/tutor_panel.gd")
+const SuccessScreen := preload("res://scripts/ui/success_screen.gd")
+
+# The lesson's own colors: blue for blood low in oxygen, red for blood rich in it.
+const BLUE := Color("#3B6FD4")
+const BLUE_DARK := Color("#2A4E9C")
+const RED := Color("#D8434A")
+const RED_DARK := Color("#A32D36")
+const MUSCLE := Color("#8E2F3A")
+const MUSCLE_DARK := Color("#6E222C")
+const VALVE := Color("#F2E3C6")
+const PLATE := Color("#F4F6FB")
+const INK := Color("#141821")
+const SLOT := Color(1, 1, 1, 0.1)
+const STEEL := Color("#C9D2E0")
+
+## Where the heart's center is in the room.
+const HEART_AT := Vector3(0, 1.22, -1.0)
+
+# The middle of each part, in the heart's own space.
+const RIGHT_ATRIUM := Vector3(-0.21, 0.19, 0.0)
+const RIGHT_VENTRICLE := Vector3(-0.15, -0.19, 0.02)
+const LEFT_ATRIUM := Vector3(0.2, 0.21, -0.01)
+const LEFT_VENTRICLE := Vector3(0.17, -0.2, 0.0)
+const TRICUSPID := Vector3(-0.19, 0.01, 0.03)
+const MITRAL := Vector3(0.19, 0.02, 0.02)
+const PULMONARY_VALVE := Vector3(-0.05, 0.08, 0.1)
+const AORTIC_VALVE := Vector3(0.06, 0.1, 0.03)
+const VENA_CAVA_TOP := Vector3(-0.27, 0.52, -0.02)
+const PULMONARY_TOP := Vector3(-0.04, 0.56, 0.1)
+const AORTA_TOP := Vector3(0.09, 0.6, 0.0)
+
+var _scene: Node3D
+
+
+func _initialize() -> void:
+	_build.call_deferred()
+
+
+func _build() -> void:
+	_scene = Node3D.new()
+	_scene.name = "HeartLesson"
+	_scene.set_script(LessonScene)
+	_scene.lesson_id = "biology.heart"
+
+	var room: Node3D = load("res://scenes/room.tscn").instantiate()
+	room.focus = HEART_AT + Vector3(0.42, -0.05, 0.0)
+	room.distance = 2.9
+	room.pitch_degrees = 4.0
+	_add(_scene, room)
+
+	var heart := _node(_scene, "Heart", HEART_AT)
+	_model(heart)
+	_tags(heart)
+	_flow(heart)
+	_seats(heart)
+	_leak(heart)
+	_beats(heart)
+	_labels()
+	_loose_objects()
+	_panels()
+
+	var packed := PackedScene.new()
+	var result := packed.pack(_scene)
+	if result == OK:
+		DirAccess.make_dir_recursive_absolute(OUT.get_base_dir())
+		result = ResourceSaver.save(packed, OUT)
+	print("%s: %s" % [OUT, error_string(result)])
+	_scene.free()
+	quit(0 if result == OK else 1)
+
+
+# ------------------------------------------------------------------ helpers
+
+## Adds a node and makes the scene own it, so it is saved.
+func _add(parent: Node, node: Node) -> Node:
+	parent.add_child(node)
+	node.owner = _scene
+	return node
+
+
+func _node(parent: Node, node_name: String, at := Vector3.ZERO) -> Node3D:
+	var node := Node3D.new()
+	node.name = node_name
+	node.position = at
+	return _add(parent, node)
+
+
+func _material(color: Color, roughness := 0.55, unshaded := false) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	if color.a < 1.0:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if unshaded:
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return material
+
+
+func _mesh(parent: Node, node_name: String, mesh: Mesh, at: Vector3, color: Color, scale := Vector3.ONE, unshaded := false) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.position = at
+	instance.scale = scale
+	instance.material_override = _material(color, 0.55, unshaded)
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add(parent, instance)
+	return instance
+
+
+func _ball(radius := 0.5, segments := 28) -> SphereMesh:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = segments
+	mesh.rings = segments / 2
+	return mesh
+
+
+func _tube(radius: float, length: float, segments := 20) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = length
+	mesh.radial_segments = segments
+	mesh.rings = 1
+	return mesh
+
+
+func _slab(size: Vector3) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return mesh
+
+
+## A tube from one point to another.
+func _pipe(parent: Node, node_name: String, from: Vector3, to: Vector3, radius: float, color: Color) -> MeshInstance3D:
+	var pipe := _mesh(parent, node_name, _tube(radius, from.distance_to(to)), (from + to) / 2.0, color)
+	pipe.basis = _basis_along(to - from)
+	return pipe
+
+
+## A basis whose up axis points along `direction`.
+func _basis_along(direction: Vector3) -> Basis:
+	var y := direction.normalized()
+	var x := y.cross(Vector3.FORWARD)
+	if x.length() < 0.01:
+		x = y.cross(Vector3.RIGHT)
+	x = x.normalized()
+	return Basis(x, y, x.cross(y))
+
+
+func _shape(parent: Node, size: Vector3, at := Vector3.ZERO) -> void:
+	var shape := CollisionShape3D.new()
+	shape.name = "CollisionShape3D"
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position = at
+	_add(parent, shape)
+
+
+func _text(parent: Node, node_name: String, words: String, at: Vector3, size := 40, color := INK) -> Label3D:
+	var label := Label3D.new()
+	label.name = node_name
+	label.text = words
+	label.position = at
+	label.font_size = size
+	label.pixel_size = 0.0009
+	label.modulate = color
+	label.outline_size = 0
+	label.double_sided = true
+	_add(parent, label)
+	return label
+
+
+func _zone(parent: Node, node_name: String, at: Vector3, size: Vector3) -> Area3D:
+	var zone := Area3D.new()
+	zone.name = node_name
+	zone.position = at
+	zone.set_script(SnapZone)
+	_add(parent, zone)
+	_shape(zone, size)
+	return zone
+
+
+## A glow to show while the zone is the next thing to do.
+func _glow(zone: Node, mesh: Mesh, at := Vector3.ZERO) -> void:
+	var glow := _mesh(zone, "Highlight", mesh, at, Color(0.04, 0.52, 1.0, 0.4), Vector3.ONE, true)
+	glow.visible = false
+
+
+# -------------------------------------------------------------------- heart
+
+func _model(heart: Node3D) -> void:
+	var model := _node(heart, "Model")
+	# The muscle behind the chambers: from the front the heart is open, from
+	# behind it is whole.
+	_mesh(model, "Wall", _ball(), Vector3(0.01, -0.03, -0.1), MUSCLE, Vector3(0.9, 1.02, 0.34))
+	_mesh(model, "Apex", _ball(), Vector3(0.1, -0.44, -0.08), MUSCLE_DARK, Vector3(0.42, 0.36, 0.3))
+	_mesh(model, "Septum", _slab(Vector3(0.035, 0.6, 0.2)), Vector3(0.015, -0.15, -0.01), MUSCLE_DARK).rotation_degrees.z = -7.0
+	_mesh(model, "RightAtrium", _ball(), RIGHT_ATRIUM, BLUE, Vector3(0.31, 0.3, 0.24))
+	_mesh(model, "RightVentricle", _ball(), RIGHT_VENTRICLE, BLUE_DARK, Vector3(0.3, 0.44, 0.24))
+	_mesh(model, "LeftAtrium", _ball(), LEFT_ATRIUM, RED, Vector3(0.3, 0.28, 0.24))
+	_mesh(model, "LeftVentricle", _ball(), LEFT_VENTRICLE, RED_DARK, Vector3(0.3, 0.47, 0.25))
+	# The thick wall of the left ventricle, the strongest pump.
+	_mesh(model, "LeftWall", _ball(), LEFT_VENTRICLE + Vector3(0.05, -0.02, -0.06), MUSCLE_DARK, Vector3(0.44, 0.6, 0.26))
+	_pipe(model, "VenaCava", RIGHT_ATRIUM + Vector3(-0.04, 0.08, -0.02), VENA_CAVA_TOP, 0.06, BLUE)
+	_pipe(model, "VenaCavaLower", RIGHT_ATRIUM + Vector3(-0.07, -0.08, -0.06), Vector3(-0.3, -0.5, -0.1), 0.055, BLUE)
+	_pipe(model, "PulmonaryArtery", PULMONARY_VALVE, PULMONARY_TOP, 0.065, BLUE)
+	_pipe(model, "PulmonaryArteryLeft", PULMONARY_TOP, PULMONARY_TOP + Vector3(0.3, 0.08, -0.06), 0.05, BLUE)
+	_pipe(model, "PulmonaryArteryRight", PULMONARY_TOP, PULMONARY_TOP + Vector3(-0.2, 0.1, -0.1), 0.05, BLUE)
+	_mesh(model, "PulmonaryJoint", _ball(0.5, 16), PULMONARY_TOP, BLUE, Vector3.ONE * 0.13)
+	_pipe(model, "Aorta", AORTIC_VALVE, AORTA_TOP, 0.075, RED)
+	_mesh(model, "AortaBend", _ball(0.5, 16), AORTA_TOP, RED, Vector3.ONE * 0.15)
+	_pipe(model, "AortaArch", AORTA_TOP, AORTA_TOP + Vector3(0.24, -0.04, -0.14), 0.072, RED)
+	_pipe(model, "AortaDown", AORTA_TOP + Vector3(0.24, -0.04, -0.14), Vector3(0.36, -0.3, -0.22), 0.065, RED)
+	_mesh(model, "AortaKnee", _ball(0.5, 16), AORTA_TOP + Vector3(0.24, -0.04, -0.14), RED, Vector3.ONE * 0.144)
+	_pipe(model, "PulmonaryVeinUpper", LEFT_ATRIUM + Vector3(0.08, 0.05, -0.04), Vector3(0.5, 0.33, -0.1), 0.035, RED)
+	_pipe(model, "PulmonaryVeinLower", LEFT_ATRIUM + Vector3(0.08, -0.04, -0.04), Vector3(0.5, 0.16, -0.1), 0.035, RED)
+	# The valves: pale one-way doors between chambers and into the vessels.
+	_valve(model, "ValveTricuspid", TRICUSPID, Vector3.UP, 0.09)
+	_valve(model, "ValveMitral", MITRAL, Vector3.UP, 0.09)
+	_valve(model, "ValvePulmonary", PULMONARY_VALVE, PULMONARY_TOP - PULMONARY_VALVE, 0.07)
+	_valve(model, "ValveAortic", AORTIC_VALVE, AORTA_TOP - AORTIC_VALVE, 0.08)
+
+
+func _valve(model: Node, node_name: String, at: Vector3, facing: Vector3, radius: float) -> void:
+	var disc := _mesh(model, node_name, _tube(radius, 0.022, 24), at, VALVE)
+	disc.basis = _basis_along(facing)
+
+
+## The label slots around the heart, each with a line to the part it names.
+func _tags(heart: Node3D) -> void:
+	var tags := _node(heart, "Tags")
+	var plane := 0.2
+	_tag(tags, "RightAtrium", Vector3(-0.68, 0.34, plane), RIGHT_ATRIUM + Vector3(-0.05, 0.03, 0.11))
+	_tag(tags, "Tricuspid", Vector3(-0.72, 0.06, plane), TRICUSPID + Vector3(-0.03, 0.0, 0.06))
+	_tag(tags, "RightVentricle", Vector3(-0.66, -0.24, plane), RIGHT_VENTRICLE + Vector3(-0.04, -0.03, 0.11))
+	_tag(tags, "LeftAtrium", Vector3(0.7, 0.36, plane), LEFT_ATRIUM + Vector3(0.05, 0.03, 0.11))
+	_tag(tags, "Mitral", Vector3(0.74, 0.07, plane), MITRAL + Vector3(0.03, 0.0, 0.06))
+	_tag(tags, "LeftVentricle", Vector3(0.68, -0.25, plane), LEFT_VENTRICLE + Vector3(0.04, -0.03, 0.12))
+
+
+func _tag(tags: Node, node_name: String, at: Vector3, points_at: Vector3) -> void:
+	var zone := _zone(tags, node_name, at, Vector3(0.34, 0.14, 0.2))
+	var size := Vector3(0.3, 0.085, 0.008)
+	_mesh(zone, "Slot", _slab(size), Vector3(0, 0, -0.006), SLOT, Vector3.ONE, true)
+	_glow(zone, _slab(size + Vector3(0.03, 0.03, 0.0)), Vector3(0, 0, -0.008))
+	# The line starts at the slot's inner edge and ends in a dot on the part.
+	var edge := at + Vector3(-signf(at.x) * size.x / 2.0, 0, 0)
+	var line := _pipe(tags, node_name + "Line", edge, points_at, 0.0035, PLATE)
+	line.material_override = _material(PLATE, 0.5, true)
+	_mesh(tags, node_name + "Dot", _ball(0.5, 12), points_at, PLATE, Vector3.ONE * 0.03, true)
+
+
+## Where the drop of blood goes, in order. Each is in the middle of a space.
+func _flow(heart: Node3D) -> void:
+	var flow := _node(heart, "Flow")
+	var forward := Vector3(0, 0, 0.17)
+	var spots := {
+		"VenaCava": VENA_CAVA_TOP + Vector3(0, 0.04, 0.05),
+		"RightAtrium": RIGHT_ATRIUM + forward,
+		"RightVentricle": RIGHT_VENTRICLE + forward,
+		"Lungs": PULMONARY_TOP + Vector3(0, 0.05, 0.06),
+		"LeftAtrium": LEFT_ATRIUM + forward,
+		"LeftVentricle": LEFT_VENTRICLE + forward,
+		"Aorta": AORTA_TOP + Vector3(0, 0.06, 0.07),
+	}
+	for node_name in spots:
+		var zone := _zone(flow, node_name, spots[node_name], Vector3(0.17, 0.17, 0.2))
+		# A faint ring shows there is a place here, without saying it is next.
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.045
+		ring.outer_radius = 0.052
+		ring.rings = 20
+		ring.ring_segments = 6
+		_mesh(zone, "Marker", ring, Vector3.ZERO, Color(1, 1, 1, 0.5), Vector3.ONE, true).rotation_degrees.x = 90.0
+		_glow(zone, _ball(0.06, 16))
+
+
+## The four valves, as places a replacement valve could go.
+func _seats(heart: Node3D) -> void:
+	var seats := _node(heart, "Seats")
+	var lift := Vector3(0, 0, 0.09)
+	for entry in [["Tricuspid", TRICUSPID], ["Mitral", MITRAL], ["Pulmonary", PULMONARY_VALVE], ["Aortic", AORTIC_VALVE]]:
+		var zone := _zone(seats, entry[0], entry[1] + lift, Vector3(0.14, 0.12, 0.16))
+		# All four glow alike when a valve has to be chosen.
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.075
+		ring.outer_radius = 0.09
+		ring.rings = 24
+		ring.ring_segments = 8
+		_glow(zone, ring)
+		zone.get_node("Highlight").rotation_degrees.x = 90.0
+
+
+## Blood slipping back up through the mitral valve. Hidden until the lesson
+## reaches it.
+func _leak(heart: Node3D) -> void:
+	var leak := _node(heart, "Leak", MITRAL + Vector3(0, 0.0, 0.12))
+	leak.visible = false
+	for i in 3:
+		var arrow := CylinderMesh.new()
+		arrow.top_radius = 0.0
+		arrow.bottom_radius = 0.028
+		arrow.height = 0.07
+		arrow.radial_segments = 12
+		arrow.rings = 1
+		_mesh(leak, "Arrow%d" % (i + 1), arrow, Vector3((i - 1) * 0.055, 0.05 + absf(i - 1) * -0.015, 0), Color("#FFD166"), Vector3.ONE, true)
+	var beat: Node = Node.new()
+	beat.name = "Beat"
+	beat.set_script(Pulse)
+	var arrows: Array[NodePath] = [NodePath("../Arrow1"), NodePath("../Arrow2"), NodePath("../Arrow3")]
+	beat.targets = arrows
+	beat.amount = 1.25
+	beat.period = 1.0
+	beat.beat_time = 0.5
+	beat.delay = 0.3
+	beat.nudge = 0.06
+	_add(leak, beat)
+
+
+## The heartbeat: the atria squeeze, then the ventricles.
+func _beats(heart: Node3D) -> void:
+	var atria: Node = Node.new()
+	atria.name = "BeatAtria"
+	atria.set_script(Pulse)
+	var upper: Array[NodePath] = [NodePath("../Model/RightAtrium"), NodePath("../Model/LeftAtrium")]
+	atria.targets = upper
+	atria.amount = 0.9
+	atria.period = 1.0
+	atria.beat_time = 0.25
+	_add(heart, atria)
+	var ventricles: Node = Node.new()
+	ventricles.name = "BeatVentricles"
+	ventricles.set_script(Pulse)
+	var lower: Array[NodePath] = [NodePath("../Model/RightVentricle"), NodePath("../Model/LeftVentricle"), NodePath("../Model/LeftWall")]
+	ventricles.targets = lower
+	ventricles.amount = 0.9
+	ventricles.period = 1.0
+	ventricles.beat_time = 0.32
+	ventricles.delay = 0.22
+	_add(heart, ventricles)
+
+
+# ---------------------------------------------------------- things to grab
+
+## The six labels, waiting in two rows in front of the heart at about table
+## height, in a mixed-up order.
+func _labels() -> void:
+	var labels := _node(_scene, "Labels")
+	var order := ["LeftVentricle", "Tricuspid", "RightAtrium", "Mitral", "RightVentricle", "LeftAtrium"]
+	for i in order.size():
+		var column := i % 3
+		var row := i / 3
+		var at := HEART_AT + Vector3(-0.36 + column * 0.36, -0.4 - row * 0.11, 0.55)
+		var label := RigidBody3D.new()
+		label.name = order[i]
+		label.position = at
+		label.set_script(GrabbableObject)
+		_add(labels, label)
+		_shape(label, Vector3(0.3, 0.085, 0.03))
+		_mesh(label, "Mesh", _slab(Vector3(0.3, 0.085, 0.012)), Vector3.ZERO, PLATE)
+		_text(label, "Name", order[i].capitalize(), Vector3(0, 0, 0.0075), 44)
+
+
+func _loose_objects() -> void:
+	var drop := RigidBody3D.new()
+	drop.name = "BloodDrop"
+	drop.position = HEART_AT + Vector3(-0.62, 0.66, 0.2)
+	drop.set_script(GrabbableObject)
+	_add(_scene, drop)
+	_shape(drop, Vector3(0.1, 0.1, 0.1))
+	_mesh(drop, "Mesh", _ball(0.045, 20), Vector3.ZERO, BLUE)
+	_text(drop, "Name", "Blood drop", Vector3(0, 0.085, 0), 34, PLATE).billboard = BaseMaterial3D.BILLBOARD_ENABLED
+
+	var valve := RigidBody3D.new()
+	valve.name = "NewValve"
+	valve.position = HEART_AT + Vector3(0.62, 0.66, 0.2)
+	valve.set_script(GrabbableObject)
+	_add(_scene, valve)
+	_shape(valve, Vector3(0.16, 0.08, 0.16))
+	var looks := _node(valve, "Mesh")
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.055
+	ring.outer_radius = 0.08
+	ring.rings = 24
+	ring.ring_segments = 10
+	_mesh(looks, "Ring", ring, Vector3.ZERO, STEEL)
+	_mesh(looks, "Leaflets", _tube(0.056, 0.008, 24), Vector3.ZERO, VALVE)
+	_text(valve, "Name", "Replacement valve", Vector3(0, 0.085, 0), 34, PLATE).billboard = BaseMaterial3D.BILLBOARD_ENABLED
+
+
+func _panels() -> void:
+	var tutor := Node3D.new()
+	tutor.name = "TutorPanel"
+	tutor.set_script(TutorPanel)
+	tutor.size = Vector2(1.3, 0.74)
+	tutor.pixels_per_meter = 1050.0
+	tutor.follow_player = true
+	tutor.position = HEART_AT + Vector3(1.5, 0.12, 0.45)
+	tutor.rotation_degrees = Vector3(0, -42, 0)
+	_add(_scene, tutor)
+
+	var success := Node3D.new()
+	success.name = "SuccessScreen"
+	success.set_script(SuccessScreen)
+	success.size = Vector2(1.5, 0.92)
+	success.pixels_per_meter = 1050.0
+	success.follow_player = true
+	success.position = HEART_AT + Vector3(0.0, 0.1, 0.5)
+	_add(_scene, success)
