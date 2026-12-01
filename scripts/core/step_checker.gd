@@ -8,6 +8,13 @@ extends RefCounted
 ## Step types now:
 ##   "place"  put an object of type `accepts` into the zone at node path
 ##            `zone` (called `zone_name` in hints). Done once that zone is full.
+##            Options:
+##              pass_through  the object only passes through: the step is
+##                            done and the object stays free to move on
+##                            (a drop of blood going chamber to chamber)
+##              decoys        node path -> name: other zones that look like
+##                            an answer. Dropping the object there is a
+##                            "wrong_place" mistake.
 ##
 ## is_done() reads the world as plain data, so it can be tested with no scene:
 ##   {"zones": {"<node path>": {"filled": true, "objects": ["cpu"]}}}
@@ -23,6 +30,17 @@ static func problems(step: Dictionary, where: String) -> PackedStringArray:
 			for key in ["zone", "zone_name", "accepts"]:
 				if typeof(step.get(key)) != TYPE_STRING or step[key] == "":
 					found.append("%s.%s: must be text" % [where, key])
+			if typeof(step.get("pass_through", false)) != TYPE_BOOL:
+				found.append("%s.pass_through: must be true or false" % where)
+			var decoys = step.get("decoys", {})
+			if typeof(decoys) != TYPE_DICTIONARY:
+				found.append("%s.decoys: must map node paths to names" % where)
+			else:
+				for path in decoys:
+					if typeof(decoys[path]) != TYPE_STRING or decoys[path] == "":
+						found.append("%s.decoys.%s: must be text" % [where, path])
+					if path == step.get("zone"):
+						found.append("%s.decoys.%s: is the step's own zone" % [where, path])
 		_:
 			found.append("%s.type: must be one of %s" % [where, ", ".join(TYPES)])
 	return found

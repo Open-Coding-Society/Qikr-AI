@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## `context` says what just happened:
 ##   event     "intro", "next", "ask", "step_done", "wrong_object",
-##             "wrong_fit", "too_early" or "lesson_done"
+##             "wrong_place", "wrong_fit", "too_early" or "lesson_done"
 ##   object    the name of the object the player used
 ##   zone      the name of the place they put it
 ##   problem   why it doesn't fit (from the lesson's fit rules)
@@ -27,6 +27,7 @@ const FALLBACKS := {
 	"ask": "{hint}",
 	"step_done": "Yes! {why}",
 	"wrong_object": "The {object} doesn't go in the {zone}. {hint}",
+	"wrong_place": "Not the {zone}. {hint}",
 	"wrong_fit": "{problem} {hint}",
 	"too_early": "Not yet. First: {missing}. {hint}",
 	"lesson_done": "You finished {title}.",
@@ -50,7 +51,7 @@ func get_hint(lesson: Dictionary, step: Dictionary, context: Dictionary) -> Stri
 		"zone": context.get("zone", step.get("zone_name", "that spot")),
 		"object": context.get("object", "part"),
 		"problem": context.get("problem", ""),
-		"missing": ", ".join(PackedStringArray(missing)) if typeof(missing) == TYPE_ARRAY else str(missing),
+		"missing": ", ".join(PackedStringArray(missing)) if typeof(missing) in [TYPE_ARRAY, TYPE_PACKED_STRING_ARRAY] else str(missing),
 		"score": context.get("score", ""),
 		"time": context.get("time", ""),
 		"mistakes": context.get("mistakes", ""),

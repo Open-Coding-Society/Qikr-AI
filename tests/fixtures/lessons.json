@@ -38,6 +38,32 @@
         {"id": "shapes.sorting.bonus", "title": "Stack a spare", "type": "place", "zone": "Table/Spare", "zone_name": "spare spot", "accepts": "cube", "optional": true}
       ],
       "tutor": {"notes": "For young learners.", "done": "All sorted! Score {score}.", "messages": {"ask": "Look at the holes. {hint}"}}
+    },
+    {
+      "id": "shapes.path",
+      "title": "Roll the marble",
+      "subject": "shapes",
+      "description": "Roll a marble along a track.",
+      "image": "res://tests/fixtures/no_picture.png",
+      "minutes": 2,
+      "scene": "res://tests/fixtures/path.tscn",
+      "goal": "Roll the marble to the right dock.",
+      "score": {"start": 100, "per_mistake": 10},
+      "objects": {"Marble": {"type": "marble", "name": "marble"}},
+      "steps": [
+        {"id": "shapes.path.roll_a", "title": "Roll to A", "type": "place", "pass_through": true, "zone": "Track/A", "zone_name": "point A", "accepts": "marble",
+         "hint": "Start at A.", "why": "A is the start."},
+        {"id": "shapes.path.roll_b", "title": "Roll to B", "type": "place", "pass_through": true, "zone": "Track/B", "zone_name": "point B", "accepts": "marble",
+         "requires": ["shapes.path.roll_a"], "hint": "Then B.", "why": "B is the turn.",
+         "effects": [{"node": "Marble", "tint": "#FF0000"}, {"node": "Flag", "show": true}]},
+        {"id": "shapes.path.dock", "title": "Dock it", "type": "place", "zone": "Dock/Right", "zone_name": "right dock", "accepts": "marble",
+         "requires": ["shapes.path.roll_b"], "decoys": {"Dock/Left": "left dock"},
+         "hint": "The right dock is the one with the flag.", "why": "Docked.",
+         "effects": [{"node": "Flag", "show": false}]}
+      ]
     }
+  ],
+  "coming_soon": [
+    {"id": "shapes.towers", "title": "Build a tower", "subject": "shapes", "description": "Stack shapes without a fall."}
   ]
 }

@@ -385,7 +385,9 @@ func _test_runner_on_real_lessons() -> void:
 			var took := false
 			for spec in specs:
 				if not placed.has(spec) and runner.judge(step_id, spec, placed).outcome == "ok":
-					placed.append(spec)
+					# An object that only passes through stays free for the next step.
+					if not runner.step(step_id).get("pass_through", false):
+						placed.append(spec)
 					took = runner.complete_step(step_id)
 					break
 			if not took:
