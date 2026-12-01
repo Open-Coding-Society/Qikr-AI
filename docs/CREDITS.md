@@ -1,0 +1,35 @@
+# Credits
+
+## Code reused from the OCS VR game
+
+These files started as copies from [Open-Coding-Society/vr-game](https://github.com/Open-Coding-Society/vr-game) and were made general here ("part" and "mission" became "object" and "lesson"). The two repos are not linked; nothing is shared at build time.
+
+| File here | From Open-Coding-Society/vr-game |
+|---|---|
+| `scripts/core/grabbable_object.gd` | `scripts/grabbable_part.gd` |
+| `scripts/core/snap_zone.gd` | `scripts/snap_zone.gd` |
+| `scripts/core/lesson_scene.gd` | ideas from `scripts/missions/mission.gd` |
+| `scripts/core/room.gd`, `scenes/room.tscn` | `scripts/room.gd`, `scenes/room.tscn` |
+| `scripts/input/mouse_grabber.gd` | `scripts/input/mouse_grabber.gd` |
+| `scripts/input/vr_grabber.gd` | `scripts/input/vr_grabber.gd` |
+| `scripts/input/pointer.gd` | `scripts/input/menu_pointer.gd` |
+| `scripts/ui/screen_3d.gd` | `scripts/ui/menu_screen_3d.gd` |
+| `scripts/ui/ui_theme.gd` | the helper layout of `scripts/ui/menu_theme.gd` (the look is new) |
+| `scripts/save/save_service.gd`, `local_save_backend.gd` | `scripts/save/` |
+| `tests/suite.gd` | the test style of `tests/run_save_tests.gd` |
+| `openxr_action_map.tres` | `openxr_action_map.tres` |
+
+## Third-party
+
+| What | Where | License |
+|---|---|---|
+| Godot OpenXR Vendors plugin | `addons/godotopenxrvendors/` | MIT, from the [GodotVR project](https://github.com/GodotVR/godot_openxr_vendors) |
+
+## Art
+
+- The heart in `lessons/biology/heart/` is a placeholder built from Godot's own shapes by `tools/make_heart_scene.gd`. `cover.png` is a picture of that scene taken with `tools/shoot.gd`.
+- The app has no third-party models, textures, fonts or sounds.
+
+## About
+
+Built by the Open Coding Society VR team as a demo for [Qikr AI](https://www.qikr.ai/). Qikr's name is used to say who the demo is for; this is not a Qikr product.
