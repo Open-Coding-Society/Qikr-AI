@@ -193,7 +193,7 @@ func _box_of(zone: Area3D) -> AABB:
 ## the part itself, or a little off target, must not cost points.
 func _test_headset_drops_forgive_near_misses() -> void:
 	await _settle()
-	await _carry(_label("RightAtrium"), scene.get_node("Heart/Model/RightAtrium").global_position + Vector3(0, 0, 0.15))
+	await _carry(_label("RightAtrium"), _flow("RightAtrium").global_position)
 	check("a label let go on the chamber itself, not its slot, is not a mistake",
 		scene.runner.mistakes() == 0 and not _label("RightAtrium").is_installed, [scene.runner.mistakes(), scene.last_message])
 	await _carry(_label("Mitral"), _seat("Mitral").global_position)
@@ -387,8 +387,9 @@ func _test_leak_and_fix() -> void:
 	await _settle()
 	check("the right valve stops the leak and ends the lesson", valve.is_installed and not leak.visible and scene.runner.state == LessonRunner.State.DONE)
 	check("the new valve sits on the mitral valve itself, with its name tag gone",
-		valve.global_position.distance_to(scene.get_node("Heart/Model/ValveMitral").global_position) < 0.03 and not valve.get_node("Name").visible,
-		valve.global_position.distance_to(scene.get_node("Heart/Model/ValveMitral").global_position))
+		valve.global_position.is_equal_approx(_seat("Mitral").snap_transform().origin)
+		and valve.global_position.distance_to(_seat("Mitral").global_position) > 0.05 and not valve.get_node("Name").visible,
+		valve.global_position.distance_to(_seat("Mitral").global_position))
 	var run: Dictionary = saves.results(LESSON)[0]
 	check("the result is saved: completed, 14 steps, two mistakes, score 90", run.completed and run.step_results.size() == 14 and run.mistakes == 2 and run.score == 90, run.score)
 	check("the success screen shows it with what the lesson taught",
@@ -439,7 +440,8 @@ func _test_played_with_the_mouse() -> void:
 
 func _test_heart_beats_without_moving_zones() -> void:
 	await _settle()
-	var chamber: Node3D = scene.get_node("Heart/Model/LeftVentricle")
+	var beat_node: Node = scene.get_node("Heart/BeatVentricles")
+	var chamber: Node3D = beat_node.get_node(beat_node.targets[1])
 	var zone := _flow("LeftVentricle")
 	var zone_at := zone.global_position
 	var rest := chamber.scale
@@ -454,7 +456,20 @@ func _test_heart_beats_without_moving_zones() -> void:
 	check("a beat is over before the next one starts", is_zero_approx(beat.beat_strength(beat.period - 0.01)))
 	check("the atria squeeze first, then the ventricles", scene.get_node("Heart/BeatAtria").delay < beat.delay)
 	check("the places to put things don't move with the beat", zone.global_position == zone_at and zone.scale == Vector3.ONE)
-	check("nothing the player fills is under a part that beats", not chamber.is_ancestor_of(zone) and chamber.get_child_count() == 0)
+	var under := []
+	for pulse in [scene.get_node("Heart/BeatAtria"), scene.get_node("Heart/BeatVentricles")]:
+		check("%s has parts of the heart to move" % pulse.name, pulse.targets.size() >= 2 and pulse.targets.all(func(path) -> bool: return pulse.get_node_or_null(path) is Node3D), pulse.targets)
+		for path in pulse.targets:
+			under.append_array(pulse.get_node(path).find_children("*", "Area3D", true, false))
+	check("nothing the player fills is under a part that beats", under.is_empty(), under)
+	var model_meshes := scene.get_node("Heart/Model").find_children("*", "MeshInstance3D", true, false)
+	var triangles := 0
+	for mesh in model_meshes:
+		if mesh.mesh:
+			triangles += mesh.mesh.get_faces().size() / 3
+	check("the heart is within the headset's budget (under 40,000 triangles)", triangles > 500 and triangles < 40000, triangles)
+	var front := scene.get_node("Heart/Model").find_child("heart_shell_front", true, false) as Node3D
+	check("the heart is open at the front, so the chambers show", front == null or not front.visible)
 
 
 func _test_menu_opens_it() -> void:

@@ -13,7 +13,7 @@ The first lesson is **Inside the heart**:
 
 A tutor panel explains every step and every mistake. At the end a success screen shows the score, the time, the mistakes and what the lesson taught, and the result is saved.
 
-The heart is a placeholder made of simple shapes. A modeled heart replaces one node (`Heart/Model`) and nothing else changes.
+The heart is a model made for this lesson (`lessons/biology/heart/heart.glb`): the four chambers, the four valves and the great vessels, opened at the front so you can see inside. The lesson's slots and waypoints are placed from markers inside the model, so a new version of the model drops in by re-running one tool.
 
 ## Run it on a laptop
 
@@ -66,7 +66,7 @@ A lesson is one data entry and one scene. No engine code changes.
 4. **Run it.** The lesson appears in the menu. If the scene and the entry disagree, the lesson scene prints exactly what is missing or extra.
 5. **Test it.** Copy `tests/run_heart_tests.gd`, point it at your scene, and play the lesson through in code.
 
-`tools/make_heart_scene.gd` builds the heart scene from code and is a worked example of steps 2 and 3.
+`tools/make_heart_scene.gd` builds the heart scene from code and is a worked example of steps 2 and 3. After changing it, or after a new `heart.glb`, run `godot --headless --script res://tools/make_heart_scene.gd` to rebuild `heart.tscn`.
 
 ## Tests
 

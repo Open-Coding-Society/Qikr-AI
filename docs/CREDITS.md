@@ -27,7 +27,9 @@ These files started as copies from [Open-Coding-Society/vr-game](https://github.
 
 ## Art
 
-- The heart in `lessons/biology/heart/` is a placeholder built from Godot's own shapes by `tools/make_heart_scene.gd`. `cover.png` is a picture of that scene taken with `tools/shoot.gd`.
+- **The heart** (`lessons/biology/heart/heart.glb` and its three textures) is an OCS VR 3D model, made for the team for this lesson. Its geometry and textures are original and procedural, built in Blender from scripts; it uses no third-party models, scans, textures or logos. Source and notes are in the team Drive under `OCS VR/3D Models/heart/`.
+- The pink shape that stands in for the lungs, the labels, the blood drop and the replacement valve are Godot's own shapes, placed by `tools/make_heart_scene.gd`.
+- `cover.png` is a picture of the lesson's scene taken with `tools/shoot.gd`.
 - The app has no third-party models, textures, fonts or sounds.
 
 ## About

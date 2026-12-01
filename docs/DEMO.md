@@ -17,7 +17,7 @@ What to check on the Quest 3 before Friday, and a script for the short headset v
 | 1 | The real room shows behind the menu (passthrough), with no black sky or floor | In `project.godot` check `openxr/extensions/meta/passthrough` and `openxr/environment_blend_mode`; in the export preset check `meta_xr_features/passthrough` |
 | 2 | The menu is in front of you at a comfortable distance and its text is sharp | Its place and size are in `scenes/main.tscn` |
 | 3 | A thin ray shows from the right controller only when it is on a panel; the trigger presses **Start lesson** | Controller actions are in `openxr_action_map.tres`; the pointing hand is the `pointer_hand` setting |
-| 4 | The heart is about a step in front of you, between waist and head height, and beats | `HEART_AT` in `tools/make_heart_scene.gd`, then rebuild the scene with that tool |
+| 4 | The heart is about a step in front of you, between waist and head height, open at the front, and its chambers beat | `HEART_AT` and `MODEL_SCALE` in `tools/make_heart_scene.gd`, then rebuild the scene with that tool |
 | 5 | The six labels are in two rows in front of the heart at waist height and you can grab each one with grip or trigger | The label shelf is set in `_labels()` in the same tool |
 | 6 | A held label sits in your hand and turns with your wrist; letting go on its slot snaps it in with a tap you can feel | `scripts/input/vr_grabber.gd` |
 | 7 | A wrong label goes back to the shelf and the tutor explains | |
@@ -51,6 +51,6 @@ Record in the headset: **Camera > Record video**, or cast to a phone or laptop a
 ## What to tell Qikr it is, and is not
 
 - **It is** one working lesson, a general lesson engine, a tutor that any AI can sit behind, and results a teacher view can read.
-- **The heart is a placeholder** made of simple shapes. A modeled heart drops into the same scene.
+- **The heart is our own model**, made for this lesson. The lungs are a simple stand-in shape beside it.
 - **The tutor is not AI yet.** It answers from the lesson's own text. Plugging in a real tutor is one script and one line of config (see [ARCHITECTURE.md](ARCHITECTURE.md)).
 - **Results are saved on the headset only.** Sending them to a server is built for, and off.
