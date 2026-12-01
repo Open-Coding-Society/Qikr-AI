@@ -11,11 +11,16 @@ extends RefCounted
 ##   id, title, subject        subject is the first part of the id
 ##   scene                     res:// path of the lesson's scene
 ##   description               one line for the lesson picker
+##   image                     res:// path of its picture for the lesson picker
+##   minutes                   about how long it takes
 ##   intro                     lines shown when the lesson opens
 ##   goal                      one sentence: what "done" is
 ##   learned                   lines for the success screen
 ##   score                     {start, per_mistake, per_hint, min}
-##   objects                   node path -> {type, name, spec}: what can be grabbed
+##   objects                   node path -> {type, name, label, spec}: what can
+##                             be grabbed. `name` is how a sentence calls it,
+##                             `label` the words written on it (else its name),
+##                             `spec` the lesson's own facts about it
 ##   rules                     name -> a fit rule (scripts/core/fit_rules.gd)
 ##   steps                     the tasks, in teaching order (see below)
 ##   tutor                     {notes, done, messages}: notes for an AI tutor,
@@ -30,7 +35,13 @@ extends RefCounted
 ##   optional                  true when the lesson can finish without it
 ##   rule                      a name in the lesson's rules
 ##   tutor                     event -> text, to override the shared messages
+##   effects                   what changes in the scene when the step is done:
+##                             [{node, tint}] colors a node, [{node, show}]
+##                             shows or hides one
 ##   plus the fields its type needs ("place": zone, zone_name, accepts)
+##
+## The file's "coming_soon" lists lessons that aren't built yet, so the
+## picker can show what is next: {id, title, subject, description, image}.
 ##
 ## Bad data is reported with the field that's wrong, e.g.
 ## `computers.assembly.install_cpu.zone: must be text`, and a lesson with any
@@ -48,6 +59,8 @@ var lessons: Array[Dictionary] = []
 var by_id: Dictionary = {}
 ## Shared tutor text (the file's "messages"): event -> a sentence with {slots}.
 var messages: Dictionary = {}
+## Lessons that are planned but can't be played yet.
+var coming_soon: Array[Dictionary] = []
 ## What's wrong with the file. Empty means it loaded cleanly.
 var errors: PackedStringArray = []
 
@@ -98,6 +111,21 @@ func read(data: Dictionary) -> void:
 		return
 	for i in list.size():
 		_read_lesson(list[i], "lessons[%d]" % i)
+	var soon = data.get("coming_soon", [])
+	if typeof(soon) != TYPE_ARRAY:
+		errors.append("coming_soon: must be a list")
+		return
+	for i in soon.size():
+		var entry = soon[i]
+		var ok := typeof(entry) == TYPE_DICTIONARY
+		for key in ["id", "title", "subject"]:
+			ok = ok and typeof(entry.get(key)) == TYPE_STRING and entry[key] != ""
+		if not ok:
+			errors.append("coming_soon[%d]: needs id, title and subject as text" % i)
+		elif by_id.has(entry.id):
+			errors.append("coming_soon[%d]: %s is already a lesson" % [i, entry.id])
+		else:
+			coming_soon.append(entry.duplicate(true))
 
 
 ## A lesson by id, or {} when there is none.
@@ -123,6 +151,7 @@ static func object_spec(lesson_data: Dictionary, path: String) -> Dictionary:
 	var spec: Dictionary = (object.get("spec", {}) as Dictionary).duplicate(true)
 	spec["type"] = object.get("type", "")
 	spec["name"] = object.get("name", "")
+	spec["label"] = object.get("label", spec["name"])
 	spec["path"] = path
 	return spec
 
@@ -150,8 +179,11 @@ func _read_lesson(entry, where: String) -> void:
 		errors.append("%s.subject: must be the first part of the id (%s)" % [id, id.get_slice(".", 0)])
 	if typeof(entry.get("scene")) == TYPE_STRING and not entry.scene.begins_with("res://"):
 		errors.append("%s.scene: must be a res:// path" % id)
-	if typeof(entry.get("description", "")) != TYPE_STRING:
-		errors.append("%s.description: must be text" % id)
+	for key in ["description", "image"]:
+		if typeof(entry.get(key, "")) != TYPE_STRING:
+			errors.append("%s.%s: must be text" % [id, key])
+	if not typeof(entry.get("minutes", 0)) in [TYPE_INT, TYPE_FLOAT]:
+		errors.append("%s.minutes: must be a number" % id)
 	for key in ["intro", "learned"]:
 		if not _is_text_list(entry.get(key, [])):
 			errors.append("%s.%s: must be a list of text" % [id, key])
@@ -185,6 +217,7 @@ func _read_lesson(entry, where: String) -> void:
 		entry_step.hint = entry_step.get("hint", "")
 		entry_step.why = entry_step.get("why", "")
 		entry_step.tutor = entry_step.get("tutor", {})
+		entry_step.effects = entry_step.get("effects", [])
 	lessons.append(copy)
 	by_id[id] = copy
 
@@ -205,6 +238,23 @@ func _check_score(score, id: String) -> void:
 		errors.append("%s.score.min: can't be more than start" % id)
 
 
+func _check_effects(effects, step_id: String) -> void:
+	if typeof(effects) != TYPE_ARRAY:
+		errors.append("%s.effects: must be a list" % step_id)
+		return
+	for i in effects.size():
+		var effect = effects[i]
+		var where := "%s.effects[%d]" % [step_id, i]
+		if typeof(effect) != TYPE_DICTIONARY or typeof(effect.get("node")) != TYPE_STRING or effect.node == "":
+			errors.append("%s: needs a node path" % where)
+		elif effect.has("tint") and (typeof(effect.tint) != TYPE_STRING or not Color.html_is_valid(effect.tint)):
+			errors.append("%s.tint: must be a color like #E5484D" % where)
+		elif effect.has("show") and typeof(effect.show) != TYPE_BOOL:
+			errors.append("%s.show: must be true or false" % where)
+		elif not effect.has("tint") and not effect.has("show"):
+			errors.append("%s: needs tint or show" % where)
+
+
 func _check_objects(objects, id: String) -> void:
 	if typeof(objects) != TYPE_DICTIONARY:
 		errors.append("%s.objects: must map node paths to objects" % id)
@@ -218,6 +268,8 @@ func _check_objects(objects, id: String) -> void:
 		for key in ["type", "name"]:
 			if typeof(object.get(key)) != TYPE_STRING or object[key] == "":
 				errors.append("%s.%s: must be text" % [where, key])
+		if typeof(object.get("label", "")) != TYPE_STRING:
+			errors.append("%s.label: must be text" % where)
 		if typeof(object.get("spec", {})) != TYPE_DICTIONARY:
 			errors.append("%s.spec: must be an object" % where)
 
@@ -252,6 +304,7 @@ func _check_steps(steps, id: String, rules: Dictionary) -> void:
 		if typeof(entry.get("tutor", {})) != TYPE_DICTIONARY:
 			errors.append("%s.tutor: must map events to text" % step_id)
 		errors.append_array(StepChecker.problems(entry, step_id))
+		_check_effects(entry.get("effects", []), step_id)
 		# A step may only wait for steps above it, so there can be no loops.
 		var needs = entry.get("requires", [])
 		if not _is_text_list(needs):

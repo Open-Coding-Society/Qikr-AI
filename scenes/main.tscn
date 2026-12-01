@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu_room.gd" id="1_menu_room"]
+[ext_resource type="PackedScene" path="res://scenes/room.tscn" id="2_room"]
+[ext_resource type="Script" path="res://scripts/ui/lesson_menu.gd" id="3_menu"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_menu_room")
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+focus = Vector3(0, 1.45, -1.6)
+distance = 1.9
+pitch_degrees = 0.0
+max_yaw = 55.0
+
+[node name="LessonMenu" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -1.6)
+script = ExtResource("3_menu")
+size = Vector2(1.92, 1.08)
+pixels_per_meter = 1000.0

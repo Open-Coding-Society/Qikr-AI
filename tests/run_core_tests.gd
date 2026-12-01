@@ -163,7 +163,7 @@ func _test_fit_rules() -> void:
 	var lesson: Dictionary = LessonCatalog.load_from(FIXTURE).lesson(LESSON)
 	var spec := func(path: String) -> Dictionary: return LessonCatalog.object_spec(lesson, path)
 	check("an object's spec is flat: its fields, type, name and path",
-		spec.call("Cube") == {"size": "small", "color": "red", "type": "cube", "name": "small cube", "path": "Cube"}, spec.call("Cube"))
+		spec.call("Cube") == {"size": "small", "color": "red", "type": "cube", "name": "small cube", "label": "small cube", "path": "Cube"}, spec.call("Cube"))
 	check("an unknown object has no spec", spec.call("Ghost").is_empty())
 	var tray: Dictionary = spec.call("Tray")
 	var size_rule: Dictionary = lesson.rules.same_size
@@ -385,7 +385,9 @@ func _test_runner_on_real_lessons() -> void:
 			var took := false
 			for spec in specs:
 				if not placed.has(spec) and runner.judge(step_id, spec, placed).outcome == "ok":
-					placed.append(spec)
+					# An object that only passes through stays free for the next step.
+					if not runner.step(step_id).get("pass_through", false):
+						placed.append(spec)
 					took = runner.complete_step(step_id)
 					break
 			if not took:
