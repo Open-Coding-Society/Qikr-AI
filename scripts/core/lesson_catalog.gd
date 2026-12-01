@@ -4,8 +4,8 @@ extends RefCounted
 ## Lessons are data, not code. A lesson is one entry here plus one scene; the
 ## engine never names a lesson. Ids are stable and dotted, and saves and the
 ## backend use the same ones:
-##   lesson  subject.lesson          computers.assembly
-##   step    subject.lesson.step     computers.assembly.install_cpu
+##   lesson  subject.lesson          biology.heart
+##   step    subject.lesson.step     biology.heart.fix_valve
 ##
 ## A lesson entry:
 ##   id, title, subject        subject is the first part of the id
@@ -38,13 +38,14 @@ extends RefCounted
 ##   effects                   what changes in the scene when the step is done:
 ##                             [{node, tint}] colors a node, [{node, show}]
 ##                             shows or hides one
-##   plus the fields its type needs ("place": zone, zone_name, accepts)
+##   plus the fields its type needs ("place": zone, zone_name, accepts) and
+##   its type's options (pass_through, decoys, guide): see step_checker.gd
 ##
 ## The file's "coming_soon" lists lessons that aren't built yet, so the
 ## picker can show what is next: {id, title, subject, description, image}.
 ##
 ## Bad data is reported with the field that's wrong, e.g.
-## `computers.assembly.install_cpu.zone: must be text`, and a lesson with any
+## `biology.heart.fix_valve.zone: must be text`, and a lesson with any
 ## problem is left out, so one bad entry never breaks the others.
 
 const StepChecker := preload("res://scripts/core/step_checker.gd")

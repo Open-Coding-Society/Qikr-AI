@@ -1,6 +1,7 @@
 extends SceneTree
-## Builds lessons/biology/heart/heart.tscn: the heart lesson's scene, with a
-## placeholder heart made of simple shapes.
+## Builds lessons/biology/heart/heart.tscn: the heart lesson's scene, with
+## the modeled heart (or a stand-in made of simple shapes when the .glb is
+## missing).
 ##
 ##   godot --headless --script res://tools/make_heart_scene.gd
 ##
@@ -84,6 +85,10 @@ func _build() -> void:
 	_scene.name = "HeartLesson"
 	_scene.set_script(LessonScene)
 	_scene.lesson_id = "biology.heart"
+	# Seconds from the last step to the success screen, and how far in front
+	# of a headset player it comes up (meters).
+	_scene.finish_delay = 3.0
+	_scene.success_distance = 1.4
 
 	var room: Node3D = load("res://scenes/room.tscn").instantiate()
 	room.focus = HEART_AT + Vector3(0.42, -0.05, 0.0)

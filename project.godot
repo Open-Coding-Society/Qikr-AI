@@ -38,5 +38,6 @@ openxr/enabled=true
 openxr/reference_space=2
 openxr/environment_blend_mode="2"
 openxr/extensions/meta/passthrough=true
+openxr/foveation_eye_tracked=false
 openxr/startup_alert=false
 shaders/enabled=true

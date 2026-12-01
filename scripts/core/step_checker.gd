@@ -19,7 +19,7 @@ extends RefCounted
 ##                            is next: finding the place is the task
 ##
 ## is_done() reads the world as plain data, so it can be tested with no scene:
-##   {"zones": {"<node path>": {"filled": true, "objects": ["cpu"]}}}
+##   {"zones": {"<node path>": {"filled": true, "objects": ["label"]}}}
 
 const TYPES := ["place"]
 

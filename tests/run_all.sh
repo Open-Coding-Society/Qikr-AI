@@ -8,6 +8,8 @@ if ! "$GODOT" --version >/dev/null 2>&1; then
 	exit 2
 fi
 export QIKR_SAVE_PATH="user://test_autoload_save.json"
+# macOS has no `timeout`; run without one there.
+command -v timeout >/dev/null || timeout() { shift; "$@"; }
 "$GODOT" --headless --import >/dev/null 2>&1
 failed=0
 for suite in tests/run_*_tests.gd; do

@@ -29,7 +29,7 @@ The heart is a model made for this lesson (`lessons/biology/heart/heart.glb`): t
 | Walk around the heart | Hold the right mouse button and drag, or use the arrow keys |
 | Move closer or back | Mouse wheel |
 
-OpenXR prints a few "failed to start" lines when no headset is attached. That's expected; the app runs in laptop mode.
+OpenXR prints a few errors about not finding a runtime when no headset is attached. That's expected; the app runs in laptop mode.
 
 ## Run it on the Quest 3
 
@@ -42,7 +42,7 @@ One-time setup on the computer:
 Then:
 
 1. Turn on developer mode on the headset, plug it in with USB, and allow USB debugging in the headset.
-2. **Project > Export**, pick the **Quest** preset, and **Export Project** to `build/qikr-vr-lessons.apk`. Or press the remote deploy button in the editor's top right to build and launch in one step.
+2. **Project > Export**, pick the **Quest** preset, keep **Export With Debug** on (there is no release keystore in the repo), and **Export Project** to `build/qikr-vr-lessons.apk`. Or press the remote deploy button in the editor's top right to build and launch in one step. Always export again after pulling new commits: an old APK is the old app.
 3. From a terminal: `adb install -r build/qikr-vr-lessons.apk`. It appears in the headset under **Unknown Sources**.
 
 | To do this | Do this |
@@ -60,10 +60,20 @@ The OpenXR vendors plugin (`addons/godotopenxrvendors`) and the Quest export pre
 
 A lesson is one data entry and one scene. No engine code changes.
 
-1. **Write the entry.** Add an object to `"lessons"` in `data/lessons.json`. Give it an id like `subject.lesson`, a title, an intro, a goal, score rules, what was learned, its objects, and its steps. Each step has an id like `subject.lesson.step_name`, a hint, and a "why". `scripts/core/lesson_catalog.gd` lists every field.
-2. **Build the scene.** Make `lessons/<subject>/<lesson>/<lesson>.tscn`. Put `scripts/core/lesson_scene.gd` on the root and set its `lesson_id`. Instance `scenes/room.tscn` as `Room`. Add a `TutorPanel` and a `SuccessScreen` (the scripts in `scripts/ui/`).
-3. **Place the pieces.** For every object in the entry, add a `RigidBody3D` with `scripts/core/grabbable_object.gd` at the node path the entry names. For every step, add an `Area3D` with `scripts/core/snap_zone.gd` at the step's `zone` path. Each needs a collision shape; meshes go in child nodes.
-4. **Run it.** The lesson appears in the menu. If the scene and the entry disagree, the lesson scene prints exactly what is missing or extra.
+1. **Write the entry.** Add an object to `"lessons"` in `data/lessons.json`.
+   - The lesson needs an `id` like `subject.lesson`, `subject` (the first part of the id), `scene` (the `res://` path of step 2), a `title` and a `goal`. An `intro`, `learned` lines, `score` rules, `minutes` and an `image` (a cover picture; a color wash is used without one) are optional.
+   - `objects` maps each grabbable thing's node path to its `type` and `name`.
+   - Each step needs `id` (like `subject.lesson.step_name`), `title`, `type` (`"place"`), `zone` (a node path), `zone_name` and `accepts` (an object `type`). Give it a `hint` and a `why`.
+   - The fields are listed in `scripts/core/lesson_catalog.gd`; a step's options (`pass_through`, `decoys`, `guide`) are in `scripts/core/step_checker.gd`.
+   - If the lesson is listed under `"coming_soon"`, delete it there.
+2. **Build the scene.** Make `lessons/<subject>/<lesson>/<lesson>.tscn`. Put `scripts/core/lesson_scene.gd` on the root and set its `lesson_id`. Instance `scenes/room.tscn` and name it exactly `Room`. Add two `Node3D`s named exactly `TutorPanel` and `SuccessScreen`, with the scripts of those names in `scripts/ui/`. An optional `Label3D` named `Caption` shows the tutor's first sentence near the action.
+3. **Place the pieces.**
+   - For every object in the entry, add a `RigidBody3D` with `scripts/core/grabbable_object.gd` at the node path the entry names.
+   - For every step, add an `Area3D` with `scripts/core/snap_zone.gd` at the step's `zone` path, and one for each of its decoy paths.
+   - Each needs a `CollisionShape3D`; meshes go in child nodes. The default collision layers work.
+   - Zones that are alternatives to each other (all the label slots, all the valve seats) must be children of one parent node. That is how the lesson knows a drop on the wrong one is a mistake.
+   - Optional children: a `Label3D` named `Name` on an object shows its name. On a zone, a `Marker3D` named `SnapPoint` sets where the object ends up, a node named `Marker` shows that a place is there, and a node named `Highlight` is the glow for "do this next".
+4. **Run it.** The lesson appears in the menu. If it doesn't, look in the Output panel for lines starting `lessons.json:` (the entry is wrong, and says which field). Lines starting `Lesson <id>:` mean the scene and the entry disagree, and say exactly what is missing or extra.
 5. **Test it.** Copy `tests/run_heart_tests.gd`, point it at your scene, and play the lesson through in code.
 
 `tools/make_heart_scene.gd` builds the heart scene from code and is a worked example of steps 2 and 3. After changing it, or after a new `heart.glb`, run `godot --headless --script res://tools/make_heart_scene.gd` to rebuild `heart.tscn`.

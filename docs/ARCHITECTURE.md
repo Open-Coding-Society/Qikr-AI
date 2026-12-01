@@ -50,6 +50,7 @@ Lessons are data. The engine is small and shared, and it never names a lesson. T
 | `fit_rules.gd` | Rules written in the lesson data that say whether an object fits ("this part only fits that socket"). |
 | `lesson_scene.gd` | The script on every lesson scene's root. It gives the scene's nodes their data, and turns grabs, drops and button presses into runner calls, tutor hints and panel updates. |
 | `snap_zone.gd`, `grabbable_object.gd` | A place an object goes, and a thing the player can pick up. |
+| `model_view.gd` | Holds an imported model and hides the parts of it a lesson doesn't want shown. |
 | `room.gd`, `pulse.gd` | The space the player is in (light, player, input) and a small "beat" animation. In the headset `room.gd` turns on passthrough and removes the virtual floor and sky, so only the lesson is drawn over the real room. |
 
 ### Input: `scripts/input/`
@@ -83,12 +84,15 @@ Behind the call is a provider. `local_tutor_provider.gd` ships now and answers f
 1. Write a script with `get_hint(lesson, step, context) -> String`. It may `await` an HTTP request. It is handed the lesson's entry, including `tutor.notes` (who the students are and how to speak to them), which is ready to use in a prompt.
 2. Optionally give it `setup(config, host)`. It receives the config and the TutorService node, to parent an `HTTPRequest` under.
 3. Set `"tutor_provider": "res://path/to/your_provider.gd"` in `data/config.json`.
+4. On the Quest, also set `permissions/internet=true` in the Quest export preset. The app ships without internet access, and a request that can't leave the headset just falls back to the local hint.
 
 Nothing else changes. TutorService already handles the hard parts of a network tutor:
 
 - A slow answer gets `tutor_timeout_s` seconds, then the lesson's own hint is used.
 - An empty or failed answer falls back to the lesson's own hint.
 - If a newer question is asked while an older one is still out, the older answer is not shown.
+
+One thing to plan for: after a correct step the lesson asks twice in a row, for the praise and then for the next step's hint. With a network tutor that is two requests before any text shows, so a real provider should answer both from one call or keep the answers short.
 
 ## Where a backend plugs in
 
@@ -103,13 +107,14 @@ SaveService.setting(key) / SaveService.set_setting(key, value)
 Saving has two layers:
 
 1. **The local file, always.** `user://qikr_save.json`, with a `schema_version`, written to a temp file and then renamed, with the previous save kept as a backup. The app works with no network.
-2. **A sync, when turned on.** After a result is saved locally it is handed to a sync script, which can take as long as it needs. Results it hasn't confirmed stay marked `synced: false`, are never dropped to make room, and are offered again by `pending_results()`.
+2. **A sync, when turned on.** After a result is saved locally it is handed to a sync script, which can take as long as it needs. Results it hasn't confirmed stay marked `synced: false` and are never dropped to make room. SaveService hands each result over once; retrying is the sync script's job: it reads `SaveService.pending_results()` (for example after sign-in, or when the network comes back) and calls `SaveService.mark_synced(id)` for each one the server takes.
 
 To connect a backend (the Open Coding Society pattern is Flask with a JWT login):
 
 1. Write a script with `push_result(result) -> bool` (it may `await`), and optionally `setup(config, host)`.
 2. In `data/config.json` set `"api_enabled": true`, `"backend_url"`, and `"save_sync": "res://path/to/your_sync.gd"`.
-3. Sign-in belongs in that script. Keep the token in memory or under `user://`, never in the repo. Call `SaveService.set_learner(id, name)` once the learner is known; each learner has their own progress and settings.
+3. On the Quest, also set `permissions/internet=true` in the Quest export preset.
+4. Sign-in belongs in that script. Keep the token in memory or under `user://`, never in the repo. Call `SaveService.set_learner(id, name)` once the learner is known; each learner has their own progress and settings.
 
 ### What a saved result holds
 

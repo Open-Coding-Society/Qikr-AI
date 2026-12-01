@@ -23,14 +23,15 @@ These files started as copies from [Open-Coding-Society/vr-game](https://github.
 
 | What | Where | License |
 |---|---|---|
-| Godot OpenXR Vendors plugin | `addons/godotopenxrvendors/` | MIT, from the [GodotVR project](https://github.com/GodotVR/godot_openxr_vendors) |
+| Godot Engine 4.7.2 | the app itself | MIT ([godotengine.org/license](https://godotengine.org/license)). Its built-in font, used on every panel, is Open Sans, under the SIL Open Font License 1.1 |
+| Godot OpenXR Vendors plugin 5.2.0 | `addons/godotopenxrvendors/` | From the [GodotVR project](https://github.com/GodotVR/godot_openxr_vendors). The plugin's own code is MIT. The Khronos OpenXR loader and the vendor loaders it bundles are Apache 2.0, and its Meta parts are under the Oculus SDK License (`meta/LICENSE-SDK`). The license files are in that folder |
 
 ## Art
 
 - **The heart** (`lessons/biology/heart/heart.glb` and its three textures) is an OCS VR 3D model, made for the team for this lesson. Its geometry and textures are original and procedural, built in Blender from scripts; it uses no third-party models, scans, textures or logos. Source and notes are in the team Drive under `OCS VR/3D Models/heart/`.
 - The pink shape that stands in for the lungs, the labels, the blood drop and the replacement valve are Godot's own shapes, placed by `tools/make_heart_scene.gd`.
 - `cover.png` is a picture of the lesson's scene taken with `tools/shoot.gd`.
-- The app has no third-party models, textures, fonts or sounds.
+- The app adds no third-party models, textures, fonts or sounds of its own.
 
 ## About
 
