@@ -1,0 +1,60 @@
+# Demo day guide
+
+What to check on the Quest 3 before Friday, and a script for the short headset video for Qikr.
+
+**Nothing in this repo has run on a headset yet.** Everything is tested headless and on a laptop. The list below is what only a headset can show, most likely problems first.
+
+## Put it on the headset
+
+1. Build and install: see "Run it on the Quest 3" in the [README](../README.md). Always export again before installing: an APK older than the last commit is the wrong app.
+2. Use a roomscale boundary with about 3 by 3 meters clear. A stationary boundary is too small.
+3. Stand at the back edge of the space and face into it. Then start **Qikr VR Lessons** from **Unknown Sources**. The lesson appears in front of where you were standing and looking when it started.
+4. If it is in the wrong place, hold the Meta button on the right controller to recenter. In a smaller room, stay put and turn the heart with a thumbstick instead of walking.
+
+To see the app's own errors while it runs: `adb logcat -s godot`.
+
+## Headset checklist
+
+| # | Check | If it is wrong |
+|---|---|---|
+| 1 | The real room shows behind the menu (passthrough), with no black sky or floor | In `project.godot` check `openxr/extensions/meta/passthrough` and `openxr/environment_blend_mode`; in the export preset check `meta_xr_features/passthrough` |
+| 2 | The menu is in front of you at a comfortable distance and its text is sharp | Its place and size are in `scenes/main.tscn` |
+| 3 | A thin ray shows from the right controller only when it is on a panel; the trigger presses **Start lesson** | Controller actions are in `openxr_action_map.tres`. The pointing hand is `pointer_hand` in `DEFAULT_SETTINGS` in `scripts/save/save_service.gd` (there is no settings screen yet) |
+| 4 | The heart is about a step in front of you, between waist and head height, open at the front, and its chambers beat | `HEART_AT` (set in `_read_model()`) and `MODEL_SCALE` in `tools/make_heart_scene.gd`, then rebuild the scene with that tool |
+| 5 | The six labels are in two rows in front of the heart at waist height and you can grab each one with grip or trigger | The label shelf is set in `_labels()` in the same tool |
+| 6 | A held label sits in your hand and turns with your wrist; letting go on its slot snaps it in with a tap you can feel | `scripts/input/vr_grabber.gd` |
+| 7 | A wrong label goes back to the shelf and the tutor explains | |
+| 8 | After the labels, seven blue rings appear. The drop can be carried to the highest ring (the lungs, about 1.8 m up on your right) without stretching | Lower `HEART_AT` in `_read_model()` in `tools/make_heart_scene.gd` and rebuild |
+| 9 | The drop turns red at the pink lung, on your right | |
+| 10 | After the full trip, yellow arrows pulse at the mitral valve and four rings light up at the four valves | |
+| 11 | The replacement valve on the mitral valve stops the arrows. About three seconds later the success screen comes up in front of you, wherever you are standing | `finish_delay` and `success_distance`, set in `_build()` in `tools/make_heart_scene.gd`; then rebuild |
+| 12 | Flicking a thumbstick left or right turns the heart around you | `SNAP_TURN` in `scripts/core/room.gd` |
+| 13 | It stays smooth the whole way through. To measure, watch `adb logcat -s VrApi` (each line has `FPS=`) or use the OVR Metrics Tool; it should hold 72 | First set `anti_aliasing/quality/msaa_3d=0` in `project.godot`. Then lower `pixels_per_meter` (menu: `scenes/main.tscn`; lesson panels: `_panels()` in the tool) |
+| 14 | Taking the headset off and putting it back on does not add to the lesson's time | |
+
+Write down anything that is off, with the row number.
+
+## The video (about 90 seconds)
+
+Record in the headset: **Camera > Record video**, or cast to a phone or laptop and record there. Passthrough shows in recordings only if the recording setting allows it; check one short clip first.
+
+| Time | What to show | What to say |
+|---|---|---|
+| 0:00 | The menu floating in the real room. Point at **Inside the heart** | "This is a lesson you can walk around. The room is real; only the lesson is added." |
+| 0:08 | Press **Start lesson**. Walk a half circle around the beating heart | "A heart, eight times real size. From the front it's open, so you can see the four chambers." |
+| 0:20 | Turn to the tutor panel on the right | "The tutor explains each step. Today its words come from the lesson itself. This is where Qikr's AI tutor plugs in." |
+| 0:28 | Place two labels correctly | "First, name the parts." |
+| 0:36 | Place one label wrong on purpose. Let the tutor's correction show over the heart | "When I get one wrong, the tutor tells me what that spot is, not the answer." |
+| 0:44 | Place the rest (speed this part up in the edit) | |
+| 0:50 | Carry the blood drop through the seven rings. Pause at the lung as it turns red | "Then follow one drop of blood: in from the body, to the lungs for oxygen, and out again." |
+| 1:08 | The leak arrows appear. Try the wrong valve once, then the mitral valve | "One valve is leaking. I have to work out which." |
+| 1:20 | The success screen | "Score, time, mistakes, and what I learned. Every step and every mistake is saved, so a teacher view could show where a class gets stuck." |
+| 1:28 | Back to the menu, showing the three lessons marked coming soon | "Each lesson is one data entry and one scene. The same engine runs any subject." |
+
+## What to tell Qikr it is, and is not
+
+- **It is** one working lesson, a general lesson engine, a tutor that any AI can sit behind, and results a teacher view can read.
+- **The heart is our own model**, made for this lesson. The lungs are a simple stand-in shape beside it.
+- **The tutor is not AI yet.** It answers from the lesson's own text. Plugging in a real tutor is one script, one line of config and one export permission (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+- **There is no teacher view yet.** The data for one is saved with every run.
+- **Results are saved on the headset only.** Sending them to a server is built for, and off.

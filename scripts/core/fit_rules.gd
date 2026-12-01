@@ -5,12 +5,12 @@ extends RefCounted
 ## A rule compares one field of the object with a field of another object
 ## that's already placed:
 ##
-##   "cpu_socket": {
-##     "field": "socket",          the object's field
-##     "with": "motherboard",      the type of the other object
-##     "other_field": "socket",    its field (same name when left out)
+##   "same_size": {
+##     "field": "size",            the object's field
+##     "with": "tray",             the type of the other object
+##     "other_field": "size",      its field (same name when left out)
 ##     "op": "equals",             "equals" (default) or "in" (other's list has it)
-##     "message": "This CPU's socket ({object.socket}) doesn't match the board ({other.socket})."
+##     "message": "The {object.name} is {object.size}; the {other.name} is {other.size}."
 ##   }
 ##
 ## check() returns "" when the object fits, or the rule's message, filled in,

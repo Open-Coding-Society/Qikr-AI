@@ -24,10 +24,14 @@ extends Node
 @export var stagger := 0.0
 ## Moves a target this far along its own up axis at the top of a beat (meters).
 @export var nudge := 0.0
+## Swell about the middle of each target's mesh, not about its origin. For
+## parts of an imported model, whose origins are all at the model's center.
+@export var about_center := false
 
 var _nodes: Array[Node3D] = []
 var _rest_scale: Array[Vector3] = []
 var _rest_position: Array[Vector3] = []
+var _centers: Array[Vector3] = []
 var _time := 0.0
 
 
@@ -38,6 +42,10 @@ func _ready() -> void:
 			_nodes.append(node)
 			_rest_scale.append(node.scale)
 			_rest_position.append(node.position)
+			var center := Vector3.ZERO
+			if about_center and node is MeshInstance3D and node.mesh:
+				center = node.mesh.get_aabb().get_center()
+			_centers.append(center)
 		else:
 			push_warning("Pulse %s: there is no node at %s, so it won't beat" % [name, path])
 	_time = -delay
@@ -50,9 +58,16 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(_nodes[i]):
 			continue
 		var strength := beat_strength(_time - stagger * i)
-		_nodes[i].scale = _rest_scale[i] * lerpf(1.0, amount, strength)
+		var size := lerpf(1.0, amount, strength)
+		_nodes[i].scale = _rest_scale[i] * size
+		var place := _rest_position[i]
+		if _centers[i] != Vector3.ZERO:
+			# Keep the mesh's middle where it was while the node scales.
+			place += _nodes[i].basis.orthonormalized() * (_centers[i] * _rest_scale[i]) * (1.0 - size)
 		if nudge != 0.0:
-			_nodes[i].position = _rest_position[i] + _nodes[i].basis.y.normalized() * nudge * strength
+			place += _nodes[i].basis.y.normalized() * nudge * strength
+		if _centers[i] != Vector3.ZERO or nudge != 0.0:
+			_nodes[i].position = place
 
 
 ## How far into a beat a moment is: 0 at rest, 1 at the top of the swell.

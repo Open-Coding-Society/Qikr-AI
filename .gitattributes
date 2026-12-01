@@ -4,3 +4,8 @@
 *.jpg binary
 *.hdr binary
 *.aar binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.framework binary
+*.apk binary

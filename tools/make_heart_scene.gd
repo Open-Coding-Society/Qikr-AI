@@ -1,14 +1,19 @@
 extends SceneTree
-## Builds lessons/biology/heart/heart.tscn: the heart lesson's scene, with a
-## placeholder heart made of simple shapes.
+## Builds lessons/biology/heart/heart.tscn: the heart lesson's scene, with
+## the modeled heart (or a stand-in made of simple shapes when the .glb is
+## missing).
 ##
 ##   godot --headless --script res://tools/make_heart_scene.gd
 ##
-## Everything under Heart/Model is only for looks. When a real heart model
-## arrives, replace that node; the zones, labels and panels around it stay.
-## Two things point into the model by name and need the new model's names:
-## the two beats (Heart/BeatAtria and Heart/BeatVentricles list the chambers
-## that squeeze) and the constants below that say where each part is.
+## The heart is lessons/biology/heart/heart.glb, a model made for this lesson
+## (see docs/CREDITS.md). Everything under Heart/Model is only for looks; the
+## zones, labels and panels around it are built here. Where each zone goes is
+## read from the model's own markers (its `snap_*` and `flow_*` nodes), so a
+## new version of the model with the same node names needs only a re-run of
+## this tool.
+##
+## Without the .glb the tool builds a stand-in heart from simple shapes, at
+## the positions written below.
 ## Positions are in meters. The heart is drawn about eight times real size
 ## and seen from the front, so the heart's right side is on the viewer's left.
 
@@ -18,6 +23,7 @@ const LessonScene := preload("res://scripts/core/lesson_scene.gd")
 const SnapZone := preload("res://scripts/core/snap_zone.gd")
 const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
 const Pulse := preload("res://scripts/core/pulse.gd")
+const ModelView := preload("res://scripts/core/model_view.gd")
 const TutorPanel := preload("res://scripts/ui/tutor_panel.gd")
 const SuccessScreen := preload("res://scripts/ui/success_screen.gd")
 
@@ -36,25 +42,38 @@ const STEEL := Color("#C9D2E0")
 const GUIDE := Color("#0A84FF")
 const LUNG := Color("#E9A9B0")
 
-## Where the heart's center is in the room.
-const HEART_AT := Vector3(0, 1.12, -1.0)
+## The modeled heart. It is real size (about 14 cm tall); MODEL_SCALE makes
+## it about 1.2 m tall, big enough to walk around and reach into.
+const MODEL := "res://lessons/biology/heart/heart.glb"
+const MODEL_SCALE := 8.5
 
-# The middle of each part, in the heart's own space.
-const RIGHT_ATRIUM := Vector3(-0.21, 0.19, 0.0)
-const RIGHT_VENTRICLE := Vector3(-0.15, -0.19, 0.02)
-const LEFT_ATRIUM := Vector3(0.2, 0.21, -0.01)
-const LEFT_VENTRICLE := Vector3(0.17, -0.2, 0.0)
-const TRICUSPID := Vector3(-0.19, 0.01, 0.03)
-const MITRAL := Vector3(0.19, 0.02, 0.02)
-const PULMONARY_VALVE := Vector3(-0.05, 0.08, 0.1)
-const AORTIC_VALVE := Vector3(0.06, 0.1, 0.03)
-const VENA_CAVA_TOP := Vector3(-0.27, 0.52, -0.02)
-const PULMONARY_TOP := Vector3(-0.04, 0.42, 0.12)
-const AORTA_TOP := Vector3(0.09, 0.6, 0.0)
+## Where the heart's center is in the room.
+var HEART_AT := Vector3(0, 1.12, -1.0)
+
+# The middle of each part, in the heart's own space (meters). These are the
+# stand-in heart's; with the model they are read from its markers.
+var RIGHT_ATRIUM := Vector3(-0.21, 0.19, 0.0)
+var RIGHT_VENTRICLE := Vector3(-0.15, -0.19, 0.02)
+var LEFT_ATRIUM := Vector3(0.2, 0.21, -0.01)
+var LEFT_VENTRICLE := Vector3(0.17, -0.2, 0.0)
+var TRICUSPID := Vector3(-0.19, 0.01, 0.03)
+var MITRAL := Vector3(0.19, 0.02, 0.02)
+var PULMONARY_VALVE := Vector3(-0.05, 0.08, 0.1)
+var AORTIC_VALVE := Vector3(0.06, 0.1, 0.03)
+var VENA_CAVA_TOP := Vector3(-0.27, 0.52, -0.02)
+var PULMONARY_TOP := Vector3(-0.04, 0.42, 0.12)
+var AORTA_TOP := Vector3(0.09, 0.6, 0.0)
 ## A stand-in for the lungs, where the blood picks up oxygen.
-const LUNGS := Vector3(0.6, 0.6, -0.02)
+var LUNGS := Vector3(0.6, 0.6, -0.02)
 
 var _scene: Node3D
+## The modeled heart, when there is one.
+var _real: Node3D = null
+## With the model: where each label's line ends, where each of the blood
+## drop's places is, and where each label slot floats.
+var _anchors := {}
+var _flow_spots := {}
+var _tag_spots := {}
 
 
 func _initialize() -> void:
@@ -66,6 +85,10 @@ func _build() -> void:
 	_scene.name = "HeartLesson"
 	_scene.set_script(LessonScene)
 	_scene.lesson_id = "biology.heart"
+	# Seconds from the last step to the success screen, and how far in front
+	# of a headset player it comes up (meters).
+	_scene.finish_delay = 3.0
+	_scene.success_distance = 1.4
 
 	var room: Node3D = load("res://scenes/room.tscn").instantiate()
 	room.focus = HEART_AT + Vector3(0.42, -0.05, 0.0)
@@ -73,6 +96,8 @@ func _build() -> void:
 	room.pitch_degrees = 4.0
 	_add(_scene, room)
 
+	if ResourceLoader.exists(MODEL):
+		_read_model()
 	var heart := _node(_scene, "Heart", HEART_AT)
 	_model(heart)
 	_tags(heart)
@@ -217,7 +242,88 @@ func _glow(zone: Node, mesh: Mesh, at := Vector3.ZERO) -> void:
 
 # -------------------------------------------------------------------- heart
 
+## Loads the modeled heart and reads where its parts are from its markers.
+func _read_model() -> void:
+	_real = (load(MODEL) as PackedScene).instantiate()
+	HEART_AT = Vector3(0, 1.25, -1.0)
+	RIGHT_ATRIUM = _marker("flow_right_atrium")
+	RIGHT_VENTRICLE = _marker("flow_right_ventricle")
+	LEFT_ATRIUM = _marker("flow_left_atrium")
+	LEFT_VENTRICLE = _marker("flow_left_ventricle")
+	TRICUSPID = _marker("snap_valve_tricuspid")
+	MITRAL = _marker("snap_valve_mitral")
+	PULMONARY_VALVE = _marker("snap_valve_pulmonary")
+	AORTIC_VALVE = _marker("snap_valve_aortic")
+	VENA_CAVA_TOP = _marker("flow_vena_cava")
+	PULMONARY_TOP = _marker("flow_pulmonary_artery")
+	AORTA_TOP = _marker("flow_aorta")
+	LUNGS = Vector3(0.66, 0.52, -0.05)
+	_anchors = {
+		"RightAtrium": _marker("snap_right_atrium"),
+		"RightVentricle": _marker("snap_right_ventricle"),
+		"LeftAtrium": _marker("snap_left_atrium"),
+		"LeftVentricle": _marker("snap_left_ventricle"),
+		"Tricuspid": TRICUSPID,
+		"Mitral": MITRAL,
+	}
+	# The drop's places are a little in front of the middle of each space, so
+	# their rings show; for a vessel, in front of its wall.
+	_flow_spots = {
+		"VenaCava": VENA_CAVA_TOP + Vector3(0, 0.07, 0.17),
+		"RightAtrium": RIGHT_ATRIUM + Vector3(0, 0, 0.08),
+		"RightVentricle": RIGHT_VENTRICLE + Vector3(0, 0, 0.08),
+		"Lungs": LUNGS + Vector3(0, 0, 0.12),
+		"LeftAtrium": LEFT_ATRIUM + Vector3(0, 0, 0.1),
+		"LeftVentricle": LEFT_VENTRICLE + Vector3(0, 0, 0.1),
+		"Aorta": AORTA_TOP + Vector3(0, 0.1, 0.2),
+	}
+	_tag_spots = {
+		"RightAtrium": Vector3(-0.72, 0.3, 0.2), "Tricuspid": Vector3(-0.76, 0.05, 0.2), "RightVentricle": Vector3(-0.7, -0.22, 0.2),
+		"LeftAtrium": Vector3(0.74, 0.22, 0.2), "Mitral": Vector3(0.78, -0.02, 0.2), "LeftVentricle": Vector3(0.72, -0.26, 0.2),
+	}
+
+
+## Where one of the model's markers is, in the heart's own space.
+func _marker(marker_name: String) -> Vector3:
+	var node := _real.find_child(marker_name, true, false) as Node3D
+	if node == null:
+		push_error("heart.glb has no node named %s" % marker_name)
+		return Vector3.ZERO
+	var placed := Transform3D()
+	var at: Node = node
+	while at != null and at != _real:
+		placed = (at as Node3D).transform * placed
+		at = at.get_parent()
+	return placed.origin * MODEL_SCALE
+
+
+## Puts the modeled heart in the scene, opened up: the front of the wall is
+## hidden, so the four chambers and the valves show.
+func _real_model(heart: Node3D) -> void:
+	var model := _node(heart, "Model")
+	model.set_script(ModelView)
+	model.hide_nodes = PackedStringArray(["heart_shell_front"])
+	# The model stays an instance of its file: only this one node is saved in
+	# the scene, and a new heart.glb is picked up as it is.
+	_real.name = "Body"
+	_real.scale = Vector3.ONE * MODEL_SCALE
+	_add(model, _real)
+	# The lungs aren't part of a heart model: a soft shape stands in for
+	# them, joined to the pulmonary artery (blue) and the pulmonary veins (red).
+	_mesh(model, "Lung", _ball(), LUNGS, LUNG, Vector3(0.24, 0.34, 0.18))
+	var lung_name := _text(model, "LungName", "Lungs", LUNGS + Vector3(0, 0.22, 0), 38, PLATE)
+	lung_name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lung_name.outline_size = 10
+	lung_name.outline_modulate = INK
+	var veins := _marker("flow_pulmonary_veins")
+	_pipe(model, "ToLungs", PULMONARY_TOP + Vector3(0.3, 0.02, -0.14), LUNGS + Vector3(-0.07, 0.02, 0.0), 0.04, BLUE)
+	_pipe(model, "FromLungs", LUNGS + Vector3(-0.05, -0.1, -0.04), veins + Vector3(0.12, 0.0, 0.0), 0.035, RED)
+
+
 func _model(heart: Node3D) -> void:
+	if _real:
+		_real_model(heart)
+		return
 	var model := _node(heart, "Model")
 	# The muscle behind the chambers: from the front the heart is open, from
 	# behind it is whole.
@@ -268,6 +374,10 @@ func _valve(model: Node, node_name: String, at: Vector3, facing: Vector3, radius
 ## The label slots around the heart, each with a line to the part it names.
 func _tags(heart: Node3D) -> void:
 	var tags := _node(heart, "Tags")
+	if _real:
+		for node_name in _tag_spots:
+			_tag(tags, node_name, _tag_spots[node_name], _anchors[node_name])
+		return
 	var plane := 0.2
 	_tag(tags, "RightAtrium", Vector3(-0.68, 0.34, plane), RIGHT_ATRIUM + Vector3(-0.05, 0.03, 0.11))
 	_tag(tags, "Tricuspid", Vector3(-0.72, 0.06, plane), TRICUSPID + Vector3(-0.03, 0.0, 0.06))
@@ -304,6 +414,8 @@ func _flow(heart: Node3D) -> void:
 		"LeftVentricle": LEFT_VENTRICLE + forward,
 		"Aorta": AORTA_TOP + Vector3(0.0, 0.06, 0.09),
 	}
+	if _real:
+		spots = _flow_spots
 	for node_name in spots:
 		var zone := _zone(flow, node_name, spots[node_name], Vector3(0.17, 0.17, 0.2))
 		# A ring shows there is a place here, without saying it is next. The
@@ -328,6 +440,10 @@ func _seats(heart: Node3D) -> void:
 		"Pulmonary": [Vector3(-0.05, 0.14, 0.2), PULMONARY_VALVE],
 		"Aortic": [Vector3(0.07, 0.2, 0.06), AORTIC_VALVE],
 	}
+	if _real:
+		# The model's valves are well apart: each seat is just in front of its valve.
+		for node_name in spots:
+			spots[node_name][0] = spots[node_name][1] + Vector3(0, 0, 0.09)
 	for node_name in spots:
 		var zone := _zone(seats, node_name, spots[node_name][0], Vector3(0.11, 0.1, 0.12))
 		# The new valve ends up on the valve itself, not out at the seat.
@@ -379,6 +495,9 @@ func _beats(heart: Node3D) -> void:
 	atria.name = "BeatAtria"
 	atria.set_script(Pulse)
 	var upper: Array[NodePath] = [NodePath("../Model/RightAtrium"), NodePath("../Model/LeftAtrium")]
+	if _real:
+		upper = [_beat_path("right_atrium"), _beat_path("left_atrium")]
+		atria.about_center = true
 	atria.targets = upper
 	atria.amount = 0.9
 	atria.period = 1.0
@@ -388,12 +507,21 @@ func _beats(heart: Node3D) -> void:
 	ventricles.name = "BeatVentricles"
 	ventricles.set_script(Pulse)
 	var lower: Array[NodePath] = [NodePath("../Model/RightVentricle"), NodePath("../Model/LeftVentricle"), NodePath("../Model/LeftWall")]
+	if _real:
+		lower = [_beat_path("right_ventricle"), _beat_path("left_ventricle")]
+		ventricles.about_center = true
 	ventricles.targets = lower
 	ventricles.amount = 0.9
 	ventricles.period = 1.0
 	ventricles.beat_time = 0.32
 	ventricles.delay = 0.22
 	_add(heart, ventricles)
+
+
+## The path from a beat node (a child of Heart) to a part of the model.
+func _beat_path(part: String) -> NodePath:
+	var node := _real.find_child(part, true, false)
+	return NodePath("../Model/" + str(_real.get_path_to(node)).insert(0, "Body/")) if node else NodePath("")
 
 
 # ---------------------------------------------------------- things to grab
