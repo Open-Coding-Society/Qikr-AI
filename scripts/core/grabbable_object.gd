@@ -20,6 +20,9 @@ signal dropped(object)
 signal installed(object, zone)
 ## Emitted when the object leaves the zone it was in.
 signal removed(object, zone)
+## Emitted when a SnapZone turned the object away (a wrong place), just
+## before it goes home. Its looks can use this to show the mistake.
+signal turned_away(object, zone)
 
 ## What kind of thing this is. A SnapZone takes objects whose type is its own.
 @export var object_type: StringName = &""
@@ -53,7 +56,9 @@ func _ready() -> void:
 
 ## Gives the object its lesson data, and shows its name on a child Label3D
 ## called "Name" if it has one (or the spec's "label", when the words on the
-## object should differ from what it is called in a sentence).
+## object should differ from what it is called in a sentence). A child
+## Label3D called "Fact" gets the spec's "fact", shown only while the object
+## is in its place.
 func describe(new_spec: Dictionary) -> void:
 	spec = new_spec
 	object_type = StringName(str(new_spec.get("type", "")))
@@ -62,6 +67,10 @@ func describe(new_spec: Dictionary) -> void:
 	if tag:
 		var words := str(new_spec.get("label", display_name))
 		tag.text = words.left(1).to_upper() + words.substr(1)
+	var fact := get_node_or_null("Fact") as Label3D
+	if fact:
+		fact.text = str(new_spec.get("fact", ""))
+		fact.visible = is_installed and fact.text != ""
 
 
 func can_grab() -> bool:
@@ -146,6 +155,9 @@ func install(zone: Area3D, at: Transform3D) -> void:
 	var tag := get_node_or_null("Name") as Node3D
 	if tag and hide_name_when_installed:
 		tag.visible = false
+	var fact := get_node_or_null("Fact") as Label3D
+	if fact:
+		fact.visible = fact.text != ""
 	installed.emit(self, zone)
 
 
@@ -158,5 +170,8 @@ func pull_out() -> void:
 	var tag := get_node_or_null("Name") as Node3D
 	if tag:
 		tag.visible = true
+	var fact := get_node_or_null("Fact") as Label3D
+	if fact:
+		fact.visible = false
 	if zone:
 		removed.emit(self, zone)

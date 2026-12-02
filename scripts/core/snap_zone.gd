@@ -108,6 +108,7 @@ func judge(object: GrabbableObject) -> void:
 			pass
 		_:
 			rejected.emit(self, object, verdict)
+			object.turned_away.emit(object, self)
 
 
 ## True when the player may pull this installed object out right now.

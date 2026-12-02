@@ -57,6 +57,46 @@ const SIZE_SPEECH := 38
 const SIZE_STEP := 26
 const SIZE_STAT := 76
 
+# Name tags: the cards a student puts on a 3D model, and the slots they go
+# in. Sizes are meters; text sizes are Label3D font sizes at TAG_PIXEL.
+## The card: dark and opaque, so white text reads against any real room
+## (a see-through card would blend over its own words).
+const TAG_CARD := Color(0.071, 0.078, 0.094)
+const TAG_CARD_GOOD := Color(0.05, 0.19, 0.14)
+## The card's colored edge says which side of the heart the part is on:
+## blue for the right side (blood without oxygen), red for the left side
+## (blood with oxygen), grey for valves.
+const TAG_EDGE_RIGHT := Color("#4F8CFF")
+const TAG_EDGE_LEFT := Color("#F0525A")
+const TAG_EDGE_VALVE := Color("#AEB6C4")
+const TAG_EDGE_GOOD := GOOD
+const TAG_TEXT := TEXT
+const TAG_TEXT_SIZE := 40
+const TAG_OUTLINE := 10
+const TAG_OUTLINE_COLOR := Color(0, 0, 0, 0.85)
+## The one line about a part, shown under its card once it is placed.
+const TAG_FACT_SIZE := 28
+const TAG_FACT_COLOR := TEXT_SOFT
+const TAG_FACT_WIDTH := 0.42
+const TAG_PIXEL := 0.0009
+const TAG_SIZE := Vector3(0.33, 0.095, 0.014)
+const TAG_RADIUS := 0.03
+const TAG_EDGE_WIDTH := 0.008
+## The empty slot: a dark plate with a soft light frame, the same shape as a
+## card, so it shows against a light or a dark room without saying which
+## card goes there.
+const TAG_SLOT := Color(0.06, 0.08, 0.12, 0.9)
+const TAG_SLOT_EDGE := Color(0.88, 0.92, 1.0, 0.4)
+## The leader line and its dot: faint while the slot is empty, solid once
+## the right card is in.
+const TAG_LINE := Color(0.88, 0.92, 1.0, 0.45)
+const TAG_LINE_RADIUS := 0.0022
+const TAG_DOT := Color(0.88, 0.92, 1.0, 0.7)
+const TAG_DOT_HOT := ACCENT_HOVER
+const TAG_DOT_SIZE := 0.026
+## How close a held card has to be for a slot's dot to light up (meters).
+const TAG_NEAR := 0.3
+
 ## Two-color washes for a lesson with no picture yet, picked by its subject.
 const WASHES := [
 	[Color("#1D4ED8"), Color("#0F172A")],
@@ -276,6 +316,62 @@ static func spacer(width := 0, height := 0) -> Control:
 	gap.custom_minimum_size = Vector2(width, height)
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return gap
+
+
+## A flat slab with rounded corners, centered on its origin, for a name tag
+## or its slot. `size` is width, height and depth in meters.
+static func rounded_slab(size: Vector3, radius: float, corner_steps := 6) -> ArrayMesh:
+	radius = minf(radius, minf(size.x, size.y) / 2.0)
+	var outline := PackedVector2Array()
+	var half := Vector2(size.x, size.y) / 2.0 - Vector2(radius, radius)
+	var corners := [Vector2(half.x, half.y), Vector2(-half.x, half.y), Vector2(-half.x, -half.y), Vector2(half.x, -half.y)]
+	for i in 4:
+		for step in corner_steps + 1:
+			var angle := (i + float(step) / corner_steps) * PI / 2.0
+			outline.append(corners[i] + Vector2(cos(angle), sin(angle)) * radius)
+	var front := size.z / 2.0
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := outline.size()
+	for i in count:
+		var a := outline[i]
+		var b := outline[(i + 1) % count]
+		# Front and back faces, as fans from the middle.
+		tool.set_normal(Vector3.BACK)
+		for point in [Vector2.ZERO, b, a]:
+			tool.add_vertex(Vector3(point.x, point.y, front))
+		tool.set_normal(Vector3.FORWARD)
+		for point in [Vector2.ZERO, a, b]:
+			tool.add_vertex(Vector3(point.x, point.y, -front))
+		# The rim between them.
+		var out := Vector3((a + b).x, (a + b).y, 0).normalized()
+		tool.set_normal(out)
+		for corner in [Vector3(a.x, a.y, front), Vector3(a.x, a.y, -front), Vector3(b.x, b.y, front),
+				Vector3(b.x, b.y, front), Vector3(a.x, a.y, -front), Vector3(b.x, b.y, -front)]:
+			tool.add_vertex(corner)
+	return tool.commit()
+
+
+## A flat, unlit material for a name tag's parts: it looks the same in any
+## light, like the panels.
+static func tag_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if color.a < 1.0:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return material
+
+
+## The color edge for a card, from the side of the body its part is on.
+static func tag_edge(side: String) -> Color:
+	match side:
+		"right":
+			return TAG_EDGE_RIGHT
+		"left":
+			return TAG_EDGE_LEFT
+	return TAG_EDGE_VALVE
 
 
 ## Minutes and seconds for a count of seconds: 75 -> "1:15".
