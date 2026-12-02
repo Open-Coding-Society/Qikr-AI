@@ -126,6 +126,8 @@ func _test_bad_lessons_reported() -> void:
 	check("only optional steps is named", _errors_of(_lesson({"steps": with.call({"optional": true})})).contains("must not be optional"))
 	check("a bad rule is named", _errors_of(_lesson({"rules": {"r": {"field": "f"}}})).contains("a.b.rules.r.with"))
 	check("an object with no type is named", _errors_of(_lesson({"objects": {"Thing": {"name": "thing"}}})).contains("a.b.objects.Thing.type"))
+	check("an object's fact that isn't text is named",
+		_errors_of(_lesson({"objects": {"Thing": {"type": "t", "name": "thing", "fact": 7}}})).contains("a.b.objects.Thing.fact"))
 
 
 ## Data that is fine field by field, but whose pieces don't fit together.
@@ -165,6 +167,8 @@ func _test_fit_rules() -> void:
 	check("an object's spec is flat: its fields, type, name and path",
 		spec.call("Cube") == {"size": "small", "color": "red", "type": "cube", "name": "small cube", "label": "small cube", "path": "Cube"}, spec.call("Cube"))
 	check("an unknown object has no spec", spec.call("Ghost").is_empty())
+	check("an object's fact is in its spec when the data gives one",
+		LessonCatalog.object_spec({"objects": {"T": {"type": "t", "name": "t", "fact": "T: does a thing"}}}, "T").get("fact") == "T: does a thing")
 	var tray: Dictionary = spec.call("Tray")
 	var size_rule: Dictionary = lesson.rules.same_size
 	check("an object that matches fits", FitRules.check(size_rule, spec.call("Cube"), [tray]) == "")

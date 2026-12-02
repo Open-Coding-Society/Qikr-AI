@@ -568,6 +568,14 @@ func _name_card(label: Node, part: String) -> void:
 	_tag_piece(looks, "Card", _rounded("card", size - inset, UiTheme.TAG_RADIUS - UiTheme.TAG_EDGE_WIDTH), UiTheme.TAG_CARD)
 	var words := _text(label, "Name", part.capitalize(), Vector3(0, 0, size.z / 2.0 + 0.004), UiTheme.TAG_TEXT_SIZE, UiTheme.TAG_TEXT)
 	_tag_text(words)
+	# One line about the part, under the card. The words come from the
+	# lesson's data; it shows once the card is in its place.
+	var fact := _text(label, "Fact", "", Vector3(0, -size.y / 2.0 - 0.02, size.z / 2.0 + 0.004), UiTheme.TAG_FACT_SIZE, UiTheme.TAG_FACT_COLOR)
+	_tag_text(fact)
+	fact.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fact.width = UiTheme.TAG_FACT_WIDTH / UiTheme.TAG_PIXEL
+	fact.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	fact.visible = false
 
 
 ## A rounded slab, made once per `key` and shared.

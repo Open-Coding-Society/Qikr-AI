@@ -34,12 +34,12 @@
       ],
       "score": {"start": 100, "per_mistake": 5, "per_hint": 0, "min": 0},
       "objects": {
-        "Labels/RightAtrium": {"type": "label_right_atrium", "name": "right atrium label", "label": "Right atrium"},
-        "Labels/RightVentricle": {"type": "label_right_ventricle", "name": "right ventricle label", "label": "Right ventricle"},
-        "Labels/LeftAtrium": {"type": "label_left_atrium", "name": "left atrium label", "label": "Left atrium"},
-        "Labels/LeftVentricle": {"type": "label_left_ventricle", "name": "left ventricle label", "label": "Left ventricle"},
-        "Labels/Tricuspid": {"type": "label_tricuspid", "name": "tricuspid valve label", "label": "Tricuspid valve"},
-        "Labels/Mitral": {"type": "label_mitral", "name": "mitral valve label", "label": "Mitral valve"},
+        "Labels/RightAtrium": {"type": "label_right_atrium", "name": "right atrium label", "label": "Right atrium", "fact": "Right atrium: collects blood coming back from the body"},
+        "Labels/RightVentricle": {"type": "label_right_ventricle", "name": "right ventricle label", "label": "Right ventricle", "fact": "Right ventricle: pumps blood to the lungs"},
+        "Labels/LeftAtrium": {"type": "label_left_atrium", "name": "left atrium label", "label": "Left atrium", "fact": "Left atrium: collects blood full of oxygen from the lungs"},
+        "Labels/LeftVentricle": {"type": "label_left_ventricle", "name": "left ventricle label", "label": "Left ventricle", "fact": "Left ventricle: pumps blood out to the whole body"},
+        "Labels/Tricuspid": {"type": "label_tricuspid", "name": "tricuspid valve label", "label": "Tricuspid valve", "fact": "Tricuspid valve: stops blood going back into the right atrium"},
+        "Labels/Mitral": {"type": "label_mitral", "name": "mitral valve label", "label": "Mitral valve", "fact": "Mitral valve: stops blood going back into the left atrium"},
         "BloodDrop": {"type": "blood", "name": "blood drop"},
         "NewValve": {"type": "valve", "name": "replacement valve"}
       },

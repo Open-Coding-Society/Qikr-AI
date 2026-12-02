@@ -31,7 +31,7 @@ func tests() -> Array:
 		_test_headset_drops_forgive_near_misses, _test_valve_too_early, _test_text_fits,
 		_test_flow_in_order, _test_blood_turns_red, _test_leak_and_fix, _test_whole_lesson_clean,
 		_test_played_with_the_mouse, _test_heart_beats_without_moving_zones, _test_menu_opens_it,
-		_test_tag_look, _test_tag_feedback, _test_slot_lights_for_a_near_card]
+		_test_tag_look, _test_tag_feedback, _test_slot_lights_for_a_near_card, _test_every_tag_has_its_fact]
 
 
 func before_each() -> void:
@@ -572,3 +572,31 @@ func _test_slot_lights_for_a_near_card() -> void:
 	await _settle()
 	check("a filled slot doesn't light", not slot.is_lit())
 	card.cancel_grab()
+
+
+## One short line per part, from the lesson's data, shown under the card
+## once it is on the right spot.
+func _test_every_tag_has_its_fact() -> void:
+	await _settle()
+	var objects: Dictionary = scene.lesson.objects
+	for node_name in LABELS:
+		var data: Dictionary = objects.get("Labels/" + node_name, {})
+		var fact := str(data.get("fact", ""))
+		check("the %s tag has its fact in the lesson's data" % node_name, fact != "", data)
+		check("the %s fact starts with the part's name and stays short" % node_name,
+			fact.begins_with(str(data.get("label", "")) + ": ") and fact.length() <= 64, fact)
+		var line: Label3D = _label(node_name).get_node_or_null("Fact")
+		check("the %s card has a line for its fact, hidden until it is placed" % node_name,
+			line != null and line.text == fact and not line.visible)
+		if line:
+			var lines := ceili(ThemeDB.fallback_font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.font_size).x / line.width)
+			check("the %s fact fits in two lines under its card" % node_name, lines <= 2, lines)
+	_put(_label("RightAtrium"), _tag("RightAtrium"))
+	await _settle()
+	var shown: Label3D = _label("RightAtrium").get_node("Fact")
+	check("a card on the right spot shows its fact", shown.visible and shown.text == objects["Labels/RightAtrium"].fact)
+	_put(_label("RightVentricle"), _tag("LeftVentricle"))
+	await _settle()
+	check("a card on a wrong spot shows no fact", not _label("RightVentricle").get_node("Fact").visible)
+	check("the blood drop has no fact", scene.get_node("BloodDrop").get_node_or_null("Fact") == null
+		and not scene.get_node("BloodDrop").spec.has("fact"))
