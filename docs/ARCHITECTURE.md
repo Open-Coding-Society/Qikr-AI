@@ -63,6 +63,7 @@ Lessons are data. The engine is small and shared, and it never names a lesson. T
 - Every panel is a `screen_3d.gd`: normal Godot controls drawn in a SubViewport and shown on a quad in the room. There is no `CanvasLayer` anywhere.
 - A panel is only redrawn when something on it changes, which keeps the Quest's frame rate up.
 - `ui_theme.gd` is the one file with colors, sizes and styled controls.
+- `name_tag.gd` and `tag_slot.gd` are the looks of a name card and the slot it goes in on a 3D model (rounded card, color edge by side, leader line, a dot that lights for the slot a held card would drop into, green when right, a shake when wrong). Their colors and sizes are the `TAG_*` constants in `ui_theme.gd`. An object's `fact` in the lesson data shows under its card once it is in place.
 - `lesson_menu.gd`, `tutor_panel.gd` and `success_screen.gd` only display what they are given.
 
 ### Lessons: `lessons/<subject>/<lesson>/`

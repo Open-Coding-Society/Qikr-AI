@@ -87,6 +87,14 @@ func _put(object: GrabbableObject, zone: SnapZone) -> void:
 	object.drop(zone)
 
 
+## Settles, then lets the looks update once more: a zone learns that an
+## object left it one physics step late, and the looks read that next frame.
+func _settle_looks() -> void:
+	await _settle()
+	await process_frame
+	await process_frame
+
+
 func _label(node_name: String) -> GrabbableObject:
 	return scene.get_node("Labels/" + node_name)
 
@@ -546,31 +554,36 @@ func _test_tag_feedback() -> void:
 ## A slot's dot lights while a card is held near it, for any card, so the
 ## light never gives the answer away.
 func _test_slot_lights_for_a_near_card() -> void:
-	await _settle()
+	await _settle_looks()
 	var slot: TagSlot = _tag("Tricuspid").get_node("Look")
 	check("no dot is lit when nothing is held", not slot.is_lit())
 	var card := _label("LeftVentricle")
 	card.grab()
 	card.global_position = _tag("Tricuspid").global_position + Vector3(0.1, 0.05, 0.05)
-	await _settle()
+	await _settle_looks()
 	check("holding a card near a slot lights its dot, even the wrong card", slot.is_lit())
+	card.global_position = _tag("Tricuspid").global_position
+	await _settle_looks()
+	check("only the slot the card would drop into lights, not its neighbors",
+		slot.is_lit() and not _tag("RightAtrium").get_node("Look").is_lit() and not _tag("RightVentricle").get_node("Look").is_lit())
 	check("a slot far away stays dark", not _tag("LeftAtrium").get_node("Look").is_lit())
 	card.global_position = _tag("Tricuspid").global_position + Vector3(0, 0, UiTheme.TAG_NEAR + 0.2)
-	await _settle()
+	await _settle_looks()
 	check("moving away puts it out", not slot.is_lit())
 	card.cancel_grab()
 	var drop: GrabbableObject = scene.get_node("BloodDrop")
 	drop.grab()
 	drop.global_position = _tag("Tricuspid").global_position
-	await _settle()
+	await _settle_looks()
 	check("the blood drop is not a card: no slot lights for it", not slot.is_lit())
 	drop.cancel_grab()
 	_put(_label("Tricuspid"), _tag("Tricuspid"))
-	await _settle()
+	await _settle_looks()
 	card.grab()
 	card.global_position = _tag("Tricuspid").global_position
-	await _settle()
+	await _settle_looks()
 	check("a filled slot doesn't light", not slot.is_lit())
+	check("a filled slot's empty-slot frame hides behind its card", not slot.get_node("Frame").visible and not slot.get_node("Slot").visible)
 	card.cancel_grab()
 
 

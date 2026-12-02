@@ -30,6 +30,10 @@ var _motion: Tween
 
 
 func _ready() -> void:
+	# Nothing to watch until a wrong drop starts a shake.
+	set_process(false)
+	if object == null:
+		return
 	for node in [self, object.get_node_or_null("Name"), object.get_node_or_null("Fact")]:
 		if node is Node3D:
 			_movers.append(node)
@@ -81,6 +85,7 @@ func _shake_from(dropped_at: Vector3) -> void:
 	_motion.tween_method(func(t: float) -> void: _move(offset * (1.0 - t)), 0.0, 1.0, return_time) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_motion.finished.connect(_stop)
+	set_process(true)
 
 
 func _move(offset: Vector3) -> void:
@@ -92,4 +97,5 @@ func _stop() -> void:
 	if _motion:
 		_motion.kill()
 		_motion = null
+	set_process(false)
 	_move(Vector3.ZERO)
