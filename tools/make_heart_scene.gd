@@ -26,6 +26,8 @@ const Pulse := preload("res://scripts/core/pulse.gd")
 const ModelView := preload("res://scripts/core/model_view.gd")
 const TutorPanel := preload("res://scripts/ui/tutor_panel.gd")
 const SuccessScreen := preload("res://scripts/ui/success_screen.gd")
+const NameTag := preload("res://scripts/ui/name_tag.gd")
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 # The lesson's own colors: blue for blood low in oxygen, red for blood rich in it.
 const BLUE := Color("#3B6FD4")
@@ -74,6 +76,8 @@ var _real: Node3D = null
 var _anchors := {}
 var _flow_spots := {}
 var _tag_spots := {}
+## Meshes every name card and slot share, so the scene file holds each once.
+var _shared_meshes := {}
 
 
 func _initialize() -> void:
@@ -534,15 +538,52 @@ func _labels() -> void:
 	for i in order.size():
 		var column := i % 3
 		var row := i / 3
-		var at := HEART_AT + Vector3(-0.36 + column * 0.36, -0.34 - row * 0.11, 0.5)
+		var at := HEART_AT + Vector3(-0.38 + column * 0.38, -0.34 - row * 0.12, 0.5)
 		var label := RigidBody3D.new()
 		label.name = order[i]
 		label.position = at
 		label.set_script(GrabbableObject)
 		_add(labels, label)
-		_shape(label, Vector3(0.3, 0.085, 0.03))
-		_mesh(label, "Mesh", _slab(Vector3(0.3, 0.085, 0.012)), Vector3.ZERO, PLATE)
-		_text(label, "Name", order[i].capitalize(), Vector3(0, 0, 0.0075), 38)
+		_shape(label, UiTheme.TAG_SIZE + Vector3(0, 0, 0.016))
+		_name_card(label, order[i])
+
+
+## A name card's look: a rounded dark card inside a colored edge, and its
+## words always turned to the player.
+func _name_card(label: Node, part: String) -> void:
+	var size := UiTheme.TAG_SIZE
+	var looks := _node(label, "Mesh")
+	looks.set_script(NameTag)
+	looks.side = "right" if part.begins_with("Right") else ("left" if part.begins_with("Left") else "valve")
+	_tag_piece(looks, "Edge", _rounded("edge", size, UiTheme.TAG_RADIUS), UiTheme.tag_edge(looks.side))
+	var inset := Vector3(UiTheme.TAG_EDGE_WIDTH * 2.0, UiTheme.TAG_EDGE_WIDTH * 2.0, -0.002)
+	_tag_piece(looks, "Card", _rounded("card", size - inset, UiTheme.TAG_RADIUS - UiTheme.TAG_EDGE_WIDTH), UiTheme.TAG_CARD)
+	var words := _text(label, "Name", part.capitalize(), Vector3(0, 0, size.z / 2.0 + 0.004), UiTheme.TAG_TEXT_SIZE, UiTheme.TAG_TEXT)
+	_tag_text(words)
+
+
+## A rounded slab, made once per `key` and shared.
+func _rounded(key: String, size: Vector3, radius: float) -> Mesh:
+	if not _shared_meshes.has(key):
+		_shared_meshes[key] = UiTheme.rounded_slab(size, radius)
+	return _shared_meshes[key]
+
+
+func _tag_piece(parent: Node, node_name: String, mesh: Mesh, color: Color) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	piece.name = node_name
+	piece.mesh = mesh
+	piece.material_override = UiTheme.tag_material(color)
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return _add(parent, piece)
+
+
+## Tag words: crisp, with a dark outline, and always facing the player.
+func _tag_text(words: Label3D) -> void:
+	words.pixel_size = UiTheme.TAG_PIXEL
+	words.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	words.outline_size = UiTheme.TAG_OUTLINE
+	words.outline_modulate = UiTheme.TAG_OUTLINE_COLOR
 
 
 func _loose_objects() -> void:

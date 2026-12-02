@@ -1,550 +1,540 @@
-[gd_scene format=3]
+[gd_scene format=4]
 
-[ext_resource type="Script" path="res://scripts/core/lesson_scene.gd" id="1_2v3g4"]
-[ext_resource type="PackedScene" path="res://scenes/room.tscn" id="2_npfg5"]
-[ext_resource type="Script" path="res://scripts/core/room.gd" id="3_c550u"]
-[ext_resource type="Script" path="res://scripts/core/model_view.gd" id="4_hvmss"]
-[ext_resource type="PackedScene" path="res://lessons/biology/heart/heart.glb" id="5_bl16f"]
-[ext_resource type="Script" path="res://scripts/core/snap_zone.gd" id="6_1oyj0"]
-[ext_resource type="Script" path="res://scripts/core/pulse.gd" id="7_3onwq"]
-[ext_resource type="Script" path="res://scripts/core/grabbable_object.gd" id="8_m37a5"]
-[ext_resource type="Script" path="res://scripts/ui/tutor_panel.gd" id="9_ymf3m"]
-[ext_resource type="Script" path="res://scripts/ui/success_screen.gd" id="10_lwsbr"]
+[ext_resource type="Script" path="res://scripts/core/lesson_scene.gd" id="1_npfg5"]
+[ext_resource type="PackedScene" path="res://scenes/room.tscn" id="2_c550u"]
+[ext_resource type="Script" path="res://scripts/core/room.gd" id="3_hvmss"]
+[ext_resource type="Script" path="res://scripts/core/model_view.gd" id="4_bl16f"]
+[ext_resource type="PackedScene" path="res://lessons/biology/heart/heart.glb" id="5_1oyj0"]
+[ext_resource type="Script" path="res://scripts/core/snap_zone.gd" id="6_3onwq"]
+[ext_resource type="Script" path="res://scripts/core/pulse.gd" id="7_m37a5"]
+[ext_resource type="Script" path="res://scripts/core/grabbable_object.gd" id="8_ymf3m"]
+[ext_resource type="Script" path="res://scripts/ui/name_tag.gd" id="9_lwsbr"]
+[ext_resource type="Script" path="res://scripts/ui/tutor_panel.gd" id="10_y8ktp"]
+[ext_resource type="Script" path="res://scripts/ui/success_screen.gd" id="11_0o42f"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y8ktp"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6ckv5"]
 albedo_color = Color(0.9137255, 0.6627451, 0.6901961, 1)
 roughness = 0.55
 
-[sub_resource type="SphereMesh" id="SphereMesh_0o42f"]
+[sub_resource type="SphereMesh" id="SphereMesh_d2ea2"]
 radial_segments = 28
 rings = 14
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6ckv5"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_avkd2"]
 albedo_color = Color(0.23137255, 0.43529412, 0.83137256, 1)
 roughness = 0.55
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_d2ea2"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_7oms2"]
 top_radius = 0.04
 bottom_radius = 0.04
 height = 0.28181994
 radial_segments = 20
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_avkd2"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4j628"]
 albedo_color = Color(0.84705883, 0.2627451, 0.2901961, 1)
 roughness = 0.55
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_7oms2"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_sneul"]
 top_radius = 0.035
 bottom_radius = 0.035
 height = 0.23960069
 radial_segments = 20
 rings = 1
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_4j628"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_43le3"]
 size = Vector3(0.34, 0.14, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sneul"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7h64a"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_43le3"]
-size = Vector3(0.314, 0.099, 0.006)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7h64a"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.06, 0.08, 0.12, 0.72)
-
 [sub_resource type="BoxMesh" id="BoxMesh_48wpl"]
-size = Vector3(0.3, 0.085, 0.008)
+size = Vector3(0.314, 0.099, 0.006)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tfn2a"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.04, 0.52, 1, 0.4)
+albedo_color = Color(0.06, 0.08, 0.12, 0.72)
 
 [sub_resource type="BoxMesh" id="BoxMesh_e0pq1"]
-size = Vector3(0.33, 0.115, 0.008)
+size = Vector3(0.3, 0.085, 0.008)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mi5cq"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.04, 0.52, 1, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kbhx3"]
+size = Vector3(0.33, 0.115, 0.008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l0s6i"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_kbhx3"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_t6j54"]
 top_radius = 0.004
 bottom_radius = 0.004
 height = 0.4698687
 radial_segments = 20
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l0s6i"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dbqmu"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_t6j54"]
+[sub_resource type="SphereMesh" id="SphereMesh_j6ek4"]
 radial_segments = 12
 rings = 6
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_dbqmu"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_n5r30"]
 size = Vector3(0.34, 0.14, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j6ek4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_leosc"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_n5r30"]
-size = Vector3(0.314, 0.099, 0.006)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_leosc"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.06, 0.08, 0.12, 0.72)
-
 [sub_resource type="BoxMesh" id="BoxMesh_cyoqd"]
-size = Vector3(0.3, 0.085, 0.008)
+size = Vector3(0.314, 0.099, 0.006)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tqj6k"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.04, 0.52, 1, 0.4)
+albedo_color = Color(0.06, 0.08, 0.12, 0.72)
 
 [sub_resource type="BoxMesh" id="BoxMesh_tcdvt"]
-size = Vector3(0.33, 0.115, 0.008)
+size = Vector3(0.3, 0.085, 0.008)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a7q5x"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.04, 0.52, 1, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xdsca"]
+size = Vector3(0.33, 0.115, 0.008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vkicr"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_xdsca"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_xqbo1"]
 top_radius = 0.004
 bottom_radius = 0.004
 height = 0.4101101
 radial_segments = 20
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vkicr"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cvcrg"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_xqbo1"]
+[sub_resource type="SphereMesh" id="SphereMesh_ackm4"]
 radial_segments = 12
 rings = 6
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_cvcrg"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_iq274"]
 size = Vector3(0.34, 0.14, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ackm4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xnbua"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_iq274"]
-size = Vector3(0.314, 0.099, 0.006)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xnbua"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.06, 0.08, 0.12, 0.72)
-
 [sub_resource type="BoxMesh" id="BoxMesh_cjk5e"]
-size = Vector3(0.3, 0.085, 0.008)
+size = Vector3(0.314, 0.099, 0.006)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h40nv"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.04, 0.52, 1, 0.4)
+albedo_color = Color(0.06, 0.08, 0.12, 0.72)
 
 [sub_resource type="BoxMesh" id="BoxMesh_v5uqa"]
-size = Vector3(0.33, 0.115, 0.008)
+size = Vector3(0.3, 0.085, 0.008)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kr6sh"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.04, 0.52, 1, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rfm3u"]
+size = Vector3(0.33, 0.115, 0.008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iwgla"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_rfm3u"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_hena1"]
 top_radius = 0.004
 bottom_radius = 0.004
 height = 0.54103696
 radial_segments = 20
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iwgla"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_csymb"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_hena1"]
+[sub_resource type="SphereMesh" id="SphereMesh_uxbmk"]
 radial_segments = 12
 rings = 6
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_csymb"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_ios7p"]
 size = Vector3(0.34, 0.14, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uxbmk"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p6xut"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_ios7p"]
-size = Vector3(0.314, 0.099, 0.006)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p6xut"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.06, 0.08, 0.12, 0.72)
-
 [sub_resource type="BoxMesh" id="BoxMesh_80l1p"]
-size = Vector3(0.3, 0.085, 0.008)
+size = Vector3(0.314, 0.099, 0.006)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vashh"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.04, 0.52, 1, 0.4)
+albedo_color = Color(0.06, 0.08, 0.12, 0.72)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pbwt6"]
-size = Vector3(0.33, 0.115, 0.008)
+size = Vector3(0.3, 0.085, 0.008)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tx646"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.04, 0.52, 1, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8pxma"]
+size = Vector3(0.33, 0.115, 0.008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ghfd5"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_8pxma"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_36kpj"]
 top_radius = 0.004
 bottom_radius = 0.004
 height = 0.5516055
 radial_segments = 20
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ghfd5"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3xc4i"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_36kpj"]
+[sub_resource type="SphereMesh" id="SphereMesh_bwxtv"]
 radial_segments = 12
 rings = 6
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_3xc4i"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_i4suy"]
 size = Vector3(0.34, 0.14, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bwxtv"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k0h15"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_i4suy"]
-size = Vector3(0.314, 0.099, 0.006)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k0h15"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.06, 0.08, 0.12, 0.72)
-
 [sub_resource type="BoxMesh" id="BoxMesh_1iso0"]
-size = Vector3(0.3, 0.085, 0.008)
+size = Vector3(0.314, 0.099, 0.006)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yq188"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.04, 0.52, 1, 0.4)
+albedo_color = Color(0.06, 0.08, 0.12, 0.72)
 
 [sub_resource type="BoxMesh" id="BoxMesh_nkjls"]
-size = Vector3(0.33, 0.115, 0.008)
+size = Vector3(0.3, 0.085, 0.008)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xhr8d"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.04, 0.52, 1, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gme0o"]
+size = Vector3(0.33, 0.115, 0.008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yrvbv"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_gme0o"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_bfg18"]
 top_radius = 0.004
 bottom_radius = 0.004
 height = 0.55866414
 radial_segments = 20
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yrvbv"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kwei3"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_bfg18"]
+[sub_resource type="SphereMesh" id="SphereMesh_rl1bh"]
 radial_segments = 12
 rings = 6
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_kwei3"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_wcqjk"]
 size = Vector3(0.34, 0.14, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rl1bh"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l6dx7"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_wcqjk"]
-size = Vector3(0.314, 0.099, 0.006)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l6dx7"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.06, 0.08, 0.12, 0.72)
-
 [sub_resource type="BoxMesh" id="BoxMesh_3lmrc"]
-size = Vector3(0.3, 0.085, 0.008)
+size = Vector3(0.314, 0.099, 0.006)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jxweo"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.04, 0.52, 1, 0.4)
+albedo_color = Color(0.06, 0.08, 0.12, 0.72)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0cing"]
-size = Vector3(0.33, 0.115, 0.008)
+size = Vector3(0.3, 0.085, 0.008)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pkw4p"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.04, 0.52, 1, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_21vs1"]
+size = Vector3(0.33, 0.115, 0.008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aagph"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_21vs1"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_wlt0q"]
 top_radius = 0.004
 bottom_radius = 0.004
 height = 0.57861006
 radial_segments = 20
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aagph"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_16phc"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_wlt0q"]
+[sub_resource type="SphereMesh" id="SphereMesh_bxfx2"]
 radial_segments = 12
 rings = 6
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_16phc"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_awydu"]
 size = Vector3(0.17, 0.17, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bxfx2"]
-shading_mode = 0
-albedo_color = Color(0.039215688, 0.5176471, 1, 1)
-
-[sub_resource type="TorusMesh" id="TorusMesh_awydu"]
-inner_radius = 0.042
-outer_radius = 0.052
-rings = 20
-ring_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tse4x"]
+shading_mode = 0
+albedo_color = Color(0.039215688, 0.5176471, 1, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_s0kxm"]
+inner_radius = 0.042
+outer_radius = 0.052
+rings = 20
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tcpec"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.04, 0.52, 1, 0.4)
 
-[sub_resource type="SphereMesh" id="SphereMesh_s0kxm"]
+[sub_resource type="SphereMesh" id="SphereMesh_6p3ch"]
 radius = 0.06
 height = 0.12
 radial_segments = 16
 rings = 8
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_tcpec"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_mdibi"]
 size = Vector3(0.17, 0.17, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6p3ch"]
-shading_mode = 0
-albedo_color = Color(0.039215688, 0.5176471, 1, 1)
-
-[sub_resource type="TorusMesh" id="TorusMesh_mdibi"]
-inner_radius = 0.042
-outer_radius = 0.052
-rings = 20
-ring_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fsfmu"]
+shading_mode = 0
+albedo_color = Color(0.039215688, 0.5176471, 1, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_d0twy"]
+inner_radius = 0.042
+outer_radius = 0.052
+rings = 20
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2xvjk"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.04, 0.52, 1, 0.4)
 
-[sub_resource type="SphereMesh" id="SphereMesh_d0twy"]
+[sub_resource type="SphereMesh" id="SphereMesh_wk4sp"]
 radius = 0.06
 height = 0.12
 radial_segments = 16
 rings = 8
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_2xvjk"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_3xejk"]
 size = Vector3(0.17, 0.17, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wk4sp"]
-shading_mode = 0
-albedo_color = Color(0.039215688, 0.5176471, 1, 1)
-
-[sub_resource type="TorusMesh" id="TorusMesh_3xejk"]
-inner_radius = 0.042
-outer_radius = 0.052
-rings = 20
-ring_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_de3d3"]
+shading_mode = 0
+albedo_color = Color(0.039215688, 0.5176471, 1, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_g6kyj"]
+inner_radius = 0.042
+outer_radius = 0.052
+rings = 20
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h0t3j"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.04, 0.52, 1, 0.4)
 
-[sub_resource type="SphereMesh" id="SphereMesh_g6kyj"]
+[sub_resource type="SphereMesh" id="SphereMesh_jrgj2"]
 radius = 0.06
 height = 0.12
 radial_segments = 16
 rings = 8
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_h0t3j"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_jk1mq"]
 size = Vector3(0.17, 0.17, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jrgj2"]
-shading_mode = 0
-albedo_color = Color(0.039215688, 0.5176471, 1, 1)
-
-[sub_resource type="TorusMesh" id="TorusMesh_jk1mq"]
-inner_radius = 0.042
-outer_radius = 0.052
-rings = 20
-ring_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_82uoh"]
+shading_mode = 0
+albedo_color = Color(0.039215688, 0.5176471, 1, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_ltuiw"]
+inner_radius = 0.042
+outer_radius = 0.052
+rings = 20
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t0uic"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.04, 0.52, 1, 0.4)
 
-[sub_resource type="SphereMesh" id="SphereMesh_ltuiw"]
+[sub_resource type="SphereMesh" id="SphereMesh_iegg4"]
 radius = 0.06
 height = 0.12
 radial_segments = 16
 rings = 8
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_t0uic"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_ipvsv"]
 size = Vector3(0.17, 0.17, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iegg4"]
-shading_mode = 0
-albedo_color = Color(0.039215688, 0.5176471, 1, 1)
-
-[sub_resource type="TorusMesh" id="TorusMesh_ipvsv"]
-inner_radius = 0.042
-outer_radius = 0.052
-rings = 20
-ring_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_82tfw"]
+shading_mode = 0
+albedo_color = Color(0.039215688, 0.5176471, 1, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_bfmkh"]
+inner_radius = 0.042
+outer_radius = 0.052
+rings = 20
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ciakd"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.04, 0.52, 1, 0.4)
 
-[sub_resource type="SphereMesh" id="SphereMesh_bfmkh"]
+[sub_resource type="SphereMesh" id="SphereMesh_23i2i"]
 radius = 0.06
 height = 0.12
 radial_segments = 16
 rings = 8
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ciakd"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_yvyws"]
 size = Vector3(0.17, 0.17, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_23i2i"]
-shading_mode = 0
-albedo_color = Color(0.039215688, 0.5176471, 1, 1)
-
-[sub_resource type="TorusMesh" id="TorusMesh_yvyws"]
-inner_radius = 0.042
-outer_radius = 0.052
-rings = 20
-ring_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ac2as"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.04, 0.52, 1, 0.4)
-
-[sub_resource type="SphereMesh" id="SphereMesh_mr1mo"]
-radius = 0.06
-height = 0.12
-radial_segments = 16
-rings = 8
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_727hk"]
-size = Vector3(0.17, 0.17, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kp7y0"]
 shading_mode = 0
 albedo_color = Color(0.039215688, 0.5176471, 1, 1)
 
-[sub_resource type="TorusMesh" id="TorusMesh_qxpss"]
+[sub_resource type="TorusMesh" id="TorusMesh_mr1mo"]
 inner_radius = 0.042
 outer_radius = 0.052
 rings = 20
 ring_segments = 6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i7xip"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_727hk"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.04, 0.52, 1, 0.4)
 
-[sub_resource type="SphereMesh" id="SphereMesh_33nq7"]
+[sub_resource type="SphereMesh" id="SphereMesh_kp7y0"]
 radius = 0.06
 height = 0.12
 radial_segments = 16
 rings = 8
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_v0qjj"]
-size = Vector3(0.11, 0.1, 0.12)
+[sub_resource type="BoxShape3D" id="BoxShape3D_qxpss"]
+size = Vector3(0.17, 0.17, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6doax"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i7xip"]
+shading_mode = 0
+albedo_color = Color(0.039215688, 0.5176471, 1, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_33nq7"]
+inner_radius = 0.042
+outer_radius = 0.052
+rings = 20
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v0qjj"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.04, 0.52, 1, 0.4)
 
-[sub_resource type="TorusMesh" id="TorusMesh_42c6j"]
+[sub_resource type="SphereMesh" id="SphereMesh_6doax"]
+radius = 0.06
+height = 0.12
+radial_segments = 16
+rings = 8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_42c6j"]
+size = Vector3(0.11, 0.1, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t6pbn"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.04, 0.52, 1, 0.4)
+
+[sub_resource type="TorusMesh" id="TorusMesh_sgegv"]
 inner_radius = 0.05
 outer_radius = 0.06
 rings = 24
 ring_segments = 8
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_t6pbn"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_g7c5w"]
 size = Vector3(0.11, 0.1, 0.12)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sgegv"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yrmvx"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.04, 0.52, 1, 0.4)
 
-[sub_resource type="TorusMesh" id="TorusMesh_g7c5w"]
+[sub_resource type="TorusMesh" id="TorusMesh_sy7kp"]
 inner_radius = 0.05
 outer_radius = 0.06
 rings = 24
 ring_segments = 8
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_yrmvx"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_wsdtt"]
 size = Vector3(0.11, 0.1, 0.12)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sy7kp"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ppd6q"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.04, 0.52, 1, 0.4)
 
-[sub_resource type="TorusMesh" id="TorusMesh_wsdtt"]
+[sub_resource type="TorusMesh" id="TorusMesh_pvpe1"]
 inner_radius = 0.05
 outer_radius = 0.06
 rings = 24
 ring_segments = 8
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ppd6q"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_4plxx"]
 size = Vector3(0.11, 0.1, 0.12)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pvpe1"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.04, 0.52, 1, 0.4)
-
-[sub_resource type="TorusMesh" id="TorusMesh_4plxx"]
-inner_radius = 0.05
-outer_radius = 0.06
-rings = 24
-ring_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3hpd2"]
+transparency = 1
 shading_mode = 0
-albedo_color = Color(1, 0.81960785, 0.4, 1)
+albedo_color = Color(0.04, 0.52, 1, 0.4)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_rep41"]
-top_radius = 0.0
-bottom_radius = 0.028
-height = 0.07
-radial_segments = 12
-rings = 1
+[sub_resource type="TorusMesh" id="TorusMesh_rep41"]
+inner_radius = 0.05
+outer_radius = 0.06
+rings = 24
+ring_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lbune"]
 shading_mode = 0
@@ -568,130 +558,179 @@ height = 0.07
 radial_segments = 12
 rings = 1
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_f0iwt"]
-size = Vector3(0.3, 0.085, 0.03)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f0iwt"]
+shading_mode = 0
+albedo_color = Color(1, 0.81960785, 0.4, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gewb6"]
-albedo_color = Color(0.95686275, 0.9647059, 0.9843137, 1)
-roughness = 0.55
+[sub_resource type="CylinderMesh" id="CylinderMesh_gewb6"]
+top_radius = 0.0
+bottom_radius = 0.028
+height = 0.07
+radial_segments = 12
+rings = 1
 
-[sub_resource type="BoxMesh" id="BoxMesh_68l0v"]
-size = Vector3(0.3, 0.085, 0.012)
+[sub_resource type="BoxShape3D" id="BoxShape3D_68l0v"]
+size = Vector3(0.33, 0.095, 0.030000001)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_t0j2w"]
-size = Vector3(0.3, 0.085, 0.03)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t0j2w"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.9411765, 0.32156864, 0.3529412, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flwwo"]
-albedo_color = Color(0.95686275, 0.9647059, 0.9843137, 1)
-roughness = 0.55
+[sub_resource type="ArrayMesh" id="ArrayMesh_flwwo"]
+_surfaces = [{
+"aabb": AABB(-0.165, -0.0475, -0.007, 0.33, 0.095, 0.014),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 336,
+"vertex_data": PackedByteArray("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4TASvnpfPr1CYOU7mpkZvuIYMr1CYOW74TASvnpfPr1CYOW7AAAAAAAAAABCYOU7cT0KvlyPQr1CYOU74TASvnpfPr1CYOU7AAAAAAAAAABCYOW74TASvnpfPr1CYOW7cT0KvlyPQr1CYOW74TASvnpfPr1CYOU74TASvnpfPr1CYOW7cT0KvlyPQr1CYOU7cT0KvlyPQr1CYOU74TASvnpfPr1CYOW7cT0KvlyPQr1CYOW7AAAAAAAAAABCYOU7cT0KPlyPQr1CYOU7cT0KvlyPQr1CYOU7AAAAAAAAAABCYOW7cT0KvlyPQr1CYOW7cT0KPlyPQr1CYOW7cT0KvlyPQr1CYOU7cT0KvlyPQr1CYOW7cT0KPlyPQr1CYOU7cT0KPlyPQr1CYOU7cT0KvlyPQr1CYOW7cT0KPlyPQr1CYOW7AAAAAAAAAABCYOU74TASPnpfPr1CYOU7cT0KPlyPQr1CYOU7AAAAAAAAAABCYOW7cT0KPlyPQr1CYOW74TASPnpfPr1CYOW7cT0KPlyPQr1CYOU7cT0KPlyPQr1CYOW74TASPnpfPr1CYOU74TASPnpfPr1CYOU7cT0KPlyPQr1CYOW74TASPnpfPr1CYOW7AAAAAAAAAABCYOU7mpkZPuIYMr1CYOU74TASPnpfPr1CYOU7AAAAAAAAAABCYOW74TASPnpfPr1CYOW7mpkZPuIYMr1CYOW74TASPnpfPr1CYOU74TASPnpfPr1CYOW7mpkZPuIYMr1CYOU7mpkZPuIYMr1CYOU74TASPnpfPr1CYOW7mpkZPuIYMr1CYOW7AAAAAAAAAABCYOU7W/YfPryRHr1CYOU7mpkZPuIYMr1CYOU7AAAAAAAAAABCYOW7mpkZPuIYMr1CYOW7W/YfPryRHr1CYOW7mpkZPuIYMr1CYOU7mpkZPuIYMr1CYOW7W/YfPryRHr1CYOU7W/YfPryRHr1CYOU7mpkZPuIYMr1CYOW7W/YfPryRHr1CYOW7AAAAAAAAAABCYOU7JNgkPrgeBb1CYOU7W/YfPryRHr1CYOU7AAAAAAAAAABCYOW7W/YfPryRHr1CYOW7JNgkPrgeBb1CYOW7W/YfPryRHr1CYOU7W/YfPryRHr1CYOW7JNgkPrgeBb1CYOU7JNgkPrgeBb1CYOU7W/YfPryRHr1CYOW7JNgkPrgeBb1CYOW7AAAAAAAAAABCYOU7yuknPqb3zrxCYOU7JNgkPrgeBb1CYOU7AAAAAAAAAABCYOW7JNgkPrgeBb1CYOW7yuknPqb3zrxCYOW7JNgkPrgeBb1CYOU7JNgkPrgeBb1CYOW7yuknPqb3zrxCYOU7yuknPqb3zrxCYOU7JNgkPrgeBb1CYOW7yuknPqb3zrxCYOW7AAAAAAAAAABCYOU7w/UoPilcj7xCYOU7yuknPqb3zrxCYOU7AAAAAAAAAABCYOW7yuknPqb3zrxCYOW7w/UoPilcj7xCYOW7yuknPqb3zrxCYOU7yuknPqb3zrxCYOW7w/UoPilcj7xCYOU7w/UoPilcj7xCYOU7yuknPqb3zrxCYOW7w/UoPilcj7xCYOW7AAAAAAAAAABCYOU7w/UoPilcjzxCYOU7w/UoPilcj7xCYOU7AAAAAAAAAABCYOW7w/UoPilcj7xCYOW7w/UoPilcjzxCYOW7w/UoPilcj7xCYOU7w/UoPilcj7xCYOW7w/UoPilcjzxCYOU7w/UoPilcjzxCYOU7w/UoPilcj7xCYOW7w/UoPilcjzxCYOW7/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCARfG5jhx+QMdF8bmOHH5Ax0XxuY4cfkDHRfG5jhx+QMdF8bmOHH5Ax0XxuY4cfkDH/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCArexRk6d8Z8mt7FGTp3xnya3sUZOnfGfJrexRk6d8Z8mt7FGTp3xnya3sUZOnfGfJ/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAh+h3l/B6RMuH6HeX8HpEy4fod5fwekTLh+h3l/B6RMuH6HeX8HpEy4fod5fwekTL/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA6OQVmx55z8zo5BWbHnnPzOjkFZseec/M6OQVmx55z8zo5BWbHnnPzOjkFZseec/M/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA6eEVnmB3Bs7p4RWeYHcGzunhFZ5gdwbO6eEVnmB3Bs7p4RWeYHcGzunhFZ5gdwbO/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAo99boOl15s6j31ug6XXmzqPfW6DpdebOo99boOl15s6j31ug6XXmzqPfW6DpdebO/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAWyBboOl1F7FbIFug6XUXsVsgW6DpdRexWyBboOl1F7FbIFug6XUXsVsgW6DpdRex/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAFR4VnmB397EVHhWeYHf3sRUeFZ5gd/exFR4VnmB397EVHhWeYHf3sRUeFZ5gd/ex/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAFhsVmx55LrMWGxWbHnkusxYbFZseeS6zFhsVmx55LrMWGxWbHnkusxYbFZseeS6z/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAdxd3l/B6urR3F3eX8Hq6tHcXd5fwerq0dxd3l/B6urR3F3eX8Hq6tHcXd5fwerq0/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAURNRk6d8l7ZRE1GTp3yXtlETUZOnfJe2URNRk6d8l7ZRE1GTp3yXtlETUZOnfJe2/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAuQ65jhx+vri5DrmOHH6+uLkOuY4cfr64uQ65jhx+vri5DrmOHH6+uLkOuY4cfr64/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAuQ5FcRx+QMe5DkVxHH5Ax7kORXEcfkDHuQ5FcRx+QMe5DkVxHH5Ax7kORXEcfkDH/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAUROtbKd8Z8lRE61sp3xnyVETrWynfGfJUROtbKd8Z8lRE61sp3xnyVETrWynfGfJ/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAdxeHaPB6RMt3F4do8HpEy3cXh2jwekTLdxeHaPB6RMt3F4do8HpEy3cXh2jwekTL/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAFhvpZB55z8wWG+lkHnnPzBYb6WQeec/MFhvpZB55z8wWG+lkHnnPzBYb6WQeec/M/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAFR7pYWB3Bs4VHulhYHcGzhUe6WFgdwbOFR7pYWB3Bs4VHulhYHcGzhUe6WFgdwbO/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAWyCjX+l15s5bIKNf6XXmzlsgo1/pdebOWyCjX+l15s5bIKNf6XXmzlsgo1/pdebO/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAo9+jX+l1F7Gj36Nf6XUXsaPfo1/pdRexo9+jX+l1F7Gj36Nf6XUXsaPfo1/pdRex/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA6eHpYWB397Hp4elhYHf3senh6WFgd/ex6eHpYWB397Hp4elhYHf3senh6WFgd/ex/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA6OTpZB55LrPo5OlkHnkus+jk6WQeeS6z6OTpZB55LrPo5OlkHnkus+jk6WQeeS6z/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAh+iHaPB6urSH6Ido8Hq6tIfoh2jwerq0h+iHaPB6urSH6Ido8Hq6tIfoh2jwerq0/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAreytbKd8l7at7K1sp3yXtq3srWynfJe2reytbKd8l7at7K1sp3yXtq3srWynfJe2/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCARfFFcRx+vrhF8UVxHH6+uEXxRXEcfr64RfFFcRx+vrhF8UVxHH6+uEXxRXEcfr64/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/")
+}]
 
-[sub_resource type="BoxMesh" id="BoxMesh_iuoaw"]
-size = Vector3(0.3, 0.085, 0.012)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iuoaw"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.071, 0.078, 0.094, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_s6inh"]
-size = Vector3(0.3, 0.085, 0.03)
+[sub_resource type="ArrayMesh" id="ArrayMesh_s6inh"]
+_surfaces = [{
+"aabb": AABB(-0.157, -0.039499998, -0.008, 0.314, 0.078999996, 0.016),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 336,
+"vertex_data": PackedByteArray("AAAAAAAAAABvEgM8GQAgPmEBvjxvEgM8nMQgPihcjzxvEgM8AAAAAAAAAABvEgO8nMQgPihcjzxvEgO8GQAgPmEBvjxvEgO8nMQgPihcjzxvEgM8nMQgPihcjzxvEgO8GQAgPmEBvjxvEgM8GQAgPmEBvjxvEgM8nMQgPihcjzxvEgO8GQAgPmEBvjxvEgO8AAAAAAAAAABvEgM89L8dPtR46TxvEgM8GQAgPmEBvjxvEgM8AAAAAAAAAABvEgO8GQAgPmEBvjxvEgO89L8dPtR46TxvEgO8GQAgPmEBvjxvEgM8GQAgPmEBvjxvEgO89L8dPtR46TxvEgM89L8dPtR46TxvEgM8GQAgPmEBvjxvEgO89L8dPtR46TxvEgO8AAAAAAAAAABvEgM8cisaPhhmBz1vEgM89L8dPtR46TxvEgM8AAAAAAAAAABvEgO89L8dPtR46TxvEgO8cisaPhhmBz1vEgO89L8dPtR46TxvEgM89L8dPtR46TxvEgO8cisaPhhmBz1vEgM8cisaPhhmBz1vEgM89L8dPtR46TxvEgO8cisaPhhmBz1vEgO8AAAAAAAAAABvEgM8BoEVPiK4FT1vEgM8cisaPhhmBz1vEgM8AAAAAAAAAABvEgO8cisaPhhmBz1vEgO8BoEVPiK4FT1vEgO8cisaPhhmBz1vEgM8cisaPhhmBz1vEgO8BoEVPiK4FT1vEgM8BoEVPiK4FT1vEgM8cisaPhhmBz1vEgO8BoEVPiK4FT1vEgO8AAAAAAAAAABvEgM8GBIQPrS4Hj1vEgM8BoEVPiK4FT1vEgM8AAAAAAAAAABvEgO8BoEVPiK4FT1vEgO8GBIQPrS4Hj1vEgO8BoEVPiK4FT1vEgM8BoEVPiK4FT1vEgO8GBIQPrS4Hj1vEgM8GBIQPrS4Hj1vEgM8BoEVPiK4FT1vEgO8GBIQPrS4Hj1vEgO8AAAAAAAAAABvEgM8cT0KPsDKIT1vEgM8GBIQPrS4Hj1vEgM8AAAAAAAAAABvEgO8GBIQPrS4Hj1vEgO8cT0KPsDKIT1vEgO8GBIQPrS4Hj1vEgM8GBIQPrS4Hj1vEgO8cT0KPsDKIT1vEgM8cT0KPsDKIT1vEgM8GBIQPrS4Hj1vEgO8cT0KPsDKIT1vEgO8AAAAAAAAAABvEgM8cT0KvsDKIT1vEgM8cT0KPsDKIT1vEgM8AAAAAAAAAABvEgO8cT0KPsDKIT1vEgO8cT0KvsDKIT1vEgO8cT0KPsDKIT1vEgM8cT0KPsDKIT1vEgO8cT0KvsDKIT1vEgM8cT0KvsDKIT1vEgM8cT0KPsDKIT1vEgO8cT0KvsDKIT1vEgO8AAAAAAAAAABvEgM8GBIQvrS4Hj1vEgM8cT0KvsDKIT1vEgM8AAAAAAAAAABvEgO8cT0KvsDKIT1vEgO8GBIQvrS4Hj1vEgO8cT0KvsDKIT1vEgM8cT0KvsDKIT1vEgO8GBIQvrS4Hj1vEgM8GBIQvrS4Hj1vEgM8cT0KvsDKIT1vEgO8GBIQvrS4Hj1vEgO8AAAAAAAAAABvEgM8BoEVviK4FT1vEgM8GBIQvrS4Hj1vEgM8AAAAAAAAAABvEgO8GBIQvrS4Hj1vEgO8BoEVviK4FT1vEgO8GBIQvrS4Hj1vEgM8GBIQvrS4Hj1vEgO8BoEVviK4FT1vEgM8BoEVviK4FT1vEgM8GBIQvrS4Hj1vEgO8BoEVviK4FT1vEgO8AAAAAAAAAABvEgM8cisavhhmBz1vEgM8BoEVviK4FT1vEgM8AAAAAAAAAABvEgO8BoEVviK4FT1vEgO8cisavhhmBz1vEgO8BoEVviK4FT1vEgM8BoEVviK4FT1vEgO8cisavhhmBz1vEgM8cisavhhmBz1vEgM8BoEVviK4FT1vEgO8cisavhhmBz1vEgO8AAAAAAAAAABvEgM89L8dvtR46TxvEgM8cisavhhmBz1vEgM8AAAAAAAAAABvEgO8cisavhhmBz1vEgO89L8dvtR46TxvEgO8cisavhhmBz1vEgM8cisavhhmBz1vEgO89L8dvtR46TxvEgM89L8dvtR46TxvEgM8cisavhhmBz1vEgO89L8dvtR46TxvEgO8AAAAAAAAAABvEgM8GQAgvmEBvjxvEgM89L8dvtR46TxvEgM8AAAAAAAAAABvEgO89L8dvtR46TxvEgO8GQAgvmEBvjxvEgO89L8dvtR46TxvEgM89L8dvtR46TxvEgO8GQAgvmEBvjxvEgM8GQAgvmEBvjxvEgM89L8dvtR46TxvEgO8GQAgvmEBvjxvEgO8AAAAAAAAAABvEgM8nMQgvihcjzxvEgM8GQAgvmEBvjxvEgM8AAAAAAAAAABvEgO8GQAgvmEBvjxvEgO8nMQgvihcjzxvEgO8GQAgvmEBvjxvEgM8GQAgvmEBvjxvEgO8nMQgvihcjzxvEgM8nMQgvihcjzxvEgM8GQAgvmEBvjxvEgO8nMQgvihcjzxvEgO8AAAAAAAAAABvEgM8nMQgvihcj7xvEgM8nMQgvihcjzxvEgM8AAAAAAAAAABvEgO8nMQgvihcjzxvEgO8nMQgvihcj7xvEgO8nMQgvihcjzxvEgM8nMQgvihcjzxvEgO8nMQgvihcj7xvEgM8nMQgvihcj7xvEgM8nMQgvihcjzxvEgO8nMQgvihcj7xvEgO8AAAAAAAAAABvEgM8GQAgvmEBvrxvEgM8nMQgvihcj7xvEgM8AAAAAAAAAABvEgO8nMQgvihcj7xvEgO8GQAgvmEBvrxvEgO8nMQgvihcj7xvEgM8nMQgvihcj7xvEgO8GQAgvmEBvrxvEgM8GQAgvmEBvrxvEgM8nMQgvihcj7xvEgO8GQAgvmEBvrxvEgO8AAAAAAAAAABvEgM89L8dvtR46bxvEgM8GQAgvmEBvrxvEgM8AAAAAAAAAABvEgO8GQAgvmEBvrxvEgO89L8dvtR46bxvEgO8GQAgvmEBvrxvEgM8GQAgvmEBvrxvEgO89L8dvtR46bxvEgM89L8dvtR46bxvEgM8GQAgvmEBvrxvEgO89L8dvtR46bxvEgO8AAAAAAAAAABvEgM8cisavhhmB71vEgM89L8dvtR46bxvEgM8AAAAAAAAAABvEgO89L8dvtR46bxvEgO8cisavhhmB71vEgO89L8dvtR46bxvEgM89L8dvtR46bxvEgO8cisavhhmB71vEgM8cisavhhmB71vEgM89L8dvtR46bxvEgO8cisavhhmB71vEgO8AAAAAAAAAABvEgM8BoEVviK4Fb1vEgM8cisavhhmB71vEgM8AAAAAAAAAABvEgO8cisavhhmB71vEgO8BoEVviK4Fb1vEgO8cisavhhmB71vEgM8cisavhhmB71vEgO8BoEVviK4Fb1vEgM8BoEVviK4Fb1vEgM8cisavhhmB71vEgO8BoEVviK4Fb1vEgO8AAAAAAAAAABvEgM8GBIQvrS4Hr1vEgM8BoEVviK4Fb1vEgM8AAAAAAAAAABvEgO8BoEVviK4Fb1vEgO8GBIQvrS4Hr1vEgO8BoEVviK4Fb1vEgM8BoEVviK4Fb1vEgO8GBIQvrS4Hr1vEgM8GBIQvrS4Hr1vEgM8BoEVviK4Fb1vEgO8GBIQvrS4Hr1vEgO8AAAAAAAAAABvEgM8cT0KvsDKIb1vEgM8GBIQvrS4Hr1vEgM8AAAAAAAAAABvEgO8GBIQvrS4Hr1vEgO8cT0KvsDKIb1vEgO8GBIQvrS4Hr1vEgM8GBIQvrS4Hr1vEgO8cT0KvsDKIb1vEgM8cT0KvsDKIb1vEgM8GBIQvrS4Hr1vEgO8cT0KvsDKIb1vEgO8AAAAAAAAAABvEgM8cT0KPsDKIb1vEgM8cT0KvsDKIb1vEgM8AAAAAAAAAABvEgO8cT0KvsDKIb1vEgO8cT0KPsDKIb1vEgO8cT0KvsDKIb1vEgM8cT0KvsDKIb1vEgO8cT0KPsDKIb1vEgM8cT0KPsDKIb1vEgM8cT0KvsDKIb1vEgO8cT0KPsDKIb1vEgO8AAAAAAAAAABvEgM8GBIQPrS4Hr1vEgM8cT0KPsDKIb1vEgM8AAAAAAAAAABvEgO8cT0KPsDKIb1vEgO8GBIQPrS4Hr1vEgO8cT0KPsDKIb1vEgM8cT0KPsDKIb1vEgO8GBIQPrS4Hr1vEgM8GBIQPrS4Hr1vEgM8cT0KPsDKIb1vEgO8GBIQPrS4Hr1vEgO8AAAAAAAAAABvEgM8BoEVPiK4Fb1vEgM8GBIQPrS4Hr1vEgM8AAAAAAAAAABvEgO8GBIQPrS4Hr1vEgO8BoEVPiK4Fb1vEgO8GBIQPrS4Hr1vEgM8GBIQPrS4Hr1vEgO8BoEVPiK4Fb1vEgM8BoEVPiK4Fb1vEgM8GBIQPrS4Hr1vEgO8BoEVPiK4Fb1vEgO8AAAAAAAAAABvEgM8cisaPhhmB71vEgM8BoEVPiK4Fb1vEgM8AAAAAAAAAABvEgO8BoEVPiK4Fb1vEgO8cisaPhhmB71vEgO8BoEVPiK4Fb1vEgM8BoEVPiK4Fb1vEgO8cisaPhhmB71vEgM8cisaPhhmB71vEgM8BoEVPiK4Fb1vEgO8cisaPhhmB71vEgO8AAAAAAAAAABvEgM89L8dPtR46bxvEgM8cisaPhhmB71vEgM8AAAAAAAAAABvEgO8cisaPhhmB71vEgO89L8dPtR46bxvEgO8cisaPhhmB71vEgM8cisaPhhmB71vEgO89L8dPtR46bxvEgM89L8dPtR46bxvEgM8cisaPhhmB71vEgO89L8dPtR46bxvEgO8AAAAAAAAAABvEgM8GQAgPmEBvrxvEgM89L8dPtR46bxvEgM8AAAAAAAAAABvEgO89L8dPtR46bxvEgO8GQAgPmEBvrxvEgO89L8dPtR46bxvEgM89L8dPtR46bxvEgO8GQAgPmEBvrxvEgM8GQAgPmEBvrxvEgM89L8dPtR46bxvEgO8GQAgPmEBvrxvEgO8AAAAAAAAAABvEgM8nMQgPihcj7xvEgM8GQAgPmEBvrxvEgM8AAAAAAAAAABvEgO8GQAgPmEBvrxvEgO8nMQgPihcj7xvEgO8GQAgPmEBvrxvEgM8GQAgPmEBvrxvEgO8nMQgPihcj7xvEgM8nMQgPihcj7xvEgM8GQAgPmEBvrxvEgO8nMQgPihcj7xvEgO8AAAAAAAAAABvEgM8nMQgPihcjzxvEgM8nMQgPihcj7xvEgM8AAAAAAAAAABvEgO8nMQgPihcj7xvEgO8nMQgPihcjzxvEgO8nMQgPihcj7xvEgM8nMQgPihcj7xvEgO8nMQgPihcjzxvEgM8nMQgPihcjzxvEgM8nMQgPihcj7xvEgO8nMQgPihcjzxvEgO8/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAR/G2jh1+P8dH8baOHX4/x0fxto4dfj/HR/G2jh1+P8dH8baOHX4/x0fxto4dfj/H/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAt+1GkgZ97Mi37UaSBn3syLftRpIGfezIt+1GkgZ97Mi37UaSBn3syLftRpIGfezI/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAeuqElcp7Z8p66oSVyntnynrqhJXKe2fKeuqElcp7Z8p66oSVyntnynrqhJXKe2fK/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAqedUmId6pMup51SYh3qky6nnVJiHeqTLqedUmId6pMup51SYh3qky6nnVJiHeqTL/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAXuWfml15nsxe5Z+aXXmezF7ln5pdeZ7MXuWfml15nsxe5Z+aXXmezF7ln5pdeZ7M/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAsuNLnHB4T82y40uccHhPzbLjS5xweE/NsuNLnHB4T82y40uccHhPzbLjS5xweE/N/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCATBxLnHB4rrJMHEuccHiuskwcS5xweK6yTBxLnHB4rrJMHEuccHiuskwcS5xweK6y/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAoBqfml15X7OgGp+aXXlfs6Aan5pdeV+zoBqfml15X7OgGp+aXXlfs6Aan5pdeV+z/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAVRhUmId6WbRVGFSYh3pZtFUYVJiHelm0VRhUmId6WbRVGFSYh3pZtFUYVJiHelm0/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAhBWElcp7l7WEFYSVynuXtYQVhJXKe5e1hBWElcp7l7WEFYSVynuXtYQVhJXKe5e1/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCARxJGkgZ9EbdHEkaSBn0Rt0cSRpIGfRG3RxJGkgZ9EbdHEkaSBn0Rt0cSRpIGfRG3/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAtw62jh1+v7i3DraOHX6/uLcOto4dfr+4tw62jh1+v7i3DraOHX6/uLcOto4dfr+4/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAtw5IcR1+P8e3DkhxHX4/x7cOSHEdfj/Htw5IcR1+P8e3DkhxHX4/x7cOSHEdfj/H/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCARxK4bQZ97MhHErhtBn3syEcSuG0GfezIRxK4bQZ97MhHErhtBn3syEcSuG0GfezI/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAhBV6asp7Z8qEFXpqyntnyoQVemrKe2fKhBV6asp7Z8qEFXpqyntnyoQVemrKe2fK/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAVRiqZ4d6pMtVGKpnh3qky1UYqmeHeqTLVRiqZ4d6pMtVGKpnh3qky1UYqmeHeqTL/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAoBpfZV15nsygGl9lXXmezKAaX2VdeZ7MoBpfZV15nsygGl9lXXmezKAaX2VdeZ7M/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCATByzY3B4T81MHLNjcHhPzUwcs2NweE/NTByzY3B4T81MHLNjcHhPzUwcs2NweE/N/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAsuOzY3B4rrKy47NjcHiusrLjs2NweK6ysuOzY3B4rrKy47NjcHiusrLjs2NweK6y/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAXuVfZV15X7Ne5V9lXXlfs17lX2VdeV+zXuVfZV15X7Ne5V9lXXlfs17lX2VdeV+z/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAqeeqZ4d6WbSp56pnh3pZtKnnqmeHelm0qeeqZ4d6WbSp56pnh3pZtKnnqmeHelm0/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAeup6asp7l7V66npqynuXtXrqemrKe5e1eup6asp7l7V66npqynuXtXrqemrKe5e1/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAt+24bQZ9Ebe37bhtBn0Rt7ftuG0GfRG3t+24bQZ9Ebe37bhtBn0Rt7ftuG0GfRG3/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAR/FIcR1+v7hH8UhxHX6/uEfxSHEdfr+4R/FIcR1+v7hH8UhxHX6/uEfxSHEdfr+4/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/")
+}]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vx4xf"]
-albedo_color = Color(0.95686275, 0.9647059, 0.9843137, 1)
-roughness = 0.55
+[sub_resource type="BoxShape3D" id="BoxShape3D_vx4xf"]
+size = Vector3(0.33, 0.095, 0.030000001)
 
-[sub_resource type="BoxMesh" id="BoxMesh_1qlu6"]
-size = Vector3(0.3, 0.085, 0.012)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1qlu6"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.68235296, 0.7137255, 0.76862746, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_4x7sd"]
-size = Vector3(0.3, 0.085, 0.03)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4x7sd"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.071, 0.078, 0.094, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yfwns"]
-albedo_color = Color(0.95686275, 0.9647059, 0.9843137, 1)
-roughness = 0.55
+[sub_resource type="BoxShape3D" id="BoxShape3D_yfwns"]
+size = Vector3(0.33, 0.095, 0.030000001)
 
-[sub_resource type="BoxMesh" id="BoxMesh_bwel8"]
-size = Vector3(0.3, 0.085, 0.012)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bwel8"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.30980393, 0.54901963, 1, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_yxgke"]
-size = Vector3(0.3, 0.085, 0.03)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yxgke"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.071, 0.078, 0.094, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qjrco"]
-albedo_color = Color(0.95686275, 0.9647059, 0.9843137, 1)
-roughness = 0.55
+[sub_resource type="BoxShape3D" id="BoxShape3D_qjrco"]
+size = Vector3(0.33, 0.095, 0.030000001)
 
-[sub_resource type="BoxMesh" id="BoxMesh_wixsn"]
-size = Vector3(0.3, 0.085, 0.012)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wixsn"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.68235296, 0.7137255, 0.76862746, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ymx1v"]
-size = Vector3(0.3, 0.085, 0.03)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ymx1v"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.071, 0.078, 0.094, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_75hep"]
-albedo_color = Color(0.95686275, 0.9647059, 0.9843137, 1)
-roughness = 0.55
+[sub_resource type="BoxShape3D" id="BoxShape3D_75hep"]
+size = Vector3(0.33, 0.095, 0.030000001)
 
-[sub_resource type="BoxMesh" id="BoxMesh_bvjvl"]
-size = Vector3(0.3, 0.085, 0.012)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bvjvl"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.30980393, 0.54901963, 1, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_iiy7u"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iiy7u"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.071, 0.078, 0.094, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wpxvv"]
+size = Vector3(0.33, 0.095, 0.030000001)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_litji"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.9411765, 0.32156864, 0.3529412, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8gr3l"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.071, 0.078, 0.094, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2jujr"]
 size = Vector3(0.1, 0.1, 0.1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wpxvv"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pbq0k"]
 albedo_color = Color(0.23137255, 0.43529412, 0.83137256, 1)
 roughness = 0.55
 
-[sub_resource type="SphereMesh" id="SphereMesh_litji"]
+[sub_resource type="SphereMesh" id="SphereMesh_s83fe"]
 radius = 0.045
 height = 0.09
 radial_segments = 20
 rings = 10
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_8gr3l"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_wefj1"]
 size = Vector3(0.1, 0.06, 0.1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2jujr"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_em7mj"]
 albedo_color = Color(0.7882353, 0.8235294, 0.8784314, 1)
 roughness = 0.55
 
-[sub_resource type="TorusMesh" id="TorusMesh_pbq0k"]
+[sub_resource type="TorusMesh" id="TorusMesh_fy4q4"]
 inner_radius = 0.055
 outer_radius = 0.08
 rings = 24
 ring_segments = 10
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s83fe"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_napai"]
 albedo_color = Color(0.9490196, 0.8901961, 0.7764706, 1)
 roughness = 0.55
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_wefj1"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_c3xq2"]
 top_radius = 0.056
 bottom_radius = 0.056
 height = 0.008
 radial_segments = 24
 rings = 1
 
-[node name="HeartLesson" type="Node3D" unique_id=138757010]
-script = ExtResource("1_2v3g4")
+[node name="HeartLesson" type="Node3D" unique_id=271005738]
+script = ExtResource("1_npfg5")
 lesson_id = "biology.heart"
 
-[node name="Room" type="Node3D" parent="." unique_id=1153169245 instance=ExtResource("2_npfg5")]
-script = ExtResource("3_c550u")
+[node name="Room" type="Node3D" parent="." unique_id=375747509 instance=ExtResource("2_c550u")]
+script = ExtResource("3_hvmss")
 focus = Vector3(0.42, 1.07, -1)
 distance = 2.9
 pitch_degrees = 4.0
 
-[node name="Heart" type="Node3D" parent="." unique_id=1434623604]
+[node name="Heart" type="Node3D" parent="." unique_id=1543655176]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -1)
 
-[node name="Model" type="Node3D" parent="Heart" unique_id=286625356]
-script = ExtResource("4_hvmss")
+[node name="Model" type="Node3D" parent="Heart" unique_id=420800040]
+script = ExtResource("4_bl16f")
 hide_nodes = PackedStringArray("heart_shell_front")
 
-[node name="Body" type="Node3D" parent="Heart/Model" unique_id=1212583690 instance=ExtResource("5_bl16f")]
+[node name="Body" type="Node3D" parent="Heart/Model" unique_id=829732032 instance=ExtResource("5_1oyj0")]
 transform = Transform3D(8.5, 0, 0, 0, 8.5, 0, 0, 0, 8.5, 0, 0, 0)
 
-[node name="Lung" type="MeshInstance3D" parent="Heart/Model" unique_id=1326705420]
+[node name="Lung" type="MeshInstance3D" parent="Heart/Model" unique_id=1736082937]
 transform = Transform3D(0.24, 0, 0, 0, 0.34, 0, 0, 0, 0.18, 0.66, 0.52, -0.05)
-material_override = SubResource("StandardMaterial3D_y8ktp")
+material_override = SubResource("StandardMaterial3D_6ckv5")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_0o42f")
+mesh = SubResource("SphereMesh_d2ea2")
 
-[node name="LungName" type="Label3D" parent="Heart/Model" unique_id=45675385]
+[node name="LungName" type="Label3D" parent="Heart/Model" unique_id=1435954462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.74, -0.05)
 pixel_size = 0.0009
 billboard = 1
@@ -701,633 +740,699 @@ text = "Lungs"
 font_size = 38
 outline_size = 10
 
-[node name="ToLungs" type="MeshInstance3D" parent="Heart/Model" unique_id=371233145]
+[node name="ToLungs" type="MeshInstance3D" parent="Heart/Model" unique_id=23211448]
 transform = Transform3D(-0.76616293, 0.63693154, -0.08551288, 0.6426463, 0.7593498, -0.101948455, 0, -0.13306367, -0.99110734, 0.50025004, 0.433, -0.03125)
-material_override = SubResource("StandardMaterial3D_6ckv5")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_d2ea2")
-
-[node name="FromLungs" type="MeshInstance3D" parent="Heart/Model" unique_id=331226182]
-transform = Transform3D(0.80337536, -0.4841387, 0.3466955, -0.595473, -0.65317, 0.46774018, 0, -0.5822187, -0.8130322, 0.55200005, 0.34175, -0.15975001)
 material_override = SubResource("StandardMaterial3D_avkd2")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_7oms2")
 
-[node name="Tags" type="Node3D" parent="Heart" unique_id=865031781]
-
-[node name="RightAtrium" type="Area3D" parent="Heart/Tags" unique_id=1619743655]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.3, 0.2)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/RightAtrium" unique_id=353430769]
-shape = SubResource("BoxShape3D_4j628")
-
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/RightAtrium" unique_id=1694399784]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
-material_override = SubResource("StandardMaterial3D_sneul")
+[node name="FromLungs" type="MeshInstance3D" parent="Heart/Model" unique_id=2039527482]
+transform = Transform3D(0.80337536, -0.4841387, 0.3466955, -0.595473, -0.65317, 0.46774018, 0, -0.5822187, -0.8130322, 0.55200005, 0.34175, -0.15975001)
+material_override = SubResource("StandardMaterial3D_4j628")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_43le3")
+mesh = SubResource("CylinderMesh_sneul")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/RightAtrium" unique_id=908498141]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
+[node name="Tags" type="Node3D" parent="Heart" unique_id=165791405]
+
+[node name="RightAtrium" type="Area3D" parent="Heart/Tags" unique_id=618023696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.3, 0.2)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/RightAtrium" unique_id=135949723]
+shape = SubResource("BoxShape3D_43le3")
+
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/RightAtrium" unique_id=122496336]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_7h64a")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_48wpl")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/RightAtrium" unique_id=2047937385]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
-visible = false
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/RightAtrium" unique_id=1206303090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
 material_override = SubResource("StandardMaterial3D_tfn2a")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_e0pq1")
 
-[node name="RightAtriumLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=591031197]
-transform = Transform3D(0.4160207, 0.5256788, -0.7420167, 0.9093552, -0.24049267, 0.33946502, 0, -0.8159811, -0.5780787, -0.44650006, 0.24350002, 0.008298032)
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/RightAtrium" unique_id=210389135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
+visible = false
 material_override = SubResource("StandardMaterial3D_mi5cq")
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_kbhx3")
+mesh = SubResource("BoxMesh_kbhx3")
 
-[node name="RightAtriumDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=1705290505]
-transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, -0.32300004, 0.18700004, -0.18340394)
+[node name="RightAtriumLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=182316127]
+transform = Transform3D(0.4160207, 0.5256788, -0.7420167, 0.9093552, -0.24049267, 0.33946502, 0, -0.8159811, -0.5780787, -0.44650006, 0.24350002, 0.008298032)
 material_override = SubResource("StandardMaterial3D_l0s6i")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_t6j54")
+mesh = SubResource("CylinderMesh_t6j54")
 
-[node name="Tricuspid" type="Area3D" parent="Heart/Tags" unique_id=97877317]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 0.05, 0.2)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/Tricuspid" unique_id=769586813]
-shape = SubResource("BoxShape3D_dbqmu")
-
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/Tricuspid" unique_id=1540627255]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
-material_override = SubResource("StandardMaterial3D_j6ek4")
+[node name="RightAtriumDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=113551421]
+transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, -0.32300004, 0.18700004, -0.18340394)
+material_override = SubResource("StandardMaterial3D_dbqmu")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_n5r30")
+mesh = SubResource("SphereMesh_j6ek4")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/Tricuspid" unique_id=1062952336]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
+[node name="Tricuspid" type="Area3D" parent="Heart/Tags" unique_id=791459525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 0.05, 0.2)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/Tricuspid" unique_id=1845574395]
+shape = SubResource("BoxShape3D_n5r30")
+
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/Tricuspid" unique_id=380570777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_leosc")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_cyoqd")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/Tricuspid" unique_id=1125167822]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
-visible = false
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/Tricuspid" unique_id=1233979000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
 material_override = SubResource("StandardMaterial3D_tqj6k")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_tcdvt")
 
-[node name="TricuspidLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=287845118]
-transform = Transform3D(-0.08131794, 0.95963943, -0.26922032, 0.9966882, 0.0782952, -0.021965187, 0, -0.2701149, -0.9628281, -0.41322112, 0.06605483, 0.14461158)
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/Tricuspid" unique_id=2094138704]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
+visible = false
 material_override = SubResource("StandardMaterial3D_a7q5x")
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_xdsca")
+mesh = SubResource("BoxMesh_xdsca")
 
-[node name="TricuspidDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=490592682]
-transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, -0.2164422, 0.08210965, 0.089223154)
+[node name="TricuspidLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=1563858174]
+transform = Transform3D(-0.08131794, 0.95963943, -0.26922032, 0.9966882, 0.0782952, -0.021965187, 0, -0.2701149, -0.9628281, -0.41322112, 0.06605483, 0.14461158)
 material_override = SubResource("StandardMaterial3D_vkicr")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_xqbo1")
+mesh = SubResource("CylinderMesh_xqbo1")
 
-[node name="RightVentricle" type="Area3D" parent="Heart/Tags" unique_id=1759832364]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.22, 0.2)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/RightVentricle" unique_id=44800590]
-shape = SubResource("BoxShape3D_cvcrg")
-
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/RightVentricle" unique_id=689645721]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
-material_override = SubResource("StandardMaterial3D_ackm4")
+[node name="TricuspidDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=520821132]
+transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, -0.2164422, 0.08210965, 0.089223154)
+material_override = SubResource("StandardMaterial3D_cvcrg")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_iq274")
+mesh = SubResource("SphereMesh_ackm4")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/RightVentricle" unique_id=282574260]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
+[node name="RightVentricle" type="Area3D" parent="Heart/Tags" unique_id=638446228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.22, 0.2)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/RightVentricle" unique_id=1633005754]
+shape = SubResource("BoxShape3D_iq274")
+
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/RightVentricle" unique_id=1374948295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_xnbua")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_cjk5e")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/RightVentricle" unique_id=1632388272]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
-visible = false
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/RightVentricle" unique_id=806728998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
 material_override = SubResource("StandardMaterial3D_h40nv")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_v5uqa")
 
-[node name="RightVentricleLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=2065988758]
-transform = Transform3D(-0.19129634, 0.7966183, -0.57341516, 0.98153234, 0.1552574, -0.11175609, 0, -0.584204, -0.81160676, -0.33449998, -0.178, 0.041962005)
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/RightVentricle" unique_id=1281223944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
+visible = false
 material_override = SubResource("StandardMaterial3D_kr6sh")
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_rfm3u")
+mesh = SubResource("BoxMesh_rfm3u")
 
-[node name="RightVentricleDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=1266855687]
-transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, -0.119, -0.136, -0.11607599)
+[node name="RightVentricleLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=47484736]
+transform = Transform3D(-0.19129634, 0.7966183, -0.57341516, 0.98153234, 0.1552574, -0.11175609, 0, -0.584204, -0.81160676, -0.33449998, -0.178, 0.041962005)
 material_override = SubResource("StandardMaterial3D_iwgla")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_hena1")
+mesh = SubResource("CylinderMesh_hena1")
 
-[node name="LeftAtrium" type="Area3D" parent="Heart/Tags" unique_id=1434250388]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.74, 0.22, 0.2)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/LeftAtrium" unique_id=315594216]
-shape = SubResource("BoxShape3D_csymb")
-
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium" unique_id=993199476]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
-material_override = SubResource("StandardMaterial3D_uxbmk")
+[node name="RightVentricleDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=311685657]
+transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, -0.119, -0.136, -0.11607599)
+material_override = SubResource("StandardMaterial3D_csymb")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_ios7p")
+mesh = SubResource("SphereMesh_uxbmk")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium" unique_id=391787559]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
+[node name="LeftAtrium" type="Area3D" parent="Heart/Tags" unique_id=693218773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.74, 0.22, 0.2)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/LeftAtrium" unique_id=821430783]
+shape = SubResource("BoxShape3D_ios7p")
+
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium" unique_id=1449349983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_p6xut")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_80l1p")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium" unique_id=614224708]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
-visible = false
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium" unique_id=666031522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
 material_override = SubResource("StandardMaterial3D_vashh")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_pbwt6")
 
-[node name="LeftAtriumLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=1073270361]
-transform = Transform3D(0.0851814, -0.6997755, 0.70926607, -0.9963655, -0.059825294, 0.060636662, 0, -0.7118533, -0.7023282, 0.397, 0.20350002, 0.0036688894)
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium" unique_id=1895869859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
+visible = false
 material_override = SubResource("StandardMaterial3D_tx646")
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_8pxma")
+mesh = SubResource("BoxMesh_8pxma")
 
-[node name="LeftAtriumDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=1917126409]
-transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, 0.204, 0.18700004, -0.19266222)
+[node name="LeftAtriumLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=628353663]
+transform = Transform3D(0.0851814, -0.6997755, 0.70926607, -0.9963655, -0.059825294, 0.060636662, 0, -0.7118533, -0.7023282, 0.397, 0.20350002, 0.0036688894)
 material_override = SubResource("StandardMaterial3D_ghfd5")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_36kpj")
+mesh = SubResource("CylinderMesh_36kpj")
 
-[node name="Mitral" type="Area3D" parent="Heart/Tags" unique_id=1863195840]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, -0.02, 0.2)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/Mitral" unique_id=77643793]
-shape = SubResource("BoxShape3D_3xc4i")
-
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/Mitral" unique_id=1524159181]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
-material_override = SubResource("StandardMaterial3D_bwxtv")
+[node name="LeftAtriumDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=604049704]
+transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, 0.204, 0.18700004, -0.19266222)
+material_override = SubResource("StandardMaterial3D_3xc4i")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_i4suy")
+mesh = SubResource("SphereMesh_bwxtv")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/Mitral" unique_id=1893624953]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
+[node name="Mitral" type="Area3D" parent="Heart/Tags" unique_id=938776642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, -0.02, 0.2)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/Mitral" unique_id=578754749]
+shape = SubResource("BoxShape3D_i4suy")
+
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/Mitral" unique_id=1101615807]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_k0h15")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_1iso0")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/Mitral" unique_id=2145082071]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
-visible = false
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/Mitral" unique_id=1939055071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
 material_override = SubResource("StandardMaterial3D_yq188")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_nkjls")
 
-[node name="MitralLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=696608326]
-transform = Transform3D(-0.12013681, -0.94790506, 0.29503062, -0.9927573, 0.114709094, -0.035702623, 0, -0.29718304, -0.95482045, 0.3652197, 0.012041928, 0.11698725)
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/Mitral" unique_id=1767260586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
+visible = false
 material_override = SubResource("StandardMaterial3D_xhr8d")
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_gme0o")
+mesh = SubResource("BoxMesh_gme0o")
 
-[node name="MitralDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=1874136042]
-transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, 0.10043942, 0.044083856, 0.033974495)
+[node name="MitralLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=50961329]
+transform = Transform3D(-0.12013681, -0.94790506, 0.29503062, -0.9927573, 0.114709094, -0.035702623, 0, -0.29718304, -0.95482045, 0.3652197, 0.012041928, 0.11698725)
 material_override = SubResource("StandardMaterial3D_yrvbv")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_bfg18")
+mesh = SubResource("CylinderMesh_bfg18")
 
-[node name="LeftVentricle" type="Area3D" parent="Heart/Tags" unique_id=1844565202]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, -0.26, 0.2)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/LeftVentricle" unique_id=578110326]
-shape = SubResource("BoxShape3D_kwei3")
-
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle" unique_id=1263969169]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
-material_override = SubResource("StandardMaterial3D_rl1bh")
+[node name="MitralDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=35503180]
+transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, 0.10043942, 0.044083856, 0.033974495)
+material_override = SubResource("StandardMaterial3D_kwei3")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_wcqjk")
+mesh = SubResource("SphereMesh_rl1bh")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle" unique_id=1997050125]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
+[node name="LeftVentricle" type="Area3D" parent="Heart/Tags" unique_id=1877341766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, -0.26, 0.2)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/LeftVentricle" unique_id=2008682472]
+shape = SubResource("BoxShape3D_wcqjk")
+
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle" unique_id=1258998241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_l6dx7")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_3lmrc")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle" unique_id=464972733]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
-visible = false
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle" unique_id=657284839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.006)
 material_override = SubResource("StandardMaterial3D_jxweo")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_0cing")
 
-[node name="LeftVentricleLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=7776080]
-transform = Transform3D(-0.2030531, -0.75007343, 0.6294118, -0.9791677, 0.1555451, -0.13052312, 0, -0.6428029, -0.76603156, 0.35300004, -0.215, 0.014033891)
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle" unique_id=266811526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
+visible = false
 material_override = SubResource("StandardMaterial3D_pkw4p")
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_21vs1")
+mesh = SubResource("BoxMesh_21vs1")
 
-[node name="LeftVentricleDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=388225221]
-transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, 0.136, -0.17000003, -0.17193222)
+[node name="LeftVentricleLine" type="MeshInstance3D" parent="Heart/Tags" unique_id=2007840747]
+transform = Transform3D(-0.2030531, -0.75007343, 0.6294118, -0.9791677, 0.1555451, -0.13052312, 0, -0.6428029, -0.76603156, 0.35300004, -0.215, 0.014033891)
 material_override = SubResource("StandardMaterial3D_aagph")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_wlt0q")
+mesh = SubResource("CylinderMesh_wlt0q")
 
-[node name="Flow" type="Node3D" parent="Heart" unique_id=1517610235]
-
-[node name="VenaCava" type="Area3D" parent="Heart/Flow" unique_id=1035438301]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3145, 0.44400004, 0.1105)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/VenaCava" unique_id=874358131]
-shape = SubResource("BoxShape3D_16phc")
-
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/VenaCava" unique_id=2018322645]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_bxfx2")
+[node name="LeftVentricleDot" type="MeshInstance3D" parent="Heart/Tags" unique_id=428717028]
+transform = Transform3D(0.034, 0, 0, 0, 0.034, 0, 0, 0, 0.034, 0.136, -0.17000003, -0.17193222)
+material_override = SubResource("StandardMaterial3D_16phc")
 cast_shadow = 0
-mesh = SubResource("TorusMesh_awydu")
+mesh = SubResource("SphereMesh_bxfx2")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/VenaCava" unique_id=1061326601]
-visible = false
+[node name="Flow" type="Node3D" parent="Heart" unique_id=496687462]
+
+[node name="VenaCava" type="Area3D" parent="Heart/Flow" unique_id=1047373303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3145, 0.44400004, 0.1105)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/VenaCava" unique_id=683858313]
+shape = SubResource("BoxShape3D_awydu")
+
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/VenaCava" unique_id=1782753225]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_tse4x")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_s0kxm")
+mesh = SubResource("TorusMesh_s0kxm")
 
-[node name="RightAtrium" type="Area3D" parent="Heart/Flow" unique_id=1809264271]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2975, 0.18700002, 0.0545)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/RightAtrium" unique_id=1186886795]
-shape = SubResource("BoxShape3D_tcpec")
-
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/RightAtrium" unique_id=1958879122]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_6p3ch")
-cast_shadow = 0
-mesh = SubResource("TorusMesh_mdibi")
-
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/RightAtrium" unique_id=2089863251]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/VenaCava" unique_id=1363889422]
 visible = false
+material_override = SubResource("StandardMaterial3D_tcpec")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_6p3ch")
+
+[node name="RightAtrium" type="Area3D" parent="Heart/Flow" unique_id=988235793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2975, 0.18700002, 0.0545)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/RightAtrium" unique_id=1368490789]
+shape = SubResource("BoxShape3D_mdibi")
+
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/RightAtrium" unique_id=1071303185]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_fsfmu")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_d0twy")
+mesh = SubResource("TorusMesh_d0twy")
 
-[node name="RightVentricle" type="Area3D" parent="Heart/Flow" unique_id=507719208]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.119, -0.119, 0.131)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/RightVentricle" unique_id=529266524]
-shape = SubResource("BoxShape3D_2xvjk")
-
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/RightVentricle" unique_id=426099296]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_wk4sp")
-cast_shadow = 0
-mesh = SubResource("TorusMesh_3xejk")
-
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/RightVentricle" unique_id=295126775]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/RightAtrium" unique_id=970423286]
 visible = false
+material_override = SubResource("StandardMaterial3D_2xvjk")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_wk4sp")
+
+[node name="RightVentricle" type="Area3D" parent="Heart/Flow" unique_id=2133967036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.119, -0.119, 0.131)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/RightVentricle" unique_id=314913491]
+shape = SubResource("BoxShape3D_3xejk")
+
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/RightVentricle" unique_id=366225514]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_de3d3")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_g6kyj")
+mesh = SubResource("TorusMesh_g6kyj")
 
-[node name="Lungs" type="Area3D" parent="Heart/Flow" unique_id=398220603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.52, 0.06999999)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/Lungs" unique_id=12925129]
-shape = SubResource("BoxShape3D_h0t3j")
-
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/Lungs" unique_id=1168564480]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_jrgj2")
-cast_shadow = 0
-mesh = SubResource("TorusMesh_jk1mq")
-
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/Lungs" unique_id=360521020]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/RightVentricle" unique_id=920772949]
 visible = false
+material_override = SubResource("StandardMaterial3D_h0t3j")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_jrgj2")
+
+[node name="Lungs" type="Area3D" parent="Heart/Flow" unique_id=16258599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.52, 0.06999999)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/Lungs" unique_id=1598258826]
+shape = SubResource("BoxShape3D_jk1mq")
+
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/Lungs" unique_id=1901842666]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_82uoh")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_ltuiw")
+mesh = SubResource("TorusMesh_ltuiw")
 
-[node name="LeftAtrium" type="Area3D" parent="Heart/Flow" unique_id=1630332686]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.119, 0.17850001, 0.023499995)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/LeftAtrium" unique_id=766539872]
-shape = SubResource("BoxShape3D_t0uic")
-
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/LeftAtrium" unique_id=547530286]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_iegg4")
-cast_shadow = 0
-mesh = SubResource("TorusMesh_ipvsv")
-
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/LeftAtrium" unique_id=402438488]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/Lungs" unique_id=1154279366]
 visible = false
+material_override = SubResource("StandardMaterial3D_t0uic")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_iegg4")
+
+[node name="LeftAtrium" type="Area3D" parent="Heart/Flow" unique_id=1481253020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.119, 0.17850001, 0.023499995)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/LeftAtrium" unique_id=601655241]
+shape = SubResource("BoxShape3D_ipvsv")
+
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/LeftAtrium" unique_id=73815543]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_82tfw")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_bfmkh")
+mesh = SubResource("TorusMesh_bfmkh")
 
-[node name="LeftVentricle" type="Area3D" parent="Heart/Flow" unique_id=859322368]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1105, -0.136, 0.066)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/LeftVentricle" unique_id=1748641004]
-shape = SubResource("BoxShape3D_ciakd")
-
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/LeftVentricle" unique_id=435302827]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_23i2i")
-cast_shadow = 0
-mesh = SubResource("TorusMesh_yvyws")
-
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/LeftVentricle" unique_id=200844862]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/LeftAtrium" unique_id=1309065796]
 visible = false
+material_override = SubResource("StandardMaterial3D_ciakd")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_23i2i")
+
+[node name="LeftVentricle" type="Area3D" parent="Heart/Flow" unique_id=2142210979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1105, -0.136, 0.066)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/LeftVentricle" unique_id=1273162095]
+shape = SubResource("BoxShape3D_yvyws")
+
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/LeftVentricle" unique_id=1242572812]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_ac2as")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_mr1mo")
+mesh = SubResource("TorusMesh_mr1mo")
 
-[node name="Aorta" type="Area3D" parent="Heart/Flow" unique_id=1633031256]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09350001, 0.40600002, 0.21700001)
-script = ExtResource("6_1oyj0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/Aorta" unique_id=2119845901]
-shape = SubResource("BoxShape3D_727hk")
-
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/Aorta" unique_id=918916593]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_kp7y0")
-cast_shadow = 0
-mesh = SubResource("TorusMesh_qxpss")
-
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/Aorta" unique_id=1645340072]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/LeftVentricle" unique_id=483834049]
 visible = false
+material_override = SubResource("StandardMaterial3D_727hk")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_kp7y0")
+
+[node name="Aorta" type="Area3D" parent="Heart/Flow" unique_id=528180191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09350001, 0.40600002, 0.21700001)
+script = ExtResource("6_3onwq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/Aorta" unique_id=1566456647]
+shape = SubResource("BoxShape3D_qxpss")
+
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/Aorta" unique_id=643875123]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_i7xip")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_33nq7")
+mesh = SubResource("TorusMesh_33nq7")
 
-[node name="Seats" type="Node3D" parent="Heart" unique_id=1959232396]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/Aorta" unique_id=1389209646]
+visible = false
+material_override = SubResource("StandardMaterial3D_v0qjj")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_6doax")
 
-[node name="Tricuspid" type="Area3D" parent="Heart/Seats" unique_id=800972586]
+[node name="Seats" type="Node3D" parent="Heart" unique_id=1577352708]
+
+[node name="Tricuspid" type="Area3D" parent="Heart/Seats" unique_id=1884912836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2164422, 0.08210965, 0.17922315)
-script = ExtResource("6_1oyj0")
+script = ExtResource("6_3onwq")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Tricuspid" unique_id=496626987]
-shape = SubResource("BoxShape3D_v0qjj")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Tricuspid" unique_id=1984023314]
+shape = SubResource("BoxShape3D_42c6j")
 
-[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Tricuspid" unique_id=324944244]
+[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Tricuspid" unique_id=1903364516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, -0.089999996)
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Tricuspid" unique_id=1137970101]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Tricuspid" unique_id=1752070642]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 visible = false
-material_override = SubResource("StandardMaterial3D_6doax")
+material_override = SubResource("StandardMaterial3D_t6pbn")
 cast_shadow = 0
-mesh = SubResource("TorusMesh_42c6j")
+mesh = SubResource("TorusMesh_sgegv")
 
-[node name="Mitral" type="Area3D" parent="Heart/Seats" unique_id=751349151]
+[node name="Mitral" type="Area3D" parent="Heart/Seats" unique_id=227515349]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10043942, 0.044083856, 0.1239745)
-script = ExtResource("6_1oyj0")
+script = ExtResource("6_3onwq")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Mitral" unique_id=2067283768]
-shape = SubResource("BoxShape3D_t6pbn")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Mitral" unique_id=476431613]
+shape = SubResource("BoxShape3D_g7c5w")
 
-[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Mitral" unique_id=249151839]
+[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Mitral" unique_id=1976778414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, -0.09)
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Mitral" unique_id=803707334]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Mitral" unique_id=1364173848]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 visible = false
-material_override = SubResource("StandardMaterial3D_sgegv")
+material_override = SubResource("StandardMaterial3D_yrmvx")
 cast_shadow = 0
-mesh = SubResource("TorusMesh_g7c5w")
+mesh = SubResource("TorusMesh_sy7kp")
 
-[node name="Pulmonary" type="Area3D" parent="Heart/Seats" unique_id=633551337]
+[node name="Pulmonary" type="Area3D" parent="Heart/Seats" unique_id=413216165]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12904298, 0.2766239, 0.3267485)
-script = ExtResource("6_1oyj0")
+script = ExtResource("6_3onwq")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Pulmonary" unique_id=2001760237]
-shape = SubResource("BoxShape3D_yrmvx")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Pulmonary" unique_id=888691110]
+shape = SubResource("BoxShape3D_wsdtt")
 
-[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Pulmonary" unique_id=1477835148]
+[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Pulmonary" unique_id=229024490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, -0.09000002)
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Pulmonary" unique_id=1539502468]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Pulmonary" unique_id=789109255]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 visible = false
-material_override = SubResource("StandardMaterial3D_sy7kp")
+material_override = SubResource("StandardMaterial3D_ppd6q")
 cast_shadow = 0
-mesh = SubResource("TorusMesh_wsdtt")
+mesh = SubResource("TorusMesh_pvpe1")
 
-[node name="Aortic" type="Area3D" parent="Heart/Seats" unique_id=499098312]
+[node name="Aortic" type="Area3D" parent="Heart/Seats" unique_id=572840526]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.082247816, 0.25244823, 0.21080643)
-script = ExtResource("6_1oyj0")
+script = ExtResource("6_3onwq")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Aortic" unique_id=1883628227]
-shape = SubResource("BoxShape3D_ppd6q")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Aortic" unique_id=668056436]
+shape = SubResource("BoxShape3D_4plxx")
 
-[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Aortic" unique_id=1316418824]
+[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Aortic" unique_id=691501234]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, -0.09000001)
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Aortic" unique_id=1431484038]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Aortic" unique_id=300369591]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 visible = false
-material_override = SubResource("StandardMaterial3D_pvpe1")
+material_override = SubResource("StandardMaterial3D_3hpd2")
 cast_shadow = 0
-mesh = SubResource("TorusMesh_4plxx")
+mesh = SubResource("TorusMesh_rep41")
 
-[node name="Leak" type="Node3D" parent="Heart" unique_id=863819343]
+[node name="Leak" type="Node3D" parent="Heart" unique_id=385806900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10043942, 0.044083856, 0.15397449)
 visible = false
 
-[node name="Arrow1" type="MeshInstance3D" parent="Heart/Leak" unique_id=935092454]
+[node name="Arrow1" type="MeshInstance3D" parent="Heart/Leak" unique_id=1911689492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 0.035, 0)
-material_override = SubResource("StandardMaterial3D_3hpd2")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_rep41")
-
-[node name="Arrow2" type="MeshInstance3D" parent="Heart/Leak" unique_id=1372050147]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 material_override = SubResource("StandardMaterial3D_lbune")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_itnif")
 
-[node name="Arrow3" type="MeshInstance3D" parent="Heart/Leak" unique_id=1820905700]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 0.035, 0)
+[node name="Arrow2" type="MeshInstance3D" parent="Heart/Leak" unique_id=413960955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 material_override = SubResource("StandardMaterial3D_13vcq")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_iuf2g")
 
-[node name="Beat" type="Node" parent="Heart/Leak" unique_id=1805568136]
-script = ExtResource("7_3onwq")
+[node name="Arrow3" type="MeshInstance3D" parent="Heart/Leak" unique_id=1305994162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 0.035, 0)
+material_override = SubResource("StandardMaterial3D_f0iwt")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_gewb6")
+
+[node name="Beat" type="Node" parent="Heart/Leak" unique_id=317138391]
+script = ExtResource("7_m37a5")
 targets = Array[NodePath]([NodePath("../Arrow1"), NodePath("../Arrow2"), NodePath("../Arrow3")])
 amount = 1.25
 beat_time = 0.32
 delay = 0.22
 nudge = 0.06
 
-[node name="BeatAtria" type="Node" parent="Heart" unique_id=1045073366]
-script = ExtResource("7_3onwq")
+[node name="BeatAtria" type="Node" parent="Heart" unique_id=1917843801]
+script = ExtResource("7_m37a5")
 targets = Array[NodePath]([NodePath("../Model/Body/heart/right_atrium"), NodePath("../Model/Body/heart/left_atrium")])
 amount = 0.9
 beat_time = 0.25
 about_center = true
 
-[node name="BeatVentricles" type="Node" parent="Heart" unique_id=856018347]
-script = ExtResource("7_3onwq")
+[node name="BeatVentricles" type="Node" parent="Heart" unique_id=829931828]
+script = ExtResource("7_m37a5")
 targets = Array[NodePath]([NodePath("../Model/Body/heart/right_ventricle"), NodePath("../Model/Body/heart/left_ventricle")])
 amount = 0.9
 beat_time = 0.32
 delay = 0.22
 about_center = true
 
-[node name="Labels" type="Node3D" parent="." unique_id=2046607984]
+[node name="Labels" type="Node3D" parent="." unique_id=548198809]
 
-[node name="LeftVentricle" type="RigidBody3D" parent="Labels" unique_id=517062435]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.90999997, -0.5)
-script = ExtResource("8_m37a5")
+[node name="LeftVentricle" type="RigidBody3D" parent="Labels" unique_id=1368802013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.90999997, -0.5)
+script = ExtResource("8_ymf3m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/LeftVentricle" unique_id=1153696922]
-shape = SubResource("BoxShape3D_f0iwt")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/LeftVentricle" unique_id=198911905]
+shape = SubResource("BoxShape3D_68l0v")
 
-[node name="Mesh" type="MeshInstance3D" parent="Labels/LeftVentricle" unique_id=83683024]
-material_override = SubResource("StandardMaterial3D_gewb6")
+[node name="Mesh" type="Node3D" parent="Labels/LeftVentricle" unique_id=582976012]
+script = ExtResource("9_lwsbr")
+side = "left"
+
+[node name="Edge" type="MeshInstance3D" parent="Labels/LeftVentricle/Mesh" unique_id=1629075794]
+material_override = SubResource("StandardMaterial3D_t0j2w")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_68l0v")
+mesh = SubResource("ArrayMesh_flwwo")
 
-[node name="Name" type="Label3D" parent="Labels/LeftVentricle" unique_id=1535774915]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0075)
+[node name="Card" type="MeshInstance3D" parent="Labels/LeftVentricle/Mesh" unique_id=1043186614]
+material_override = SubResource("StandardMaterial3D_iuoaw")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_s6inh")
+
+[node name="Name" type="Label3D" parent="Labels/LeftVentricle" unique_id=102608618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
-modulate = Color(0.078431375, 0.09411765, 0.12941177, 1)
+billboard = 1
+modulate = Color(0.965, 0.972, 0.984, 1)
+outline_modulate = Color(0, 0, 0, 0.85)
 text = "Left Ventricle"
-font_size = 38
-outline_size = 0
+font_size = 40
+outline_size = 10
 
-[node name="Tricuspid" type="RigidBody3D" parent="Labels" unique_id=115669549]
+[node name="Tricuspid" type="RigidBody3D" parent="Labels" unique_id=1226605018]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.90999997, -0.5)
-script = ExtResource("8_m37a5")
+script = ExtResource("8_ymf3m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/Tricuspid" unique_id=587971426]
-shape = SubResource("BoxShape3D_t0j2w")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/Tricuspid" unique_id=1311105316]
+shape = SubResource("BoxShape3D_vx4xf")
 
-[node name="Mesh" type="MeshInstance3D" parent="Labels/Tricuspid" unique_id=1811218338]
-material_override = SubResource("StandardMaterial3D_flwwo")
+[node name="Mesh" type="Node3D" parent="Labels/Tricuspid" unique_id=649054570]
+script = ExtResource("9_lwsbr")
+side = "valve"
+
+[node name="Edge" type="MeshInstance3D" parent="Labels/Tricuspid/Mesh" unique_id=949139548]
+material_override = SubResource("StandardMaterial3D_1qlu6")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_iuoaw")
+mesh = SubResource("ArrayMesh_flwwo")
 
-[node name="Name" type="Label3D" parent="Labels/Tricuspid" unique_id=2095096099]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0075)
+[node name="Card" type="MeshInstance3D" parent="Labels/Tricuspid/Mesh" unique_id=510940600]
+material_override = SubResource("StandardMaterial3D_4x7sd")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_s6inh")
+
+[node name="Name" type="Label3D" parent="Labels/Tricuspid" unique_id=931344919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
-modulate = Color(0.078431375, 0.09411765, 0.12941177, 1)
+billboard = 1
+modulate = Color(0.965, 0.972, 0.984, 1)
+outline_modulate = Color(0, 0, 0, 0.85)
 text = "Tricuspid"
-font_size = 38
-outline_size = 0
+font_size = 40
+outline_size = 10
 
-[node name="RightAtrium" type="RigidBody3D" parent="Labels" unique_id=877924245]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.90999997, -0.5)
-script = ExtResource("8_m37a5")
+[node name="RightAtrium" type="RigidBody3D" parent="Labels" unique_id=38995484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.90999997, -0.5)
+script = ExtResource("8_ymf3m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/RightAtrium" unique_id=1358230778]
-shape = SubResource("BoxShape3D_s6inh")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/RightAtrium" unique_id=1067476688]
+shape = SubResource("BoxShape3D_yfwns")
 
-[node name="Mesh" type="MeshInstance3D" parent="Labels/RightAtrium" unique_id=1259072888]
-material_override = SubResource("StandardMaterial3D_vx4xf")
+[node name="Mesh" type="Node3D" parent="Labels/RightAtrium" unique_id=382014671]
+script = ExtResource("9_lwsbr")
+side = "right"
+
+[node name="Edge" type="MeshInstance3D" parent="Labels/RightAtrium/Mesh" unique_id=491493292]
+material_override = SubResource("StandardMaterial3D_bwel8")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_1qlu6")
+mesh = SubResource("ArrayMesh_flwwo")
 
-[node name="Name" type="Label3D" parent="Labels/RightAtrium" unique_id=655727728]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0075)
+[node name="Card" type="MeshInstance3D" parent="Labels/RightAtrium/Mesh" unique_id=1153317680]
+material_override = SubResource("StandardMaterial3D_yxgke")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_s6inh")
+
+[node name="Name" type="Label3D" parent="Labels/RightAtrium" unique_id=361261839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
-modulate = Color(0.078431375, 0.09411765, 0.12941177, 1)
+billboard = 1
+modulate = Color(0.965, 0.972, 0.984, 1)
+outline_modulate = Color(0, 0, 0, 0.85)
 text = "Right Atrium"
-font_size = 38
-outline_size = 0
+font_size = 40
+outline_size = 10
 
-[node name="Mitral" type="RigidBody3D" parent="Labels" unique_id=830488879]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.8, -0.5)
-script = ExtResource("8_m37a5")
+[node name="Mitral" type="RigidBody3D" parent="Labels" unique_id=66905221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.78999996, -0.5)
+script = ExtResource("8_ymf3m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/Mitral" unique_id=1099218508]
-shape = SubResource("BoxShape3D_4x7sd")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/Mitral" unique_id=962803771]
+shape = SubResource("BoxShape3D_qjrco")
 
-[node name="Mesh" type="MeshInstance3D" parent="Labels/Mitral" unique_id=1689045217]
-material_override = SubResource("StandardMaterial3D_yfwns")
+[node name="Mesh" type="Node3D" parent="Labels/Mitral" unique_id=920573130]
+script = ExtResource("9_lwsbr")
+side = "valve"
+
+[node name="Edge" type="MeshInstance3D" parent="Labels/Mitral/Mesh" unique_id=1827540354]
+material_override = SubResource("StandardMaterial3D_wixsn")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_bwel8")
+mesh = SubResource("ArrayMesh_flwwo")
 
-[node name="Name" type="Label3D" parent="Labels/Mitral" unique_id=803922314]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0075)
+[node name="Card" type="MeshInstance3D" parent="Labels/Mitral/Mesh" unique_id=1456306258]
+material_override = SubResource("StandardMaterial3D_ymx1v")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_s6inh")
+
+[node name="Name" type="Label3D" parent="Labels/Mitral" unique_id=2015608277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
-modulate = Color(0.078431375, 0.09411765, 0.12941177, 1)
+billboard = 1
+modulate = Color(0.965, 0.972, 0.984, 1)
+outline_modulate = Color(0, 0, 0, 0.85)
 text = "Mitral"
-font_size = 38
-outline_size = 0
+font_size = 40
+outline_size = 10
 
-[node name="RightVentricle" type="RigidBody3D" parent="Labels" unique_id=1936161043]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.5)
-script = ExtResource("8_m37a5")
+[node name="RightVentricle" type="RigidBody3D" parent="Labels" unique_id=240982527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78999996, -0.5)
+script = ExtResource("8_ymf3m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/RightVentricle" unique_id=112347372]
-shape = SubResource("BoxShape3D_yxgke")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/RightVentricle" unique_id=1023532271]
+shape = SubResource("BoxShape3D_75hep")
 
-[node name="Mesh" type="MeshInstance3D" parent="Labels/RightVentricle" unique_id=587863450]
-material_override = SubResource("StandardMaterial3D_qjrco")
+[node name="Mesh" type="Node3D" parent="Labels/RightVentricle" unique_id=308394060]
+script = ExtResource("9_lwsbr")
+side = "right"
+
+[node name="Edge" type="MeshInstance3D" parent="Labels/RightVentricle/Mesh" unique_id=1015164282]
+material_override = SubResource("StandardMaterial3D_bvjvl")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_wixsn")
+mesh = SubResource("ArrayMesh_flwwo")
 
-[node name="Name" type="Label3D" parent="Labels/RightVentricle" unique_id=989931718]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0075)
+[node name="Card" type="MeshInstance3D" parent="Labels/RightVentricle/Mesh" unique_id=1544263248]
+material_override = SubResource("StandardMaterial3D_iiy7u")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_s6inh")
+
+[node name="Name" type="Label3D" parent="Labels/RightVentricle" unique_id=1210161843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
-modulate = Color(0.078431375, 0.09411765, 0.12941177, 1)
+billboard = 1
+modulate = Color(0.965, 0.972, 0.984, 1)
+outline_modulate = Color(0, 0, 0, 0.85)
 text = "Right Ventricle"
-font_size = 38
-outline_size = 0
+font_size = 40
+outline_size = 10
 
-[node name="LeftAtrium" type="RigidBody3D" parent="Labels" unique_id=1568240849]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.8, -0.5)
-script = ExtResource("8_m37a5")
+[node name="LeftAtrium" type="RigidBody3D" parent="Labels" unique_id=158706107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.78999996, -0.5)
+script = ExtResource("8_ymf3m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/LeftAtrium" unique_id=1422861720]
-shape = SubResource("BoxShape3D_ymx1v")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/LeftAtrium" unique_id=1611799535]
+shape = SubResource("BoxShape3D_wpxvv")
 
-[node name="Mesh" type="MeshInstance3D" parent="Labels/LeftAtrium" unique_id=1332210498]
-material_override = SubResource("StandardMaterial3D_75hep")
+[node name="Mesh" type="Node3D" parent="Labels/LeftAtrium" unique_id=812147438]
+script = ExtResource("9_lwsbr")
+side = "left"
+
+[node name="Edge" type="MeshInstance3D" parent="Labels/LeftAtrium/Mesh" unique_id=1903680214]
+material_override = SubResource("StandardMaterial3D_litji")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_bvjvl")
+mesh = SubResource("ArrayMesh_flwwo")
 
-[node name="Name" type="Label3D" parent="Labels/LeftAtrium" unique_id=1860178289]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0075)
+[node name="Card" type="MeshInstance3D" parent="Labels/LeftAtrium/Mesh" unique_id=161828779]
+material_override = SubResource("StandardMaterial3D_8gr3l")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_s6inh")
+
+[node name="Name" type="Label3D" parent="Labels/LeftAtrium" unique_id=372406094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
-modulate = Color(0.078431375, 0.09411765, 0.12941177, 1)
+billboard = 1
+modulate = Color(0.965, 0.972, 0.984, 1)
+outline_modulate = Color(0, 0, 0, 0.85)
 text = "Left Atrium"
-font_size = 38
-outline_size = 0
+font_size = 40
+outline_size = 10
 
-[node name="BloodDrop" type="RigidBody3D" parent="." unique_id=422305585]
+[node name="BloodDrop" type="RigidBody3D" parent="." unique_id=1178949300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.85, -0.5)
-script = ExtResource("8_m37a5")
+script = ExtResource("8_ymf3m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="BloodDrop" unique_id=1197334731]
-shape = SubResource("BoxShape3D_iiy7u")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BloodDrop" unique_id=831570493]
+shape = SubResource("BoxShape3D_2jujr")
 
-[node name="Mesh" type="MeshInstance3D" parent="BloodDrop" unique_id=1951760655]
-material_override = SubResource("StandardMaterial3D_wpxvv")
+[node name="Mesh" type="MeshInstance3D" parent="BloodDrop" unique_id=883205010]
+material_override = SubResource("StandardMaterial3D_pbq0k")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_litji")
+mesh = SubResource("SphereMesh_s83fe")
 
-[node name="Name" type="Label3D" parent="BloodDrop" unique_id=1871287430]
+[node name="Name" type="Label3D" parent="BloodDrop" unique_id=1048298534]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
 pixel_size = 0.0009
 billboard = 1
@@ -1337,27 +1442,27 @@ text = "Blood drop"
 font_size = 34
 outline_size = 10
 
-[node name="NewValve" type="RigidBody3D" parent="." unique_id=2111988604]
+[node name="NewValve" type="RigidBody3D" parent="." unique_id=612964680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.85, -0.5)
-script = ExtResource("8_m37a5")
+script = ExtResource("8_ymf3m")
 hide_name_when_installed = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NewValve" unique_id=2034717791]
-shape = SubResource("BoxShape3D_8gr3l")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NewValve" unique_id=2120462086]
+shape = SubResource("BoxShape3D_wefj1")
 
-[node name="Mesh" type="Node3D" parent="NewValve" unique_id=1836755746]
+[node name="Mesh" type="Node3D" parent="NewValve" unique_id=651932526]
 
-[node name="Ring" type="MeshInstance3D" parent="NewValve/Mesh" unique_id=1281171671]
-material_override = SubResource("StandardMaterial3D_2jujr")
+[node name="Ring" type="MeshInstance3D" parent="NewValve/Mesh" unique_id=1741803944]
+material_override = SubResource("StandardMaterial3D_em7mj")
 cast_shadow = 0
-mesh = SubResource("TorusMesh_pbq0k")
+mesh = SubResource("TorusMesh_fy4q4")
 
-[node name="Leaflets" type="MeshInstance3D" parent="NewValve/Mesh" unique_id=1240101111]
-material_override = SubResource("StandardMaterial3D_s83fe")
+[node name="Leaflets" type="MeshInstance3D" parent="NewValve/Mesh" unique_id=1452795635]
+material_override = SubResource("StandardMaterial3D_napai")
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_wefj1")
+mesh = SubResource("CylinderMesh_c3xq2")
 
-[node name="Name" type="Label3D" parent="NewValve" unique_id=1462583778]
+[node name="Name" type="Label3D" parent="NewValve" unique_id=71845862]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
 pixel_size = 0.0009
 billboard = 1
@@ -1367,14 +1472,14 @@ text = "Replacement valve"
 font_size = 34
 outline_size = 10
 
-[node name="TutorPanel" type="Node3D" parent="." unique_id=1601189892]
+[node name="TutorPanel" type="Node3D" parent="." unique_id=2036374899]
 transform = Transform3D(0.7431448, 0, -0.6691306, 0, 1, 0, 0.6691306, 0, 0.7431448, 1.5, 1.37, -0.55)
-script = ExtResource("9_ymf3m")
+script = ExtResource("10_y8ktp")
 size = Vector2(1.3, 0.9)
 pixels_per_meter = 1050.0
 follow_player = true
 
-[node name="Caption" type="Label3D" parent="." unique_id=1944966650]
+[node name="Caption" type="Label3D" parent="." unique_id=1147724341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.09, -0.9)
 pixel_size = 0.0009
 billboard = 1
@@ -1384,9 +1489,9 @@ font_size = 40
 autowrap_mode = 3
 width = 1500.0
 
-[node name="SuccessScreen" type="Node3D" parent="." unique_id=901442735]
+[node name="SuccessScreen" type="Node3D" parent="." unique_id=314352450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.5)
-script = ExtResource("10_lwsbr")
+script = ExtResource("11_0o42f")
 size = Vector2(1.2, 0.74)
 pixels_per_meter = 1300.0
 follow_player = true
