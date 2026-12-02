@@ -20,6 +20,9 @@ signal dropped(object)
 signal installed(object, zone)
 ## Emitted when the object leaves the zone it was in.
 signal removed(object, zone)
+## Emitted when a SnapZone turned the object away (a wrong place), just
+## before it goes home. Its looks can use this to show the mistake.
+signal turned_away(object, zone)
 
 ## What kind of thing this is. A SnapZone takes objects whose type is its own.
 @export var object_type: StringName = &""

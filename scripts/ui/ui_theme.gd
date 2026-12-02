@@ -85,8 +85,8 @@ const TAG_EDGE_WIDTH := 0.008
 ## The empty slot: a dark plate with a soft light frame, the same shape as a
 ## card, so it shows against a light or a dark room without saying which
 ## card goes there.
-const TAG_SLOT := Color(0.06, 0.08, 0.12, 0.72)
-const TAG_SLOT_EDGE := Color(0.88, 0.92, 1.0, 0.55)
+const TAG_SLOT := Color(0.06, 0.08, 0.12, 0.9)
+const TAG_SLOT_EDGE := Color(0.88, 0.92, 1.0, 0.4)
 ## The leader line and its dot: faint while the slot is empty, solid once
 ## the right card is in.
 const TAG_LINE := Color(0.88, 0.92, 1.0, 0.45)

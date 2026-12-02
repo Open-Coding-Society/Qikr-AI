@@ -11,6 +11,9 @@ const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
 const SaveServiceScript := preload("res://scripts/save/save_service.gd")
 const TutorServiceScript := preload("res://scripts/tutor/tutor_service.gd")
 const LocalSaveBackend := preload("res://scripts/save/local_save_backend.gd")
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const NameTag := preload("res://scripts/ui/name_tag.gd")
+const TagSlot := preload("res://scripts/ui/tag_slot.gd")
 
 const LESSON := "biology.heart"
 const SCENE := "res://lessons/biology/heart/heart.tscn"
@@ -27,7 +30,8 @@ func tests() -> Array:
 	return [_test_scene_matches_data, _test_layout, _test_zones_dont_overlap, _test_opening, _test_labels, _test_wrong_label,
 		_test_headset_drops_forgive_near_misses, _test_valve_too_early, _test_text_fits,
 		_test_flow_in_order, _test_blood_turns_red, _test_leak_and_fix, _test_whole_lesson_clean,
-		_test_played_with_the_mouse, _test_heart_beats_without_moving_zones, _test_menu_opens_it]
+		_test_played_with_the_mouse, _test_heart_beats_without_moving_zones, _test_menu_opens_it,
+		_test_tag_look, _test_tag_feedback, _test_slot_lights_for_a_near_card]
 
 
 func before_each() -> void:
@@ -481,3 +485,90 @@ func _test_menu_opens_it() -> void:
 	main.menu.click(main.menu.start_button)
 	check("Start opens the heart scene", main.opened == SCENE, main.opened)
 	main.free()
+
+
+## The name cards and their slots look finished, and take their colors from
+## ui_theme.gd.
+func _test_tag_look() -> void:
+	await _settle()
+	var sides := {}
+	for node_name in LABELS:
+		var looks := _label(node_name).get_node_or_null("Mesh")
+		check("the %s card has the name tag look" % node_name, looks is NameTag and looks.get_node_or_null("Edge") != null
+			and looks.get_node_or_null("Card") != null)
+		if looks is NameTag:
+			sides[node_name] = looks.side
+			check("the %s card's edge is its side's color" % node_name, looks.edge_color() == UiTheme.tag_edge(looks.side), looks.edge_color())
+		var words: Label3D = _label(node_name).get_node("Name")
+		check("the %s card's words always face the player" % node_name, words.billboard == BaseMaterial3D.BILLBOARD_ENABLED
+			and words.outline_size == UiTheme.TAG_OUTLINE)
+		var look := _tag(node_name).get_node_or_null("Look")
+		check("the %s slot has a frame, a plate, a line and a dot" % node_name, look is TagSlot and look.has_node("Frame")
+			and look.has_node("Slot") and look.has_node("Line") and look.has_node("Dot"))
+	check("the edge says the side: right side blue, left side red, valves grey",
+		sides.get("RightAtrium") == "right" and sides.get("RightVentricle") == "right" and sides.get("LeftAtrium") == "left"
+		and sides.get("LeftVentricle") == "left" and sides.get("Tricuspid") == "valve" and sides.get("Mitral") == "valve", sides)
+	check("the three edge colors are different", UiTheme.TAG_EDGE_RIGHT != UiTheme.TAG_EDGE_LEFT
+		and UiTheme.TAG_EDGE_LEFT != UiTheme.TAG_EDGE_VALVE and UiTheme.TAG_EDGE_RIGHT != UiTheme.TAG_EDGE_VALVE)
+	var slot: TagSlot = _tag("Mitral").get_node("Look")
+	check("an empty slot's line is faint", slot.line_color() == UiTheme.TAG_LINE and slot.line_color().a < 1.0)
+
+
+## Right: the card turns green and its line goes solid. Wrong: the card
+## shakes and goes back.
+func _test_tag_feedback() -> void:
+	await _settle()
+	_put(_label("Mitral"), _tag("Mitral"))
+	await _settle()
+	var looks: NameTag = _label("Mitral").get_node("Mesh")
+	var slot: TagSlot = _tag("Mitral").get_node("Look")
+	check("a card on the right spot turns green", looks.edge_color() == UiTheme.TAG_EDGE_GOOD, looks.edge_color())
+	check("and its line goes solid green", slot.is_placed() and slot.line_color() == UiTheme.TAG_EDGE_GOOD and slot.line_color().a == 1.0, slot.line_color())
+	var wrong := _label("LeftAtrium")
+	var home := wrong.global_position
+	_put(wrong, _tag("RightVentricle"))
+	await process_frame
+	await process_frame
+	var wrong_looks: NameTag = wrong.get_node("Mesh")
+	check("a card on a wrong spot is back home at once, for the lesson", not wrong.is_installed and wrong.global_position.is_equal_approx(home))
+	check("but its looks shake where it was let go, then slide back", wrong_looks.is_moving() and not wrong_looks.position.is_zero_approx())
+	check("its edge stays its side's color", wrong_looks.edge_color() == UiTheme.TAG_EDGE_LEFT)
+	check("the wrong slot doesn't turn green", not _tag("RightVentricle").get_node("Look").is_placed())
+	var wait := wrong_looks.shake_time + wrong_looks.return_time + 0.2
+	await create_timer(wait).timeout
+	check("after the shake the card's looks are back on the card", not wrong_looks.is_moving() and wrong_looks.position.is_zero_approx()
+		and wrong.get_node("Name").position.is_equal_approx(Vector3(0, 0, UiTheme.TAG_SIZE.z / 2.0 + 0.004)))
+	wrong.grab()
+	check("a card taken up again is whole in the hand", wrong_looks.position.is_zero_approx())
+	wrong.cancel_grab()
+
+
+## A slot's dot lights while a card is held near it, for any card, so the
+## light never gives the answer away.
+func _test_slot_lights_for_a_near_card() -> void:
+	await _settle()
+	var slot: TagSlot = _tag("Tricuspid").get_node("Look")
+	check("no dot is lit when nothing is held", not slot.is_lit())
+	var card := _label("LeftVentricle")
+	card.grab()
+	card.global_position = _tag("Tricuspid").global_position + Vector3(0.1, 0.05, 0.05)
+	await _settle()
+	check("holding a card near a slot lights its dot, even the wrong card", slot.is_lit())
+	check("a slot far away stays dark", not _tag("LeftAtrium").get_node("Look").is_lit())
+	card.global_position = _tag("Tricuspid").global_position + Vector3(0, 0, UiTheme.TAG_NEAR + 0.2)
+	await _settle()
+	check("moving away puts it out", not slot.is_lit())
+	card.cancel_grab()
+	var drop: GrabbableObject = scene.get_node("BloodDrop")
+	drop.grab()
+	drop.global_position = _tag("Tricuspid").global_position
+	await _settle()
+	check("the blood drop is not a card: no slot lights for it", not slot.is_lit())
+	drop.cancel_grab()
+	_put(_label("Tricuspid"), _tag("Tricuspid"))
+	await _settle()
+	card.grab()
+	card.global_position = _tag("Tricuspid").global_position
+	await _settle()
+	check("a filled slot doesn't light", not slot.is_lit())
+	card.cancel_grab()

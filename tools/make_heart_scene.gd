@@ -27,6 +27,7 @@ const ModelView := preload("res://scripts/core/model_view.gd")
 const TutorPanel := preload("res://scripts/ui/tutor_panel.gd")
 const SuccessScreen := preload("res://scripts/ui/success_screen.gd")
 const NameTag := preload("res://scripts/ui/name_tag.gd")
+const TagSlot := preload("res://scripts/ui/tag_slot.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 # The lesson's own colors: blue for blood low in oxygen, red for blood rich in it.
@@ -39,7 +40,6 @@ const MUSCLE_DARK := Color("#6E222C")
 const VALVE := Color("#F2E3C6")
 const PLATE := Color("#F4F6FB")
 const INK := Color("#141821")
-const SLOT := Color(0.06, 0.08, 0.12, 0.72)
 const STEEL := Color("#C9D2E0")
 const GUIDE := Color("#0A84FF")
 const LUNG := Color("#E9A9B0")
@@ -392,17 +392,25 @@ func _tags(heart: Node3D) -> void:
 
 
 func _tag(tags: Node, node_name: String, at: Vector3, points_at: Vector3) -> void:
-	var zone := _zone(tags, node_name, at, Vector3(0.34, 0.14, 0.2))
-	var size := Vector3(0.3, 0.085, 0.008)
-	# A dark plate with a bright frame, so the empty slot shows against any
-	# real room, light or dark.
-	_mesh(zone, "Frame", _slab(size + Vector3(0.014, 0.014, -0.002)), Vector3(0, 0, -0.009), GUIDE, Vector3.ONE, true)
-	_mesh(zone, "Slot", _slab(size), Vector3(0, 0, -0.006), SLOT, Vector3.ONE, true)
-	_glow(zone, _slab(size + Vector3(0.03, 0.03, 0.0)), Vector3(0, 0, -0.008))
-	# The line starts at the slot's inner edge and ends in a dot on the part.
-	var edge := at + Vector3(-signf(at.x) * size.x / 2.0, 0, 0)
-	_pipe(tags, node_name + "Line", edge, points_at, 0.004, GUIDE).material_override = _material(GUIDE, 0.5, true)
-	_mesh(tags, node_name + "Dot", _ball(0.5, 12), points_at, GUIDE, Vector3.ONE * 0.034, true)
+	var size := UiTheme.TAG_SIZE
+	var zone := _zone(tags, node_name, at, Vector3(size.x + 0.04, 0.14, 0.2))
+	# The glow for a guided step: a soft card shape behind the slot.
+	var glow := _tag_piece(zone, "Highlight", _rounded("glow", size + Vector3(0.03, 0.03, -0.01), UiTheme.TAG_RADIUS + 0.015), UiTheme.ACCENT_SOFT)
+	glow.position = Vector3(0, 0, -0.012)
+	glow.visible = false
+	var look := _node(zone, "Look")
+	look.set_script(TagSlot)
+	# A dark plate in a soft light frame, the shape of a card, so the empty
+	# slot shows against any real room, light or dark.
+	var frame := Vector3(UiTheme.TAG_EDGE_WIDTH * 2.0, UiTheme.TAG_EDGE_WIDTH * 2.0, -0.008)
+	_tag_piece(look, "Frame", _rounded("frame", size + frame, UiTheme.TAG_RADIUS + UiTheme.TAG_EDGE_WIDTH), UiTheme.TAG_SLOT_EDGE).position = Vector3(0, 0, -0.011)
+	_tag_piece(look, "Slot", _rounded("slot", Vector3(size.x, size.y, 0.004), UiTheme.TAG_RADIUS), UiTheme.TAG_SLOT).position = Vector3(0, 0, -0.009)
+	# A thin line from the slot's inner edge to a dot on the part.
+	var edge := Vector3(-signf(at.x) * size.x / 2.0, 0, 0)
+	var line := _pipe(look, "Line", edge, points_at - at, UiTheme.TAG_LINE_RADIUS, UiTheme.TAG_LINE)
+	line.material_override = UiTheme.tag_material(UiTheme.TAG_LINE)
+	var dot := _mesh(look, "Dot", _ball(UiTheme.TAG_DOT_SIZE / 2.0, 12), points_at - at, UiTheme.TAG_DOT)
+	dot.material_override = UiTheme.tag_material(UiTheme.TAG_DOT)
 
 
 ## Where the drop of blood goes, in order. Each is in the middle of a space.
