@@ -13,6 +13,8 @@ extends Node3D
 ##                   already looking
 ##   QuizPanel       scripts/ui/quiz_panel.gd, when the lesson has "answer"
 ##                   steps: their questions come up on it
+##   PausePanel      scripts/ui/pause_panel.gd (optional): the room's menu
+##                   button opens it
 ##   Sounds          scripts/core/sounds.gd (optional): it is played "grab",
 ##                   "right", "wrong" and "done" as those things happen
 ##   and, for each of the lesson's "controls", a scripts/ui/choice_bar.gd at
@@ -81,6 +83,7 @@ var _question_coming := false
 @onready var caption: Label3D = get_node_or_null("Caption") as Label3D
 @onready var sounds: Node = get_node_or_null("Sounds")
 @onready var quiz_panel: Node = get_node_or_null("QuizPanel")
+@onready var pause_panel: Node = get_node_or_null("PausePanel")
 
 
 func _ready() -> void:
@@ -107,6 +110,14 @@ func _ready() -> void:
 	if success_screen:
 		success_screen.replay_pressed.connect(replay)
 		success_screen.menu_pressed.connect(leave)
+	if pause_panel:
+		if room and room.has_signal("menu_pressed"):
+			room.menu_pressed.connect(toggle_pause)
+		pause_panel.set_lesson(lesson.title)
+		pause_panel.resume_pressed.connect(toggle_pause)
+		pause_panel.repeat_pressed.connect(_on_pause_repeat)
+		pause_panel.restart_pressed.connect(replay)
+		pause_panel.menu_pressed.connect(leave)
 	if quiz_panel:
 		quiz_panel.answered.connect(answer)
 		quiz_panel.next_pressed.connect(next_question)
@@ -240,6 +251,37 @@ func give_hint() -> void:
 	var step_id := runner.current_step_id()
 	runner.record_hint(step_id)
 	say(step_id, {"event": "ask"})
+
+
+## True while the pause panel is open.
+func is_paused() -> bool:
+	return pause_panel != null and pause_panel.is_open()
+
+
+## Opens the pause panel in front of the player and stops the clock, or
+## closes it and lets the clock run on. Nothing to pause once the lesson is
+## over: the success screen has the same choices.
+func toggle_pause() -> void:
+	if pause_panel == null or runner == null:
+		return
+	if pause_panel.is_open():
+		pause_panel.close()
+		runner.resume()
+		return
+	if runner.state == LessonRunner.State.DONE or _left:
+		return
+	runner.pause()
+	pause_panel.set_progress("%d of %d steps done" % [runner.done_count(), runner.total()])
+	_bring_to_player(pause_panel)
+	pause_panel.open()
+	_play("tap")
+
+
+## The pause panel's "What do I do next?": back to the lesson, with the
+## tutor saying the step to do. It is a reminder, not a hint, so it is free.
+func _on_pause_repeat() -> void:
+	toggle_pause()
+	say(runner.current_step_id(), {"event": "next"})
 
 
 ## Leaves for the lesson picker. A lesson left part way is still saved, as a
