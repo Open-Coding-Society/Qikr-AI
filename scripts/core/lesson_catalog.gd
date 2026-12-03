@@ -25,6 +25,8 @@ extends RefCounted
 ##                             own facts about it
 ##   rules                     name -> a fit rule (scripts/core/fit_rules.gd)
 ##   steps                     the tasks, in teaching order (see below)
+##   controls                  things the student can switch that aren't
+##                             scored (see below)
 ##   tutor                     {notes, done, messages}: notes for an AI tutor,
 ##                             its last words, and this lesson's own wording
 ##                             for events (it wins over the file's "messages")
@@ -42,6 +44,17 @@ extends RefCounted
 ##                             shows or hides one
 ##   plus the fields its type needs ("place": zone, zone_name, accepts) and
 ##   its type's options (pass_through, decoys, guide): see step_checker.gd
+##
+## A control is a row of choices on a panel that sets one number in the
+## scene, such as a heart rate:
+##   id, title                 title is written on the panel
+##   node                      node path of the panel (scripts/ui/choice_bar.gd)
+##   target                    node path of what it sets: anything with
+##                             set_value(number), such as scripts/core/tempo.gd
+##   unit                      words after the number ("beats a minute")
+##   options                   two or more of {id, label, value, say}; the
+##                             first is the one in use when the lesson opens,
+##                             and `say` is what the tutor says when it is picked
 ##
 ## The file's "coming_soon" lists lessons that aren't built yet, so the
 ## picker can show what is next: {id, title, subject, description, image}.
@@ -202,6 +215,7 @@ func _read_lesson(entry, where: String) -> void:
 		errors.append_array(FitRules.problems(rules[rule_name], "%s.rules.%s" % [id, rule_name]))
 	if typeof(entry.get("tutor", {})) != TYPE_DICTIONARY:
 		errors.append("%s.tutor: must be an object" % id)
+	_check_controls(entry.get("controls", []), id)
 	_check_steps(entry.get("steps"), id, rules)
 	if errors.size() == before:
 		_check_fits_together(entry, id)
@@ -215,6 +229,7 @@ func _read_lesson(entry, where: String) -> void:
 		copy[key] = copy.get(key, [])
 	for key in ["objects", "rules", "tutor"]:
 		copy[key] = copy.get(key, {})
+	copy.controls = copy.get("controls", [])
 	copy.description = copy.get("description", "")
 	for entry_step in copy.steps:
 		entry_step.requires = entry_step.get("requires", [])
@@ -258,6 +273,49 @@ func _check_effects(effects, step_id: String) -> void:
 			errors.append("%s.show: must be true or false" % where)
 		elif not effect.has("tint") and not effect.has("show"):
 			errors.append("%s: needs tint or show" % where)
+
+
+func _check_controls(controls, id: String) -> void:
+	if typeof(controls) != TYPE_ARRAY:
+		errors.append("%s.controls: must be a list" % id)
+		return
+	var seen := {}
+	for i in controls.size():
+		var control = controls[i]
+		var where := "%s.controls[%d]" % [id, i]
+		if typeof(control) != TYPE_DICTIONARY:
+			errors.append("%s: must be an object" % where)
+			continue
+		for key in ["id", "title", "node", "target"]:
+			if typeof(control.get(key)) != TYPE_STRING or control[key] == "":
+				errors.append("%s.%s: must be text" % [where, key])
+		if typeof(control.get("unit", "")) != TYPE_STRING:
+			errors.append("%s.unit: must be text" % where)
+		if typeof(control.get("id")) == TYPE_STRING:
+			if seen.has(control.id):
+				errors.append("%s.id: there are two controls called %s" % [where, control.id])
+			seen[control.id] = true
+		var options = control.get("options")
+		if typeof(options) != TYPE_ARRAY or options.size() < 2:
+			errors.append("%s.options: must be a list of two or more choices" % where)
+			continue
+		var option_ids := {}
+		for n in options.size():
+			var option = options[n]
+			var at := "%s.options[%d]" % [where, n]
+			if typeof(option) != TYPE_DICTIONARY:
+				errors.append("%s: must be an object" % at)
+				continue
+			for key in ["id", "label"]:
+				if typeof(option.get(key)) != TYPE_STRING or option[key] == "":
+					errors.append("%s.%s: must be text" % [at, key])
+			if not typeof(option.get("value")) in [TYPE_INT, TYPE_FLOAT]:
+				errors.append("%s.value: must be a number" % at)
+			if typeof(option.get("say", "")) != TYPE_STRING:
+				errors.append("%s.say: must be text" % at)
+			if option_ids.has(option.get("id")):
+				errors.append("%s.id: there are two choices called %s" % [at, option.get("id")])
+			option_ids[option.get("id")] = true
 
 
 func _check_objects(objects, id: String) -> void:
