@@ -190,6 +190,27 @@ static func secondary_button(text: String) -> Button:
 	return _button(text, Color(1, 1, 1, 0.08), Color(1, 1, 1, 0.16), Color(1, 1, 1, 0.05), TEXT, HAIRLINE)
 
 
+## One of a row of choices: a quiet pill with smaller words, so a few fit
+## side by side. set_button_picked() marks the one in use.
+static func choice_button(text: String) -> Button:
+	var button := secondary_button(text)
+	button.add_theme_font_size_override("font_size", SIZE_SMALL)
+	button.custom_minimum_size = Vector2(0, 64)
+	return button
+
+
+## Shows a quiet button as the one that is picked (filled blue) or not.
+static func set_button_picked(button: Button, picked: bool) -> void:
+	button.set_meta("picked", picked)
+	var fill := ACCENT if picked else Color(1, 1, 1, 0.08)
+	var hover := ACCENT_HOVER if picked else Color(1, 1, 1, 0.16)
+	var pressed := ACCENT_PRESSED if picked else Color(1, 1, 1, 0.05)
+	var border := Color(0, 0, 0, 0) if picked else HAIRLINE
+	button.add_theme_stylebox_override("normal", _pill(fill, border))
+	button.add_theme_stylebox_override("hover", _pill(hover, border if picked else HAIRLINE_STRONG))
+	button.add_theme_stylebox_override("pressed", _pill(pressed, border))
+
+
 static func _button(text: String, fill: Color, hover: Color, pressed: Color, font_color: Color, border: Color) -> Button:
 	var button := Button.new()
 	button.text = text
