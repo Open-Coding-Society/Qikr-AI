@@ -205,7 +205,7 @@
           "requires": ["biology.heart.flow_left_ventricle"],
           "hint": "The left ventricle pumps up through the aortic valve into the aorta, the big red artery that arches over the top.",
           "why": "That is one full trip. But look at the heart's left side, on your right: with each beat, some blood is slipping backward.",
-          "effects": [{"node": "Heart/Leak", "show": true}]
+          "effects": [{"node": "Heart/Leak", "show": true}, {"node": "Heart/FlowLoop", "show": true}]
         },
         {
           "id": "biology.heart.fix_valve",
