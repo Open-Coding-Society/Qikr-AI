@@ -199,6 +199,45 @@ static func choice_button(text: String) -> Button:
 	return button
 
 
+## One answer in a list: a wide quiet button with its words on the left.
+static func answer_button(text: String) -> Button:
+	var button := secondary_button(text)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", SIZE_SMALL)
+	button.add_theme_color_override("font_disabled_color", TEXT_SOFT)
+	button.custom_minimum_size = Vector2(0, 76)
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return button
+
+
+## Marks an answer "right" (green), "wrong" (amber, faded) or "" (plain),
+## in every state, so it shows on a button that is switched off too.
+static func set_button_mark(button: Button, mark: String) -> void:
+	button.set_meta("mark", mark)
+	var fill := Color(1, 1, 1, 0.08)
+	var border := HAIRLINE
+	var words := TEXT
+	match mark:
+		"right":
+			fill = GOOD_SOFT
+			border = GOOD
+			words = GOOD
+		"wrong":
+			fill = WARN_SOFT
+			border = WARN
+			words = TEXT_MUTED
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(state, _pill(fill, border))
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+		button.add_theme_color_override(state, words)
+
+
+## Colors a line of feedback: "good", "warn" or plain.
+static func set_label_kind(text_label: Label, kind: String) -> void:
+	text_label.add_theme_color_override("font_color", {"good": GOOD, "warn": WARN}.get(kind, TEXT_SOFT))
+
+
 ## Shows a quiet button as the one that is picked (filled blue) or not.
 static func set_button_picked(button: Button, picked: bool) -> void:
 	button.set_meta("picked", picked)
