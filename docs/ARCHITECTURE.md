@@ -71,6 +71,8 @@ Lessons are data. The engine is small and shared, and it never names a lesson. T
 
 `settings_panel.gd` is the settings screen on the menu: one line of data per setting, saved per learner through SaveService the moment it is pressed. `room.gd` and `sounds.gd` listen for the change, so nothing needs a restart. The height and size settings move and scale the player, not the lesson (`place_lesson()` in `room.gd`), so every lesson gets them for free and no zone or label can drift out of line.
 
+`pause_panel.gd` comes up on the room's menu button (Esc on a laptop) with Resume, a reminder of the step to do, Restart and All lessons. The lesson's clock stops while it is open.
+
 `quiz_panel.gd` shows one question at a time for steps of type `"answer"`, and `choice_bar.gd` a row of choices for a lesson's `"controls"`. Both only show and report presses; `lesson_scene.gd` decides what a press means.
 
 ### Lessons: `lessons/<subject>/<lesson>/`
