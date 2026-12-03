@@ -13,6 +13,8 @@ const LessonCatalog := preload("res://scripts/core/lesson_catalog.gd")
 
 ## The player pressed Start on a lesson that can be played.
 signal lesson_chosen(lesson_id: String)
+## The player pressed Settings.
+signal settings_pressed
 
 ## Where lessons come from; tests pass their own catalog before _ready.
 var catalog = null
@@ -23,6 +25,7 @@ var selected_id := ""
 ## Card buttons by entry id, and the hero's main button.
 var cards: Dictionary = {}
 var start_button: Button
+var settings_button: Button
 
 var _hero_picture: TextureRect
 var _hero_chips: HBoxContainer
@@ -151,7 +154,13 @@ func _hero() -> Control:
 	_hero_note = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_SOFT, UITheme.semibold())
 	_hero_note.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_hero_note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_hero_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(_hero_note)
+	settings_button = UITheme.secondary_button("Settings")
+	settings_button.name = "Settings"
+	settings_button.custom_minimum_size = Vector2(0, 92)
+	settings_button.pressed.connect(func() -> void: settings_pressed.emit())
+	actions.add_child(settings_button)
 	return frame
 
 
