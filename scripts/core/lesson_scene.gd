@@ -11,6 +11,8 @@ extends Node3D
 ##   Caption         a Label3D near the action (optional): it shows the first
 ##                   sentence of what the tutor says, where the player is
 ##                   already looking
+##   Sounds          scripts/core/sounds.gd (optional): it is played "grab",
+##                   "right", "wrong" and "done" as those things happen
 ##   and a GrabbableObject or SnapZone at every node path the lesson's data
 ##   names (its objects, each step's zone and decoys).
 ##
@@ -63,6 +65,7 @@ var _saved_on_leaving := false
 @onready var tutor_panel: Node = get_node_or_null("TutorPanel")
 @onready var success_screen: Node = get_node_or_null("SuccessScreen")
 @onready var caption: Label3D = get_node_or_null("Caption") as Label3D
+@onready var sounds: Node = get_node_or_null("Sounds")
 
 
 func _ready() -> void:
@@ -264,6 +267,7 @@ func _is_choice_for(zone: SnapZone, object: GrabbableObject) -> bool:
 
 func _on_grabbed(_object: GrabbableObject) -> void:
 	runner.start()
+	_play("grab")
 
 
 func _on_snapped(zone: SnapZone, _object: GrabbableObject) -> void:
@@ -275,6 +279,7 @@ func _on_snapped(zone: SnapZone, _object: GrabbableObject) -> void:
 	_update_guides()
 	if runner.state == LessonRunner.State.DONE:
 		return
+	_play("right")
 	_said += 1
 	var mine := _said
 	var praise: String = await _ask(step_id, {"event": "step_done"})
@@ -288,6 +293,7 @@ func _on_rejected(zone: SnapZone, object: GrabbableObject, verdict: Dictionary) 
 	var step_id: String = zone_steps.get(zone, decoys.get(zone, {}).get("step_id", ""))
 	var outcome := str(verdict.get("outcome", "wrong_object"))
 	runner.record_mistake(step_id, outcome, "%s on %s" % [object.display_name, zone.display_name])
+	_play("wrong")
 	var context := {
 		"event": outcome,
 		"object": object.display_name,
@@ -314,6 +320,7 @@ func _on_finished(result: Dictionary) -> void:
 	if tutor_panel:
 		tutor_panel.set_buttons_enabled(false)
 	lesson_finished.emit(result)
+	_play("done")
 	_said += 1
 	var mine := _said
 	_show_success_later(result, progress)
@@ -444,6 +451,11 @@ static func first_sentence(text: String) -> String:
 		if at >= 0:
 			line = line.left(at + 1)
 	return line
+
+
+func _play(sound: String) -> void:
+	if sounds and sounds.has_method("play"):
+		sounds.play(sound)
 
 
 func _problem(message: String) -> void:
