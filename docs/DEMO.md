@@ -19,7 +19,7 @@ To see the app's own errors while it runs: `adb logcat -s godot`.
 |---|---|---|
 | 1 | The real room shows behind the menu (passthrough), with no black sky or floor | In `project.godot` check `openxr/extensions/meta/passthrough` and `openxr/environment_blend_mode`; in the export preset check `meta_xr_features/passthrough` |
 | 2 | The menu is in front of you at a comfortable distance and its text is sharp | Its place and size are in `scenes/main.tscn` |
-| 3 | A thin ray shows from the right controller only when it is on a panel; the trigger presses **Start lesson** | Controller actions are in `openxr_action_map.tres`. The pointing hand is `pointer_hand` in `DEFAULT_SETTINGS` in `scripts/save/save_service.gd` (there is no settings screen yet) |
+| 3 | A thin ray shows from the right controller only when it is on a panel; the trigger presses **Start lesson** | Controller actions are in `openxr_action_map.tres`. The pointing hand is in **Settings** on the menu |
 | 4 | The heart is about a step in front of you, between waist and head height, open at the front, and its chambers beat | `HEART_AT` (set in `_read_model()`) and `MODEL_SCALE` in `tools/make_heart_scene.gd`, then rebuild the scene with that tool |
 | 5 | The six labels are in two rows in front of the heart at waist height and you can grab each one with grip or trigger | The label shelf is set in `_labels()` in the same tool |
 | 6 | A held label sits in your hand and turns with your wrist; letting go on its slot snaps it in with a tap you can feel | `scripts/input/vr_grabber.gd` |
@@ -33,6 +33,7 @@ To see the app's own errors while it runs: `adb logcat -s godot`.
 | 14 | Taking the headset off and putting it back on does not add to the lesson's time | |
 | 15 | You hear a soft heartbeat coming from the heart, in time with the squeeze. A tick when you grab, a chime for a right place, a low note for a wrong one. | Check the headset volume. The sounds are in `scripts/core/sounds.gd` |
 | 16 | A small **Heart rate** panel is up and to the left of the heart. Pointing at **Exercising** and pressing the trigger speeds the beat up over a second or two, the heartbeat sound keeps time with it, and the tutor says why. **Resting** slows it again | The panel's place and size are in `_pace()` in `tools/make_heart_scene.gd`; the rates and the words are under `"controls"` in `data/lessons.json` |
+| 17 | **Settings** on the menu swaps it for the settings panel. Each choice takes effect at once: **Seated** lowers the view, **Left** moves the ray to the left controller, **Turning Off** stops the thumbstick turning you, **Sound Off** silences the lesson. **Done** brings the menu back, and the choices are still there after restarting the app | The rows are `ROWS` in `scripts/ui/settings_panel.gd`; `apply_settings()` in `scripts/core/room.gd` reads them |
 
 Write down anything that is off, with the row number.
 
