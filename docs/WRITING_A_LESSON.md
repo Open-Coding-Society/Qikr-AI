@@ -1,0 +1,92 @@
+# Writing a lesson
+
+A lesson is one entry in `data/lessons.json` and one scene. This page is about the entry: what to write, in what order, and how to check it. The README's **Add a lesson** section covers building the scene.
+
+## Start from the smallest lesson that works
+
+```json
+{
+  "id": "space.planets",
+  "title": "The inner planets",
+  "subject": "space",
+  "scene": "res://lessons/space/planets/planets.tscn",
+  "goal": "Put each planet on its orbit.",
+  "objects": {
+    "Planets/Earth": {"type": "earth", "name": "Earth"}
+  },
+  "steps": [
+    {
+      "id": "space.planets.place_earth",
+      "title": "Place Earth",
+      "type": "place",
+      "zone": "Orbits/Third",
+      "zone_name": "third orbit",
+      "accepts": "earth",
+      "hint": "Earth is the third planet from the Sun.",
+      "why": "Earth sits where water can stay liquid."
+    }
+  ]
+}
+```
+
+- `id` is `subject.lesson`, and each step's id is `subject.lesson.step_name`. Lowercase letters, digits and `_` only. Saves and a backend use these ids, so don't rename one after students have played it.
+- `objects` maps a node path in the scene to what the thing is. `type` is what steps ask for; `name` is how the tutor says it in a sentence.
+- A step's `zone` is the node path of the place, `zone_name` is how the tutor says it, and `accepts` is the object `type` that belongs there.
+
+## Then add the words
+
+| Field | Where the student sees it |
+|---|---|
+| `description`, `image`, `minutes` | The lesson picker |
+| `intro` | The tutor's first words |
+| step `hint` | The Hint button, and after a wrong try |
+| step `why` | When the step is done |
+| `learned` | The success screen |
+| object `label`, `fact` | On a name card, and under it once it is in place |
+
+Write the `hint` so it helps without giving the answer away, and the `why` as the one thing to remember from the step.
+
+## Options for a step
+
+| Option | What it does |
+|---|---|
+| `requires` | Ids of earlier steps that must be done first. Steps without it can be done in any order. |
+| `optional` | The lesson can finish without it. |
+| `pass_through` | The object only has to touch the place, then moves on. Use it for a route (the blood drop through the heart). |
+| `decoys` | Other places that look just as likely: `{"node/path": "its name"}`. A drop there is a mistake. |
+| `guide` | `false` turns off the glow on the right place, when finding it is the task. |
+| `rule` | The name of a fit rule in the lesson's `rules`, for parts that must match (see `scripts/core/fit_rules.gd`). |
+| `effects` | What changes when the step is done: `{"node": "path", "tint": "#E5484D"}` or `{"node": "path", "show": true}`. |
+| `tutor` | This step's own wording for an event, such as `{"step_done": "Cube sorted."}`. |
+
+## Scoring
+
+`"score": {"start": 100, "per_mistake": 10, "per_hint": 0, "min": 0}`. Leave out what you don't change.
+
+## Check it
+
+```
+godot --headless --script res://tools/check_lessons.gd
+```
+
+It reads the file, opens each lesson's scene, and prints one line per problem:
+
+```
+error    space.planets: zone "Orbits/Third" isn't a SnapZone in res://lessons/space/planets/planets.tscn
+warning  space.planets: no intro, so the tutor opens with nothing to say
+1 lesson checked: 1 error, 1 warning
+```
+
+- A line starting `error    data:` means the entry itself is wrong, and names the field.
+- Other errors mean the scene and the entry disagree: a node path that isn't in the scene, a grabbable thing the entry doesn't list, a scene made for a different lesson.
+- Warnings are things a student would notice: a step with no hint, a missing picture.
+
+Errors fail the check on a pull request. Warnings don't.
+
+## Mistakes that are easy to make
+
+- **A node path with a typo.** Paths are from the scene's root, like `Heart/Seats/Mitral`, and capital letters matter.
+- **Two places that are a choice, under different parents.** All the slots a student picks between must share one parent node. That is how a drop on the wrong one counts as a mistake.
+- **A step that waits for a later step.** `requires` can only name steps above it.
+- **Renaming an id.** Old saves keep the old id. Add a new step instead.
+- **A `{slot}` the tutor can't fill.** The shared sentences in `"messages"` may use `{title}`, `{intro}`, `{step}`, `{hint}`, `{why}`, `{object}`, `{zone}`, `{problem}`, `{missing}`, `{score}`, `{time}` and `{mistakes}`.
