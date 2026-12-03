@@ -11,6 +11,8 @@ extends Node3D
 ##   Caption         a Label3D near the action (optional): it shows the first
 ##                   sentence of what the tutor says, where the player is
 ##                   already looking
+##   QuizPanel       scripts/ui/quiz_panel.gd, when the lesson has "answer"
+##                   steps: their questions come up on it
 ##   Sounds          scripts/core/sounds.gd (optional): it is played "grab",
 ##                   "right", "wrong" and "done" as those things happen
 ##   and, for each of the lesson's "controls", a scripts/ui/choice_bar.gd at
@@ -40,6 +42,9 @@ const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
 ## In the headset the success screen comes up this far in front of the
 ## player (meters), wherever they are standing.
 @export var success_distance := 1.4
+## Seconds before a question comes up after the move that led to it, for
+## the same reason as `finish_delay`.
+@export var question_delay := 2.0
 
 ## Emitted when the lesson is over and its result is saved.
 signal lesson_finished(result: Dictionary)
@@ -52,6 +57,10 @@ var zones: Dictionary = {}
 var zone_steps: Dictionary = {}
 ## Decoy zones: node path -> {step_id, name}.
 var decoys: Dictionary = {}
+## The answers picked so far: step id -> the right choice's place.
+var answers: Dictionary = {}
+## The step whose question is on the quiz panel now ("" for none).
+var asking := ""
 ## The lesson's controls by id: {bar, target, data, chosen}.
 var controls: Dictionary = {}
 ## What is wrong with the scene or the data (also printed as errors).
@@ -64,12 +73,14 @@ var last_message := ""
 var _said := 0
 var _left := false
 var _saved_on_leaving := false
+var _question_coming := false
 
 @onready var room: Node = get_node_or_null("Room")
 @onready var tutor_panel: Node = get_node_or_null("TutorPanel")
 @onready var success_screen: Node = get_node_or_null("SuccessScreen")
 @onready var caption: Label3D = get_node_or_null("Caption") as Label3D
 @onready var sounds: Node = get_node_or_null("Sounds")
+@onready var quiz_panel: Node = get_node_or_null("QuizPanel")
 
 
 func _ready() -> void:
@@ -96,6 +107,9 @@ func _ready() -> void:
 	if success_screen:
 		success_screen.replay_pressed.connect(replay)
 		success_screen.menu_pressed.connect(leave)
+	if quiz_panel:
+		quiz_panel.answered.connect(answer)
+		quiz_panel.next_pressed.connect(next_question)
 	_setup_controls()
 	_update_guides()
 	say("", {"event": "intro"})
@@ -147,6 +161,11 @@ func _apply_data() -> void:
 			decoy.judge_with = _judge_decoy.bind(step.id)
 			decoy.rejected.connect(_on_rejected)
 			decoys[decoy] = {"step_id": step.id, "name": decoy.display_name}
+	if quiz_panel == null:
+		for step in lesson.steps:
+			if step.type == "answer":
+				_problem('step "%s" asks a question, so %s needs a QuizPanel' % [step.id, scene_file_path])
+				break
 	# Anything grabbable or droppable the data doesn't list would never count.
 	for node in find_children("*", "Node3D", true, false):
 		if node is GrabbableObject and not objects.has(node):
@@ -250,7 +269,7 @@ func world() -> Dictionary:
 		for object in zone.installed_objects:
 			types.append(String(object.object_type))
 		zone_states[path] = {"filled": zone.is_filled(), "objects": types}
-	return {"zones": zone_states}
+	return {"zones": zone_states, "answers": answers}
 
 
 ## The steps as the tutor panel shows them.
@@ -392,6 +411,8 @@ func _show_success_later(result: Dictionary, progress: Dictionary) -> void:
 		await get_tree().create_timer(finish_delay).timeout
 	if not is_instance_valid(self) or not is_inside_tree() or _left:
 		return
+	if quiz_panel:
+		quiz_panel.visible = false
 	_bring_to_player(success_screen)
 	success_screen.show_result(lesson, result, progress, last_message if runner.state == LessonRunner.State.DONE else "")
 
@@ -466,6 +487,98 @@ func _update_guides() -> void:
 		zone.set_marker(reached.has(zone.get_parent()) and not zone.is_filled() and runner.state != LessonRunner.State.DONE)
 	if tutor_panel:
 		tutor_panel.set_steps(step_states())
+	_bring_question()
+
+
+## When the step to do now is a question and nothing is on the quiz panel,
+## brings the question up after `question_delay`.
+func _bring_question() -> void:
+	if quiz_panel == null or asking != "" or _question_coming or runner.state == LessonRunner.State.DONE:
+		return
+	if runner.step(runner.current_step_id()).get("type") != "answer":
+		return
+	_question_coming = true
+	if question_delay > 0.0 and is_inside_tree():
+		await get_tree().create_timer(question_delay).timeout
+	_question_coming = false
+	if not is_instance_valid(self) or not is_inside_tree() or _left or runner.state == LessonRunner.State.DONE:
+		return
+	var step_id := runner.current_step_id()
+	var step := runner.step(step_id)
+	if step.get("type") != "answer":
+		return
+	asking = step_id
+	_bring_to_player(quiz_panel)
+	quiz_panel.ask(step.question, step.choices, "Question %d of %d" % [_question_number(step_id), _question_count()])
+
+
+func _question_count() -> int:
+	var count := 0
+	for step_id in runner.step_ids():
+		if runner.step(step_id).get("type") == "answer":
+			count += 1
+	return count
+
+
+func _question_number(step_id: String) -> int:
+	var number := 0
+	for other in runner.step_ids():
+		if runner.step(other).get("type") == "answer":
+			number += 1
+		if other == step_id:
+			break
+	return number
+
+
+## The player picked an answer to the question on the quiz panel. The right
+## one finishes the step; a wrong one is a mistake, and the tutor nudges.
+func answer(index: int) -> void:
+	var step_id := asking
+	if step_id == "" or runner.is_done(step_id) or runner.state == LessonRunner.State.DONE:
+		return
+	var step := runner.step(step_id)
+	if index < 0 or index >= step.choices.size():
+		return
+	runner.start()
+	_said += 1
+	var mine := _said
+	if index != int(step.answer):
+		runner.record_mistake(step_id, "wrong_answer", str(step.choices[index]))
+		_play("wrong")
+		var nudge: String = await _ask(step_id, {"event": "wrong_answer", "object": str(step.choices[index])})
+		if asking == step_id and is_inside_tree():
+			quiz_panel.mark_wrong(index, nudge)
+		if mine == _said:
+			_show(nudge, "warn")
+		return
+	answers[step_id] = index
+	if not StepChecker.is_done(step, world()) or not runner.complete_step(step_id):
+		return
+	_apply_effects(step.get("effects", []))
+	_update_guides()
+	if runner.state != LessonRunner.State.DONE:
+		_play("right")
+	var praise: String = await _ask(step_id, {"event": "step_done"})
+	if asking != step_id or not is_inside_tree():
+		return
+	var more: bool = runner.step(runner.current_step_id()).get("type") == "answer" and runner.state != LessonRunner.State.DONE
+	quiz_panel.mark_right(index, praise, "Next question" if more else "")
+	if mine == _said:
+		_show(praise, "good")
+
+
+## The quiz panel's Next button: on to the next question, if there is one.
+func next_question() -> void:
+	if asking == "" or not runner.is_done(asking):
+		return
+	asking = ""
+	if runner.step(runner.current_step_id()).get("type") == "answer":
+		var wait := question_delay
+		question_delay = 0.0
+		_bring_question()
+		question_delay = wait
+	elif quiz_panel:
+		quiz_panel.visible = false
 
 
 ## Asks the tutor and returns the words, without showing them. The tutor
