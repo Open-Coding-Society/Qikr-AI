@@ -42,7 +42,8 @@ extends RefCounted
 ##   effects                   what changes in the scene when the step is done:
 ##                             [{node, tint}] colors a node, [{node, show}]
 ##                             shows or hides one
-##   plus the fields its type needs ("place": zone, zone_name, accepts) and
+##   plus the fields its type needs ("place": zone, zone_name, accepts;
+##   "answer": question, choices, answer) and
 ##   its type's options (pass_through, decoys, guide): see step_checker.gd
 ##
 ## A control is a row of choices on a panel that sets one number in the

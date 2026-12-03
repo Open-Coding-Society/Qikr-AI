@@ -18,10 +18,16 @@ extends RefCounted
 ##              guide         false to not light up the zone when the step
 ##                            is next: finding the place is the task
 ##
+##   "answer" pick the right one of a few written answers to `question`.
+##            `choices` is the list of answers and `answer` the place of the
+##            right one in it, counting from 0. Done once that one is picked.
+##            The scene needs a scripts/ui/quiz_panel.gd named QuizPanel.
+##
 ## is_done() reads the world as plain data, so it can be tested with no scene:
-##   {"zones": {"<node path>": {"filled": true, "objects": ["label"]}}}
+##   {"zones": {"<node path>": {"filled": true, "objects": ["label"]}},
+##    "answers": {"<step id>": 1}}
 
-const TYPES := ["place"]
+const TYPES := ["place", "answer"]
 
 
 ## What's wrong with a step's data for its type ([] when it's fine).
@@ -44,6 +50,19 @@ static func problems(step: Dictionary, where: String) -> PackedStringArray:
 						found.append("%s.decoys.%s: must be text" % [where, path])
 					if path == step.get("zone"):
 						found.append("%s.decoys.%s: is the step's own zone" % [where, path])
+		"answer":
+			if typeof(step.get("question")) != TYPE_STRING or step.question == "":
+				found.append("%s.question: must be text" % where)
+			var choices = step.get("choices")
+			var listed: bool = typeof(choices) == TYPE_ARRAY and choices.size() >= 2 and choices.size() <= 4
+			if listed:
+				for choice in choices:
+					listed = listed and typeof(choice) == TYPE_STRING and choice != ""
+			if not listed:
+				found.append("%s.choices: must be a list of two to four answers" % where)
+			var right = step.get("answer")
+			if not typeof(right) in [TYPE_INT, TYPE_FLOAT] or right != floorf(right) or right < 0 or (listed and right >= choices.size()):
+				found.append("%s.answer: must be the place of the right choice, counting from 0" % where)
 		_:
 			found.append("%s.type: must be one of %s" % [where, ", ".join(TYPES)])
 	return found
@@ -71,4 +90,7 @@ static func is_done(step: Dictionary, world: Dictionary) -> bool:
 		"place":
 			var zone: Dictionary = world.get("zones", {}).get(step.get("zone", ""), {})
 			return zone.get("filled", false)
+		"answer":
+			var picked = world.get("answers", {}).get(step.get("id", ""))
+			return typeof(picked) in [TYPE_INT, TYPE_FLOAT] and int(picked) == int(step.get("answer", -1))
 	return false
