@@ -1,6 +1,7 @@
 extends "res://scripts/ui/screen_3d.gd"
-## The settings screen: how the player plays (standing or seated), which hand
-## points, snap turning and how loud the sound is. Each row is a title and a
+## The settings screen: how the player plays (standing or seated), how high
+## and how big the lesson is, which hand points, snap turning and how loud
+## the sound is. Each row is a title and a
 ## row of choices with the saved one picked, and Done closes it.
 ##
 ## Pressing a choice saves it straight away through SaveService, so the
@@ -21,6 +22,10 @@ signal setting_changed(key: String, value)
 const ROWS := [
 	{"key": "comfort", "title": "Play", "default": "standing",
 		"options": [{"label": "Standing", "value": "standing"}, {"label": "Seated", "value": "seated"}]},
+	{"key": "height", "title": "Lesson height", "default": "usual",
+		"options": [{"label": "Lower", "value": "low"}, {"label": "Usual", "value": "usual"}, {"label": "Higher", "value": "high"}]},
+	{"key": "reach", "title": "Lesson size", "default": "full",
+		"options": [{"label": "Smaller", "value": "small"}, {"label": "Full size", "value": "full"}]},
 	{"key": "pointer_hand", "title": "Pointer hand", "default": "right",
 		"options": [{"label": "Left", "value": "left"}, {"label": "Right", "value": "right"}]},
 	{"key": "snap_turn", "title": "Turning", "default": true,

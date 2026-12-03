@@ -23,5 +23,5 @@ pixels_per_meter = 1000.0
 [node name="SettingsPanel" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -1.6)
 script = ExtResource("4_settings")
-size = Vector2(1.1, 0.8)
+size = Vector2(1.1, 0.92)
 pixels_per_meter = 1000.0
