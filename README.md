@@ -88,6 +88,8 @@ GODOT=/path/to/godot tests/run_all.sh
 
 Or one at a time: `godot --headless --script res://tests/run_heart_tests.gd`.
 
+GitHub runs the same suites on every pull request (`.github/workflows/tests.yml`), so a red check on a PR means a suite failed.
+
 ## Where things are
 
 | Path | What |
