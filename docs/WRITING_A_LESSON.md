@@ -59,6 +59,28 @@ Write the `hint` so it helps without giving the answer away, and the `why` as th
 | `effects` | What changes when the step is done: `{"node": "path", "tint": "#E5484D"}` or `{"node": "path", "show": true}`. |
 | `tutor` | This step's own wording for an event, such as `{"step_done": "Cube sorted."}`. |
 
+## Controls
+
+A control is something the student can switch that isn't scored, such as the heart's pace. In the entry:
+
+```json
+"controls": [
+  {
+    "id": "pace",
+    "title": "Heart rate",
+    "node": "PaceBar",
+    "target": "Heart/Tempo",
+    "unit": "beats a minute",
+    "options": [
+      {"id": "rest", "label": "Resting", "value": 60, "say": "At rest, a healthy heart beats about 60 to 100 times a minute."},
+      {"id": "exercise", "label": "Exercising", "value": 130, "say": "The heart beats faster to send the muscles more blood."}
+    ]
+  }
+]
+```
+
+In the scene, `node` is a `Node3D` with `scripts/ui/choice_bar.gd` and `target` is anything with `set_value(number)`, such as a `scripts/core/tempo.gd` that lists the scene's `pulse.gd` nodes. The first option is the one in use when the lesson opens. When the student picks another, the target gets its `value` and the tutor says its `say`.
+
 ## Scoring
 
 `"score": {"start": 100, "per_mistake": 10, "per_hint": 0, "min": 0}`. Leave out what you don't change.

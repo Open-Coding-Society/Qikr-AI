@@ -53,6 +53,7 @@ Lessons are data. The engine is small and shared, and it never names a lesson. T
 | `model_view.gd` | Holds an imported model and hides the parts of it a lesson doesn't want shown. |
 | `sounds.gd` | A lesson's sounds, made in code from a few notes each (no audio files): a tick, a chime, a low note, an ending tune, and a beat that keeps time with a `pulse.gd`. A lesson adds its own as data. |
 | `path_flow.gd` | Beads that travel a route through places in the scene, again and again, changing color at one of them and surging with a `pulse.gd`. The heart uses it for blood that keeps going round once the route is traced. |
+| `tempo.gd` | One dial that sets the `rate` of the nodes it lists, easing between values, so a whole scene speeds up together (the heart rate). |
 | `room.gd`, `pulse.gd` | The space the player is in (light, player, input) and a small "beat" animation. In the headset `room.gd` turns on passthrough and removes the virtual floor and sky, so only the lesson is drawn over the real room. |
 
 ### Input: `scripts/input/`
