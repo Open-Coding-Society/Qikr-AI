@@ -26,7 +26,7 @@ To see the app's own errors while it runs: `adb logcat -s godot`.
 | 7 | A wrong label goes back to the shelf and the tutor explains | |
 | 8 | After the labels, seven blue rings appear. The drop can be carried to the highest ring (the lungs, about 1.8 m up on your right) without stretching | Lower `HEART_AT` in `_read_model()` in `tools/make_heart_scene.gd` and rebuild |
 | 9 | The drop turns red at the pink lung, on your right | |
-| 10 | After the full trip, yellow arrows pulse at the mitral valve and four rings light up at the four valves | |
+| 10 | After the full trip, yellow arrows pulse at the mitral valve and four rings light up at the four valves. Small beads now travel the whole route by themselves, blue to the lungs and red after, moving in pushes with the beat | |
 | 11 | The replacement valve on the mitral valve stops the arrows. About three seconds later the success screen comes up in front of you, wherever you are standing | `finish_delay` and `success_distance`, set in `_build()` in `tools/make_heart_scene.gd`; then rebuild |
 | 12 | Flicking a thumbstick left or right turns the heart around you | `SNAP_TURN` in `scripts/core/room.gd` |
 | 13 | It stays smooth the whole way through. To measure, watch `adb logcat -s VrApi` (each line has `FPS=`) or use the OVR Metrics Tool; it should hold 72 | First set `anti_aliasing/quality/msaa_3d=0` in `project.godot`. Then lower `pixels_per_meter` (menu: `scenes/main.tscn`; lesson panels: `_panels()` in the tool) |
