@@ -55,6 +55,9 @@ func _ready() -> void:
 	var saves := get_node_or_null("/root/SaveService")
 	if saves and saves.has_method("setting"):
 		set_volume(float(saves.setting("volume", volume)))
+		# The learner can change the volume in the settings while this plays.
+		if saves.has_signal("profile_changed"):
+			saves.profile_changed.connect(func() -> void: set_volume(float(saves.setting("volume", volume))))
 	var beater := get_node_or_null(beat_with)
 	if beater and beater.has_signal("beat"):
 		beater.beat.connect(func() -> void: play(beat_sound))
