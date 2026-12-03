@@ -37,6 +37,9 @@ const HEIGHTS := {"low": 0.2, "usual": 0.0, "high": -0.15}
 ## The "reach" setting: how big the lesson looks for each choice. Smaller
 ## also brings its far parts nearer, for small arms and small rooms.
 const REACHES := {"small": 0.8, "full": 1.0}
+## The controller buttons that open a lesson's pause panel: the left
+## controller's menu button, and B or Y.
+const MENU_ACTIONS := ["menu_button", "by_button"]
 ## Degrees one flick of the thumbstick turns the lesson around the player.
 const SNAP_TURN := 30.0
 
@@ -65,6 +68,10 @@ const SNAP_TURN := 30.0
 var grabber: Node
 ## True when the app is running in a headset.
 var in_vr := false
+
+## The player pressed the menu button (Esc on a laptop). A lesson opens its
+## pause panel on it.
+signal menu_pressed
 ## True when the real room is showing behind the lesson.
 var seeing_real_room := false
 
@@ -112,6 +119,8 @@ func start_headset(xr: XRInterface) -> void:
 	$XROrigin3D/XRCamera3D.make_current()
 	mouse_grabber.set_process_unhandled_input(false)
 	grabber = vr_grabber
+	for hand in [$XROrigin3D/LeftHand, $XROrigin3D/RightHand]:
+		hand.button_pressed.connect(_on_hand_button)
 	if passthrough:
 		show_real_room(xr)
 	for signal_name in ["session_visible", "session_stopping"]:
@@ -177,8 +186,16 @@ func eye_position() -> Vector3:
 	return $XROrigin3D/XRCamera3D.global_position if in_vr else camera.global_position
 
 
+func _on_hand_button(action: String) -> void:
+	if MENU_ACTIONS.has(action):
+		menu_pressed.emit()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if in_vr:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		menu_pressed.emit()
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		_orbiting = event.pressed
