@@ -74,7 +74,8 @@ A lesson is one data entry and one scene. No engine code changes.
    - Zones that are alternatives to each other (all the label slots, all the valve seats) must be children of one parent node. That is how the lesson knows a drop on the wrong one is a mistake.
    - Optional children: a `Label3D` named `Name` on an object shows its name. On a zone, a `Marker3D` named `SnapPoint` sets where the object ends up, a node named `Marker` shows that a place is there, and a node named `Highlight` is the glow for "do this next".
 4. **Run it.** The lesson appears in the menu. If it doesn't, look in the Output panel for lines starting `lessons.json:` (the entry is wrong, and says which field). Lines starting `Lesson <id>:` mean the scene and the entry disagree, and say exactly what is missing or extra.
-5. **Test it.** Copy `tests/run_heart_tests.gd`, point it at your scene, and play the lesson through in code.
+5. **Check it.** `godot --headless --script res://tools/check_lessons.gd` reads the entry, opens the scene and prints one line for each thing that is wrong or unfinished. [docs/WRITING_A_LESSON.md](docs/WRITING_A_LESSON.md) explains every field and the mistakes that are easy to make.
+6. **Test it.** Copy `tests/run_heart_tests.gd`, point it at your scene, and play the lesson through in code.
 
 `tools/make_heart_scene.gd` builds the heart scene from code and is a worked example of steps 2 and 3. After changing it, or after a new `heart.glb`, run `godot --headless --script res://tools/make_heart_scene.gd` to rebuild `heart.tscn`.
 
