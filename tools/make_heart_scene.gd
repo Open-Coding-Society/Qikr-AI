@@ -29,6 +29,7 @@ const PathFlow := preload("res://scripts/core/path_flow.gd")
 const Tempo := preload("res://scripts/core/tempo.gd")
 const ChoiceBar := preload("res://scripts/ui/choice_bar.gd")
 const QuizPanel := preload("res://scripts/ui/quiz_panel.gd")
+const PausePanel := preload("res://scripts/ui/pause_panel.gd")
 const TutorPanel := preload("res://scripts/ui/tutor_panel.gd")
 const SuccessScreen := preload("res://scripts/ui/success_screen.gd")
 const NameTag := preload("res://scripts/ui/name_tag.gd")
@@ -606,6 +607,15 @@ func _quiz() -> void:
 	quiz.follow_player = true
 	quiz.position = HEART_AT + Vector3(0.0, 0.1, 0.5)
 	_add(_scene, quiz)
+	# The pause panel: the menu button (Esc on a laptop) brings it up in the
+	# same place, a little nearer.
+	var pause := Node3D.new()
+	pause.name = "PausePanel"
+	pause.set_script(PausePanel)
+	pause.size = Vector2(0.62, 0.62)
+	pause.pixels_per_meter = 1290.0
+	pause.position = HEART_AT + Vector3(0.0, 0.1, 0.62)
+	_add(_scene, pause)
 
 
 func _beat_path(part: String) -> NodePath:
