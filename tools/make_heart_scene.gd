@@ -25,6 +25,7 @@ const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
 const Pulse := preload("res://scripts/core/pulse.gd")
 const ModelView := preload("res://scripts/core/model_view.gd")
 const Sounds := preload("res://scripts/core/sounds.gd")
+const PathFlow := preload("res://scripts/core/path_flow.gd")
 const TutorPanel := preload("res://scripts/ui/tutor_panel.gd")
 const SuccessScreen := preload("res://scripts/ui/success_screen.gd")
 const NameTag := preload("res://scripts/ui/name_tag.gd")
@@ -114,6 +115,7 @@ func _build() -> void:
 	_loose_objects()
 	_panels()
 	_sounds()
+	_flow_loop(heart)
 
 	var packed := PackedScene.new()
 	var result := packed.pack(_scene)
@@ -540,6 +542,26 @@ func _sounds() -> void:
 	sounds.set_script(Sounds)
 	sounds.beat_with = NodePath("../Heart/BeatVentricles")
 	sounds.reach = 3.0
+
+
+## Blood that keeps going round once the student has traced the route by
+## hand: blue in from the body and out to the lungs, red back and out to the
+## body, pushed along by each squeeze of the ventricles. Hidden until the
+## last step of the route shows it.
+func _flow_loop(heart: Node3D) -> void:
+	var loop := _node(heart, "FlowLoop")
+	loop.set_script(PathFlow)
+	var places: Array[NodePath] = []
+	for place in ["VenaCava", "RightAtrium", "RightVentricle", "Lungs", "LeftAtrium", "LeftVentricle", "Aorta"]:
+		places.append(NodePath("../Flow/" + place))
+	loop.route = places
+	loop.change_at = 3
+	loop.color = BLUE
+	loop.color_after = RED
+	loop.count = 10
+	loop.speed = 0.32
+	loop.beat_with = NodePath("../BeatVentricles")
+	loop.visible = false
 
 
 func _beat_path(part: String) -> NodePath:
