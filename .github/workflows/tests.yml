@@ -41,3 +41,9 @@ jobs:
 
       - name: Run the suites
         run: GODOT="$HOME/godot/godot" bash tests/run_all.sh
+
+      - name: Check the lessons
+        run: |
+          out=$("$HOME/godot/godot" --headless --script res://tools/check_lessons.gd 2>&1) && code=0 || code=$?
+          echo "$out" | grep -E "^(error|warning) |lessons? checked" || true
+          exit $code
