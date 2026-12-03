@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/menu_room.gd" id="1_menu_room"]
 [ext_resource type="PackedScene" path="res://scenes/room.tscn" id="2_room"]
 [ext_resource type="Script" path="res://scripts/ui/lesson_menu.gd" id="3_menu"]
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="4_settings"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_menu_room")
@@ -17,4 +18,10 @@ max_yaw = 55.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -1.6)
 script = ExtResource("3_menu")
 size = Vector2(1.92, 1.08)
+pixels_per_meter = 1000.0
+
+[node name="SettingsPanel" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -1.6)
+script = ExtResource("4_settings")
+size = Vector2(1.1, 0.8)
 pixels_per_meter = 1000.0
