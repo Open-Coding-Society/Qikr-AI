@@ -59,6 +59,30 @@ Write the `hint` so it helps without giving the answer away, and the `why` as th
 | `effects` | What changes when the step is done: `{"node": "path", "tint": "#E5484D"}` or `{"node": "path", "show": true}`. |
 | `tutor` | This step's own wording for an event, such as `{"step_done": "Cube sorted."}`. |
 
+## Questions
+
+A step of type `"answer"` asks a question on the quiz panel instead of asking for an object:
+
+```json
+{
+  "id": "space.planets.quiz_third",
+  "title": "Check: the third planet",
+  "type": "answer",
+  "question": "Which planet is third from the Sun?",
+  "choices": ["Venus", "Earth", "Mars"],
+  "answer": 1,
+  "requires": ["space.planets.place_earth"],
+  "hint": "Count out from the Sun.",
+  "why": "Earth is third, after Mercury and Venus."
+}
+```
+
+- `choices` has two to four answers. `answer` is the place of the right one, counting from 0. Don't put it in the same place every time.
+- A wrong answer is a mistake (`wrong_answer`), is crossed out, and the tutor says the `hint`. Write the hint so it points at something the student did, not at the answer.
+- The right answer shows the `why` and a Next button.
+- The scene needs a `Node3D` named `QuizPanel` with `scripts/ui/quiz_panel.gd`.
+- Put questions at the end, each requiring the one before, so they come one at a time after the hands-on steps.
+
 ## Controls
 
 A control is something the student can switch that isn't scored, such as the heart's pace. In the entry:
