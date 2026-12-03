@@ -226,6 +226,40 @@
           "tutor": {
             "wrong_place": "Not the {zone}. The leak goes from the left ventricle back into the left atrium. Which valve sits between those two?"
           }
+        },
+        {
+          "id": "biology.heart.quiz_lungs",
+          "title": "Check: which side feeds the lungs",
+          "type": "answer",
+          "question": "Which side of the heart pumps blood to the lungs?",
+          "choices": ["The right side", "The left side", "Both sides at once"],
+          "answer": 0,
+          "requires": ["biology.heart.fix_valve"],
+          "hint": "Think back to the blue drop. Which ventricle did it leave from on its way to the lungs?",
+          "why": "The right side takes blood from the body and sends it to the lungs.",
+          "tutor": {"next": "The valve is fixed. Three quick questions to finish."}
+        },
+        {
+          "id": "biology.heart.quiz_color",
+          "title": "Check: where blood turns red",
+          "type": "answer",
+          "question": "Where does blood pick up oxygen?",
+          "choices": ["In the left ventricle", "In the lungs", "In the aorta"],
+          "answer": 1,
+          "requires": ["biology.heart.quiz_lungs"],
+          "hint": "Remember where the drop changed from blue to red.",
+          "why": "In the lungs, blood picks up oxygen. That is why it is drawn red from there on."
+        },
+        {
+          "id": "biology.heart.quiz_valve",
+          "title": "Check: what a valve does",
+          "type": "answer",
+          "question": "What does a heart valve do?",
+          "choices": ["It pumps the blood", "It adds oxygen to the blood", "It lets blood through one way only"],
+          "answer": 2,
+          "requires": ["biology.heart.quiz_color"],
+          "hint": "Think about the leak you fixed. What was going wrong before the new valve went in?",
+          "why": "A valve is a one-way door. When it leaks, blood slips backward and the heart works harder."
         }
       ],
       "controls": [

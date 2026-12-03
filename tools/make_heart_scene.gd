@@ -28,6 +28,7 @@ const Sounds := preload("res://scripts/core/sounds.gd")
 const PathFlow := preload("res://scripts/core/path_flow.gd")
 const Tempo := preload("res://scripts/core/tempo.gd")
 const ChoiceBar := preload("res://scripts/ui/choice_bar.gd")
+const QuizPanel := preload("res://scripts/ui/quiz_panel.gd")
 const TutorPanel := preload("res://scripts/ui/tutor_panel.gd")
 const SuccessScreen := preload("res://scripts/ui/success_screen.gd")
 const NameTag := preload("res://scripts/ui/name_tag.gd")
@@ -97,6 +98,8 @@ func _build() -> void:
 	# of a headset player it comes up (meters).
 	_scene.finish_delay = 3.0
 	_scene.success_distance = 1.4
+	# Seconds from the fixed valve to the first question.
+	_scene.question_delay = 2.0
 
 	var room: Node3D = load("res://scenes/room.tscn").instantiate()
 	room.focus = HEART_AT + Vector3(0.42, -0.05, 0.0)
@@ -119,6 +122,7 @@ func _build() -> void:
 	_sounds()
 	_flow_loop(heart)
 	_pace(heart)
+	_quiz()
 
 	var packed := PackedScene.new()
 	var result := packed.pack(_scene)
@@ -588,6 +592,20 @@ func _pace(heart: Node3D) -> void:
 	bar.position = HEART_AT + Vector3(-1.3, 0.5, 0.3)
 	bar.rotation_degrees = Vector3(0, 32, 0)
 	_add(_scene, bar)
+
+
+## The quick check at the end: its questions are "answer" steps in
+## data/lessons.json. It comes up where the success screen will, in front of
+## the heart (in the headset, in front of the player).
+func _quiz() -> void:
+	var quiz := Node3D.new()
+	quiz.name = "QuizPanel"
+	quiz.set_script(QuizPanel)
+	quiz.size = Vector2(1.0, 0.7)
+	quiz.pixels_per_meter = 1000.0
+	quiz.follow_player = true
+	quiz.position = HEART_AT + Vector3(0.0, 0.1, 0.5)
+	_add(_scene, quiz)
 
 
 func _beat_path(part: String) -> NodePath:
