@@ -9,7 +9,7 @@ const SaveServiceScript := preload("res://scripts/save/save_service.gd")
 const LocalSaveBackend := preload("res://scripts/save/local_save_backend.gd")
 
 const TEST_SAVE := "user://test_settings_save.json"
-const KEYS := ["comfort", "pointer_hand", "snap_turn", "volume"]
+const KEYS := ["comfort", "height", "reach", "pointer_hand", "snap_turn", "volume"]
 
 var saves: Node
 var made: Array[Node] = []
@@ -19,7 +19,8 @@ func tests() -> Array:
 	return [_test_starts_hidden, _test_open_shows_defaults, _test_open_shows_saved, _test_press_saves,
 		_test_second_panel_sees_it, _test_choose_rejects, _test_done_closes, _test_everything_fits,
 		_test_text, _test_without_saves,
-		_test_new_settings_have_defaults, _test_room_follows_snap_turn, _test_sounds_follow_volume, _test_menu_opens_settings]
+		_test_new_settings_have_defaults, _test_room_follows_snap_turn, _test_sounds_follow_volume, _test_menu_opens_settings,
+		_test_lesson_height, _test_lesson_size, _test_height_and_size_reach_the_heart]
 
 
 func before_each() -> void:
@@ -53,7 +54,7 @@ func _clear_save() -> void:
 ## (there is no save service in the tree at all).
 func _panel(how := "given") -> Node:
 	var panel := SettingsPanel.new()
-	panel.size = Vector2(1.1, 0.8)
+	panel.size = Vector2(1.1, 0.92)
 	panel.pixels_per_meter = 1000.0
 	if how == "given":
 		panel.saves = saves
@@ -171,7 +172,7 @@ func _test_done_closes() -> void:
 func _test_everything_fits() -> void:
 	var panel: Node = await _opened()
 	var area := Rect2(Vector2.ZERO, Vector2(panel.viewport.size))
-	check("the panel is 1100 by 800 pixels", panel.viewport.size == Vector2i(1100, 800), panel.viewport.size)
+	check("the panel is 1100 by 920 pixels", panel.viewport.size == Vector2i(1100, 920), panel.viewport.size)
 	var all: Array = [panel.done_button]
 	for key in panel.buttons:
 		all.append_array(panel.buttons[key])
@@ -197,9 +198,9 @@ func _test_text() -> void:
 	var lines: PackedStringArray = panel.text().split("\n")
 	check("text() starts with the heading", lines[0] == "Settings", lines)
 	check("text() shows the picked choice in brackets", lines[1] == "Play: [Standing] Seated", lines[1])
-	check("text() has every row", lines[2] == "Pointer hand: Left [Right]" and lines[3] == "Turning: [Snap turn] Off"
-		and lines[4] == "Sound: Off Quiet [Full]", lines)
-	check("text() ends with Done", lines[-1] == "Done" and lines.size() == 6, lines)
+	check("text() has every row", lines[2] == "Lesson height: Lower [Usual] Higher" and lines[3] == "Lesson size: Smaller [Full size]"
+		and lines[4] == "Pointer hand: Left [Right]" and lines[5] == "Turning: [Snap turn] Off" and lines[6] == "Sound: Off Quiet [Full]", lines)
+	check("text() ends with Done", lines[-1] == "Done" and lines.size() == 8, lines)
 	panel.choose("volume", 0.5)
 	check("text() follows a change", panel.text().contains("Sound: Off [Quiet] Full"))
 
@@ -279,3 +280,72 @@ func _test_menu_opens_settings() -> void:
 	panel.click(panel.done_button)
 	await process_frame
 	check("Done brings the menu back", menu.visible and not panel.visible)
+
+
+func _room() -> Node3D:
+	var room: Node3D = load("res://scenes/room.tscn").instantiate()
+	root.add_child(room)
+	made.append(room)
+	return room
+
+
+## Where a point of the lesson is for the player: in their own real meters,
+## from the spot on the floor they stand on. (The headset's tracked places
+## are multiplied by the origin's world_scale, so the way back divides.)
+func _seen_from(room: Node3D, point: Vector3) -> Vector3:
+	return (room.xr_origin.global_transform.affine_inverse() * point) / room.xr_origin.world_scale
+
+
+func _test_lesson_height() -> void:
+	var room := _room()
+	var top := Vector3(0, 1.8, -1.0)
+	var usual := _seen_from(room, top)
+	check("as built, a point 1.8 m up is 1.8 m up", is_equal_approx(usual.y, 1.8), usual)
+	saves.set_setting("height", "low")
+	check("Lower brings the lesson down 20 cm at once", is_equal_approx(_seen_from(room, top).y, 1.6), _seen_from(room, top))
+	check("...without moving it sideways or nearer", is_equal_approx(_seen_from(room, top).x, usual.x) and is_equal_approx(_seen_from(room, top).z, usual.z))
+	saves.set_setting("height", "high")
+	check("Higher lifts it 15 cm", is_equal_approx(_seen_from(room, top).y, 1.95), _seen_from(room, top))
+	saves.set_setting("height", "low")
+	saves.set_setting("comfort", "seated")
+	check("seated and Lower add up", is_equal_approx(_seen_from(room, top).y, 1.8 - 0.35 - 0.2), _seen_from(room, top))
+	saves.set_setting("height", "sideways")
+	check("a height that isn't a choice is the usual one", is_equal_approx(_seen_from(room, top).y, 1.8 - 0.35), _seen_from(room, top))
+
+
+func _test_lesson_size() -> void:
+	var room := _room()
+	var far := Vector3(0.6, 1.8, -1.0)
+	saves.set_setting("reach", "small")
+	var seen := _seen_from(room, far)
+	check("Smaller makes the lesson four fifths the size", is_equal_approx(room.lesson_look, 0.8) and seen.is_equal_approx(far * 0.8), seen)
+	check("so its top is lower and its far side nearer", seen.y < 1.5 and absf(seen.z) < 0.85)
+	saves.set_setting("height", "low")
+	check("Lower still means 20 cm for the player when it is smaller", is_equal_approx(_seen_from(room, far).y, 1.8 * 0.8 - 0.2), _seen_from(room, far))
+	saves.set_setting("reach", "full")
+	saves.set_setting("height", "usual")
+	check("back to full size and the usual height, it is exactly as built", _seen_from(room, far).is_equal_approx(far) and room.xr_origin.world_scale == 1.0)
+	room.place_lesson(0.0, 0.01)
+	check("the size never goes silly", room.lesson_look == 0.5, room.lesson_look)
+
+
+func _test_height_and_size_reach_the_heart() -> void:
+	var scene: Node3D = load("res://lessons/biology/heart/heart.tscn").instantiate()
+	scene.menu_scene = ""
+	root.add_child(scene)
+	made.append(scene)
+	var room: Node3D = scene.get_node("Room")
+	var highest := -INF
+	var top: Node3D = null
+	for zone in scene.zones.values():
+		if zone.global_position.y > highest:
+			highest = zone.global_position.y
+			top = zone
+	check("as built, the heart's highest place is above 1.7 m: a stretch for a short learner", highest > 1.7, highest)
+	saves.set_setting("height", "low")
+	saves.set_setting("reach", "small")
+	var seen := _seen_from(room, top.global_position)
+	check("lower and smaller, it is within reach of a 1.3 m learner", seen.y < 1.3, seen)
+	check("the lesson itself hasn't moved, so its zones and labels still line up", is_equal_approx(top.global_position.y, highest))
+	var problems: PackedStringArray = scene.problems
+	check("and the heart scene is still sound", problems.is_empty(), problems)
