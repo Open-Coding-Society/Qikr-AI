@@ -61,6 +61,9 @@ var in_vr := false
 ## True when the real room is showing behind the lesson.
 var seeing_real_room := false
 
+## False when the learner has turned snap turning off in the settings.
+var snap_turn := true
+
 var _orbiting := false
 var _turn_ready := true
 
@@ -131,13 +134,15 @@ func clear_virtual_room() -> void:
 	$Stage.visible = false
 
 
-## Applies the learner's settings: seated or standing, and which hand points.
+## Applies the learner's settings: seated or standing, which hand points,
+## and whether a thumbstick flick turns them.
 func apply_settings() -> void:
 	var saves := get_node_or_null("/root/SaveService")
 	var comfort: String = saves.setting("comfort", "standing") if saves else "standing"
 	xr_origin.position.y = SEATED_LOWER if comfort == "seated" else 0.0
 	var side: String = saves.setting("pointer_hand", "right") if saves else "right"
 	pointer.set_hand($XROrigin3D/LeftAim if side == "left" else $XROrigin3D/RightAim)
+	snap_turn = bool(saves.setting("snap_turn", true)) if saves else true
 
 
 ## Where the player's eyes are: the headset in VR, the camera on a laptop.
@@ -192,6 +197,8 @@ func turn_player(degrees: float) -> void:
 ## has to come back to the middle before it turns again. The pointing hand's
 ## stick is left alone while it is over a panel (there it scrolls).
 func _read_snap_turn() -> void:
+	if not snap_turn:
+		return
 	var push := 0.0
 	for hand in [$XROrigin3D/LeftHand, $XROrigin3D/RightHand]:
 		if pointer.screen_under() != null and pointer.hand and hand.tracker == pointer.hand.tracker:
