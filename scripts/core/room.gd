@@ -30,6 +30,13 @@ signal player_away(away: bool)
 ## Settings, comfort "seated": the headset player sits, so everything is set
 ## this much lower around them (meters).
 const SEATED_LOWER := 0.35
+## The "height" setting: how far the lesson is moved down (meters) for each
+## choice, so a shorter learner can reach the top and a taller one needn't
+## stoop. Minus is up.
+const HEIGHTS := {"low": 0.2, "usual": 0.0, "high": -0.15}
+## The "reach" setting: how big the lesson looks for each choice. Smaller
+## also brings its far parts nearer, for small arms and small rooms.
+const REACHES := {"small": 0.8, "full": 1.0}
 ## Degrees one flick of the thumbstick turns the lesson around the player.
 const SNAP_TURN := 30.0
 
@@ -61,6 +68,10 @@ var in_vr := false
 ## True when the real room is showing behind the lesson.
 var seeing_real_room := false
 
+## How far down the lesson sits for this learner (meters, as they see it),
+## and how big it looks (1 is as built). Set by place_lesson().
+var lesson_lower := 0.0
+var lesson_look := 1.0
 ## False when the learner has turned snap turning off in the settings.
 var snap_turn := true
 
@@ -134,15 +145,31 @@ func clear_virtual_room() -> void:
 	$Stage.visible = false
 
 
-## Applies the learner's settings: seated or standing, which hand points,
-## and whether a thumbstick flick turns them.
+## Applies the learner's settings: seated or standing, how high and how big
+## the lesson is, which hand points, and whether a thumbstick flick turns
+## them.
 func apply_settings() -> void:
 	var saves := get_node_or_null("/root/SaveService")
 	var comfort: String = saves.setting("comfort", "standing") if saves else "standing"
-	xr_origin.position.y = SEATED_LOWER if comfort == "seated" else 0.0
+	var height: String = str(saves.setting("height", "usual")) if saves else "usual"
+	var reach: String = str(saves.setting("reach", "full")) if saves else "full"
+	place_lesson((SEATED_LOWER if comfort == "seated" else 0.0) + float(HEIGHTS.get(height, 0.0)), float(REACHES.get(reach, 1.0)))
 	var side: String = saves.setting("pointer_hand", "right") if saves else "right"
 	pointer.set_hand($XROrigin3D/LeftAim if side == "left" else $XROrigin3D/RightAim)
 	snap_turn = bool(saves.setting("snap_turn", true)) if saves else true
+
+
+## Moves and sizes the whole lesson for the headset player, without touching
+## the lesson: `lower` meters down, and `look` times its built size (0.8 is
+## four fifths). It is the player who is moved and scaled, so every part of
+## the lesson, its zones and its panels stay in step with each other.
+func place_lesson(lower: float, look := 1.0) -> void:
+	lesson_lower = lower
+	lesson_look = clampf(look, 0.5, 1.5)
+	# A bigger player sees a smaller world. Growing lifts the eyes too, so
+	# the drop is set in the lesson's own meters.
+	xr_origin.world_scale = 1.0 / lesson_look
+	xr_origin.position.y = lower / lesson_look
 
 
 ## Where the player's eyes are: the headset in VR, the camera on a laptop.
