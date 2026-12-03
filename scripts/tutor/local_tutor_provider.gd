@@ -8,8 +8,10 @@ extends RefCounted
 ##
 ## `context` says what just happened:
 ##   event     "intro", "next", "ask", "step_done", "wrong_object",
-##             "wrong_place", "wrong_fit", "too_early" or "lesson_done"
-##   object    the name of the object the player used
+##             "wrong_place", "wrong_fit", "wrong_answer", "too_early" or
+##             "lesson_done"
+##   object    the name of the object the player used, or the answer they
+##             picked
 ##   zone      the name of the place they put it
 ##   problem   why it doesn't fit (from the lesson's fit rules)
 ##   missing   titles of the steps that must come first
@@ -29,6 +31,7 @@ const FALLBACKS := {
 	"wrong_object": "The {object} doesn't go in the {zone}. {hint}",
 	"wrong_place": "Not the {zone}. {hint}",
 	"wrong_fit": "{problem} {hint}",
+	"wrong_answer": "Not quite. {hint}",
 	"too_early": "Not yet. First: {missing}. {hint}",
 	"lesson_done": "You finished {title}.",
 }
