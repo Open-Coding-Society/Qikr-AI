@@ -66,7 +66,7 @@ A lesson is one data entry and one scene. No engine code changes.
    - Each step needs `id` (like `subject.lesson.step_name`), `title`, `type` (`"place"`), `zone` (a node path), `zone_name` and `accepts` (an object `type`). Give it a `hint` and a `why`.
    - The fields are listed in `scripts/core/lesson_catalog.gd`; a step's options (`pass_through`, `decoys`, `guide`) are in `scripts/core/step_checker.gd`.
    - If the lesson is listed under `"coming_soon"`, delete it there.
-2. **Build the scene.** Make `lessons/<subject>/<lesson>/<lesson>.tscn`. Put `scripts/core/lesson_scene.gd` on the root and set its `lesson_id`. Instance `scenes/room.tscn` and name it exactly `Room`. Add two `Node3D`s named exactly `TutorPanel` and `SuccessScreen`, with the scripts of those names in `scripts/ui/`. An optional `Label3D` named `Caption` shows the tutor's first sentence near the action.
+2. **Build the scene.** Make `lessons/<subject>/<lesson>/<lesson>.tscn`. Put `scripts/core/lesson_scene.gd` on the root and set its `lesson_id`. Instance `scenes/room.tscn` and name it exactly `Room`. Add two `Node3D`s named exactly `TutorPanel` and `SuccessScreen`, with the scripts of those names in `scripts/ui/`. An optional `Label3D` named `Caption` shows the tutor's first sentence near the action, and an optional `Node3D` named `Sounds` with `scripts/core/sounds.gd` gives the lesson its sounds.
 3. **Place the pieces.**
    - For every object in the entry, add a `RigidBody3D` with `scripts/core/grabbable_object.gd` at the node path the entry names.
    - For every step, add an `Area3D` with `scripts/core/snap_zone.gd` at the step's `zone` path, and one for each of its decoy paths.

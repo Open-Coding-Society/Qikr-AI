@@ -51,6 +51,7 @@ Lessons are data. The engine is small and shared, and it never names a lesson. T
 | `lesson_scene.gd` | The script on every lesson scene's root. It gives the scene's nodes their data, and turns grabs, drops and button presses into runner calls, tutor hints and panel updates. |
 | `snap_zone.gd`, `grabbable_object.gd` | A place an object goes, and a thing the player can pick up. |
 | `model_view.gd` | Holds an imported model and hides the parts of it a lesson doesn't want shown. |
+| `sounds.gd` | A lesson's sounds, made in code from a few notes each (no audio files): a tick, a chime, a low note, an ending tune, and a beat that keeps time with a `pulse.gd`. A lesson adds its own as data. |
 | `room.gd`, `pulse.gd` | The space the player is in (light, player, input) and a small "beat" animation. In the headset `room.gd` turns on passthrough and removes the virtual floor and sky, so only the lesson is drawn over the real room. |
 
 ### Input: `scripts/input/`

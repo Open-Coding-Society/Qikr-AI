@@ -31,6 +31,7 @@ To see the app's own errors while it runs: `adb logcat -s godot`.
 | 12 | Flicking a thumbstick left or right turns the heart around you | `SNAP_TURN` in `scripts/core/room.gd` |
 | 13 | It stays smooth the whole way through. To measure, watch `adb logcat -s VrApi` (each line has `FPS=`) or use the OVR Metrics Tool; it should hold 72 | First set `anti_aliasing/quality/msaa_3d=0` in `project.godot`. Then lower `pixels_per_meter` (menu: `scenes/main.tscn`; lesson panels: `_panels()` in the tool) |
 | 14 | Taking the headset off and putting it back on does not add to the lesson's time | |
+| 15 | You hear a soft heartbeat coming from the heart, in time with the squeeze. A tick when you grab, a chime for a right place, a low note for a wrong one. | Check the headset volume. The sounds are in `scripts/core/sounds.gd` |
 
 Write down anything that is off, with the row number.
 
