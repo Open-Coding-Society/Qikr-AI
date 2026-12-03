@@ -28,11 +28,16 @@ extends Node
 ## parts of an imported model, whose origins are all at the model's center.
 @export var about_center := false
 
+## Emitted at the start of every beat, for anything that keeps time with it
+## (a sound, a counter).
+signal beat
+
 var _nodes: Array[Node3D] = []
 var _rest_scale: Array[Vector3] = []
 var _rest_position: Array[Vector3] = []
 var _centers: Array[Vector3] = []
 var _time := 0.0
+var _beats := 0
 
 
 func _ready() -> void:
@@ -54,6 +59,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _time >= 0.0 and period > 0.0 and int(_time / period) + 1 > _beats:
+		_beats = int(_time / period) + 1
+		beat.emit()
 	for i in _nodes.size():
 		if not is_instance_valid(_nodes[i]):
 			continue
