@@ -13,6 +13,8 @@ extends Node3D
 ##                   already looking
 ##   Sounds          scripts/core/sounds.gd (optional): it is played "grab",
 ##                   "right", "wrong" and "done" as those things happen
+##   and, for each of the lesson's "controls", a scripts/ui/choice_bar.gd at
+##   its `node` path and something with set_value() at its `target` path
 ##   and a GrabbableObject or SnapZone at every node path the lesson's data
 ##   names (its objects, each step's zone and decoys).
 ##
@@ -50,6 +52,8 @@ var zones: Dictionary = {}
 var zone_steps: Dictionary = {}
 ## Decoy zones: node path -> {step_id, name}.
 var decoys: Dictionary = {}
+## The lesson's controls by id: {bar, target, data, chosen}.
+var controls: Dictionary = {}
 ## What is wrong with the scene or the data (also printed as errors).
 var problems: PackedStringArray = []
 ## Where lessons come from; tests set it before the scene enters the tree.
@@ -92,6 +96,7 @@ func _ready() -> void:
 	if success_screen:
 		success_screen.replay_pressed.connect(replay)
 		success_screen.menu_pressed.connect(leave)
+	_setup_controls()
 	_update_guides()
 	say("", {"event": "intro"})
 
@@ -155,6 +160,48 @@ func _zone_at(path: String) -> SnapZone:
 	if zone == null:
 		_problem('zone "%s" isn\'t a SnapZone in %s' % [path, scene_file_path])
 	return zone
+
+
+## Fills each control's panel with its choices and puts the first one in use.
+func _setup_controls() -> void:
+	for control in lesson.get("controls", []):
+		var bar := get_node_or_null(str(control.node))
+		var target := get_node_or_null(str(control.target))
+		if bar == null or not bar.has_method("set_choices"):
+			_problem('control "%s" needs a choice bar at "%s" in %s' % [control.id, control.node, scene_file_path])
+			continue
+		if target == null or not target.has_method("set_value"):
+			_problem('control "%s" has nothing to set at "%s" in %s' % [control.id, control.target, scene_file_path])
+			continue
+		bar.set_choices(control.title, control.options)
+		bar.chosen.connect(func(option_id: String) -> void: choose(control.id, option_id))
+		controls[control.id] = {"bar": bar, "target": target, "data": control, "chosen": ""}
+		choose(control.id, control.options[0].id, true)
+
+
+## Picks one of a control's choices: sets its number in the scene, marks it
+## on the panel, and has the tutor say what it means. `quiet` skips the
+## words and the easing (the choice a lesson opens with). Not scored.
+func choose(control_id: String, option_id: String, quiet := false) -> bool:
+	var control: Dictionary = controls.get(control_id, {})
+	for option in control.get("data", {}).get("options", []):
+		if option.id != option_id:
+			continue
+		if quiet:
+			control.target.set_value(float(option.value), true)
+		else:
+			control.target.set_value(float(option.value))
+		control.chosen = option_id
+		control.bar.select(option_id)
+		var unit := str(control.data.get("unit", ""))
+		control.bar.set_note(("%d %s" % [int(option.value), unit]).strip_edges())
+		if not quiet:
+			_play("tap")
+			if str(option.get("say", "")) != "":
+				_said += 1
+				_show(option.say, "info")
+		return true
+	return false
 
 
 ## Asks the tutor about a moment and shows the answer on the panel. An
