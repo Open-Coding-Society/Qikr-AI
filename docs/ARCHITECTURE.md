@@ -69,7 +69,7 @@ Lessons are data. The engine is small and shared, and it never names a lesson. T
 - `name_tag.gd` and `tag_slot.gd` are the looks of a name card and the slot it goes in on a 3D model (rounded card, color edge by side, leader line, a dot that lights for the slot a held card would drop into, green when right, a shake when wrong). Their colors and sizes are the `TAG_*` constants in `ui_theme.gd`. An object's `fact` in the lesson data shows under its card once it is in place.
 - `lesson_menu.gd`, `tutor_panel.gd` and `success_screen.gd` only display what they are given.
 
-`settings_panel.gd` is the settings screen on the menu: one line of data per setting, saved per learner through SaveService the moment it is pressed. `room.gd` and `sounds.gd` listen for the change, so nothing needs a restart.
+`settings_panel.gd` is the settings screen on the menu: one line of data per setting, saved per learner through SaveService the moment it is pressed. `room.gd` and `sounds.gd` listen for the change, so nothing needs a restart. The height and size settings move and scale the player, not the lesson (`place_lesson()` in `room.gd`), so every lesson gets them for free and no zone or label can drift out of line.
 
 `quiz_panel.gd` shows one question at a time for steps of type `"answer"`, and `choice_bar.gd` a row of choices for a lesson's `"controls"`. Both only show and report presses; `lesson_scene.gd` decides what a press means.
 
