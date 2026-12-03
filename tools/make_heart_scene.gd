@@ -26,6 +26,8 @@ const Pulse := preload("res://scripts/core/pulse.gd")
 const ModelView := preload("res://scripts/core/model_view.gd")
 const Sounds := preload("res://scripts/core/sounds.gd")
 const PathFlow := preload("res://scripts/core/path_flow.gd")
+const Tempo := preload("res://scripts/core/tempo.gd")
+const ChoiceBar := preload("res://scripts/ui/choice_bar.gd")
 const TutorPanel := preload("res://scripts/ui/tutor_panel.gd")
 const SuccessScreen := preload("res://scripts/ui/success_screen.gd")
 const NameTag := preload("res://scripts/ui/name_tag.gd")
@@ -116,6 +118,7 @@ func _build() -> void:
 	_panels()
 	_sounds()
 	_flow_loop(heart)
+	_pace(heart)
 
 	var packed := PackedScene.new()
 	var result := packed.pack(_scene)
@@ -562,6 +565,29 @@ func _flow_loop(heart: Node3D) -> void:
 	loop.speed = 0.32
 	loop.beat_with = NodePath("../BeatVentricles")
 	loop.visible = false
+
+
+## The heart rate: one dial that runs every beat in the scene, and a small
+## panel beside the heart to turn it. What the choices are and what the
+## tutor says about them is in data/lessons.json ("controls").
+func _pace(heart: Node3D) -> void:
+	var tempo := Node.new()
+	tempo.name = "Tempo"
+	tempo.set_script(Tempo)
+	var beats: Array[NodePath] = [NodePath("../BeatAtria"), NodePath("../BeatVentricles"), NodePath("../Leak/Beat")]
+	tempo.targets = beats
+	# The beats are built at one a second.
+	tempo.base = 60.0
+	tempo.value = 60.0
+	_add(heart, tempo)
+	var bar := Node3D.new()
+	bar.name = "PaceBar"
+	bar.set_script(ChoiceBar)
+	bar.size = Vector2(0.7, 0.24)
+	bar.pixels_per_meter = 900.0
+	bar.position = HEART_AT + Vector3(-1.3, 0.5, 0.3)
+	bar.rotation_degrees = Vector3(0, 32, 0)
+	_add(_scene, bar)
 
 
 func _beat_path(part: String) -> NodePath:
