@@ -28,6 +28,10 @@ extends Node
 ## parts of an imported model, whose origins are all at the model's center.
 @export var about_center := false
 
+## Runs the whole rhythm faster (above 1) or slower: 2 beats twice as often,
+## with each beat taking half as long. A scripts/core/tempo.gd sets it.
+var rate := 1.0
+
 ## Emitted at the start of every beat, for anything that keeps time with it
 ## (a sound, a counter).
 signal beat
@@ -58,7 +62,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
+	_time += delta * rate
 	if _time >= 0.0 and period > 0.0 and int(_time / period) + 1 > _beats:
 		_beats = int(_time / period) + 1
 		beat.emit()
