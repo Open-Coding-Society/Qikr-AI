@@ -24,6 +24,7 @@ const SnapZone := preload("res://scripts/core/snap_zone.gd")
 const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
 const Pulse := preload("res://scripts/core/pulse.gd")
 const ModelView := preload("res://scripts/core/model_view.gd")
+const Sounds := preload("res://scripts/core/sounds.gd")
 const TutorPanel := preload("res://scripts/ui/tutor_panel.gd")
 const SuccessScreen := preload("res://scripts/ui/success_screen.gd")
 const NameTag := preload("res://scripts/ui/name_tag.gd")
@@ -112,6 +113,7 @@ func _build() -> void:
 	_labels()
 	_loose_objects()
 	_panels()
+	_sounds()
 
 	var packed := PackedScene.new()
 	var result := packed.pack(_scene)
@@ -531,6 +533,15 @@ func _beats(heart: Node3D) -> void:
 
 
 ## The path from a beat node (a child of Heart) to a part of the model.
+## The lesson's sounds come from the heart, and its beat is heard each time
+## the ventricles squeeze: "lub" as they start, "dub" as they finish.
+func _sounds() -> void:
+	var sounds := _node(_scene, "Sounds", HEART_AT)
+	sounds.set_script(Sounds)
+	sounds.beat_with = NodePath("../Heart/BeatVentricles")
+	sounds.reach = 3.0
+
+
 func _beat_path(part: String) -> NodePath:
 	var node := _real.find_child(part, true, false)
 	return NodePath("../Model/" + str(_real.get_path_to(node)).insert(0, "Body/")) if node else NodePath("")
