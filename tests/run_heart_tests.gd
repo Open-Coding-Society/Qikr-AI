@@ -49,6 +49,7 @@ func before_each() -> void:
 	scene.catalog = LessonCatalog.load_from()
 	scene.menu_scene = ""
 	scene.finish_delay = 0.0
+	scene.question_delay = 0.0
 	root.add_child(scene)
 
 
@@ -121,10 +122,24 @@ func _run_blood_through() -> void:
 		_put(scene.get_node("BloodDrop"), _flow(node_name))
 
 
+## Answers every question of the quick check right, by pressing the right
+## button on the quiz panel and then Next.
+func _answer_quiz() -> void:
+	var guard := 0
+	while scene.asking != "" and guard < 10:
+		guard += 1
+		var step: Dictionary = scene.runner.step(scene.asking)
+		scene.quiz_panel.click(scene.quiz_panel.buttons[int(step.answer)])
+		await _settle()
+		if scene.quiz_panel.next_button.visible:
+			scene.quiz_panel.click(scene.quiz_panel.next_button)
+			await _settle()
+
+
 func _test_scene_matches_data() -> void:
 	await _settle()
 	check("the heart scene and its data agree, with nothing missing or extra", scene.problems.is_empty(), scene.problems)
-	check("it runs the heart lesson", scene.runner != null and scene.runner.lesson_id() == LESSON and scene.runner.total() == 14)
+	check("it runs the heart lesson", scene.runner != null and scene.runner.lesson_id() == LESSON and scene.runner.total() == 17, scene.runner.total())
 	check("every object the data names is in the scene", scene.objects.size() == 8, scene.objects.size())
 	check("every step has its place, and the valve step its three decoys", scene.zones.size() == 14 and scene.decoys.size() == 3)
 	var lesson: Dictionary = scene.lesson
@@ -397,13 +412,17 @@ func _test_leak_and_fix() -> void:
 		scene.runner.result().step_results[13].mistakes.size() == 2 and scene.runner.result().step_results[13].mistakes[1].kind == "wrong_place")
 	_put(valve, _seat("Mitral"))
 	await _settle()
-	check("the right valve stops the leak and ends the lesson", valve.is_installed and not leak.visible and scene.runner.state == LessonRunner.State.DONE)
+	check("the right valve stops the leak", valve.is_installed and not leak.visible)
+	check("then the quick check comes up, and the lesson waits for it", scene.asking == "biology.heart.quiz_lungs" and scene.quiz_panel.visible
+		and scene.runner.state == LessonRunner.State.RUNNING and not scene.success_screen.visible, scene.asking)
+	await _answer_quiz()
+	check("answering it ends the lesson", scene.runner.state == LessonRunner.State.DONE and not scene.quiz_panel.visible)
 	check("the new valve sits on the mitral valve itself, with its name tag gone",
 		valve.global_position.is_equal_approx(_seat("Mitral").snap_transform().origin)
 		and valve.global_position.distance_to(_seat("Mitral").global_position) > 0.05 and not valve.get_node("Name").visible,
 		valve.global_position.distance_to(_seat("Mitral").global_position))
 	var run: Dictionary = saves.results(LESSON)[0]
-	check("the result is saved: completed, 14 steps, two mistakes, score 90", run.completed and run.step_results.size() == 14 and run.mistakes == 2 and run.score == 90, run.score)
+	check("the result is saved: completed, 17 steps, two mistakes, score 90", run.completed and run.step_results.size() == 17 and run.mistakes == 2 and run.score == 90, run.score)
 	check("the success screen shows it with what the lesson taught",
 		scene.success_screen.visible and scene.success_screen.text().contains("Score: 90 (out of 100)") and scene.success_screen.text().contains("Valves are one-way doors"),
 		scene.success_screen.text())
@@ -416,6 +435,7 @@ func _test_whole_lesson_clean() -> void:
 	_run_blood_through()
 	_put(scene.get_node("NewValve"), _seat("Mitral"))
 	await _settle()
+	await _answer_quiz()
 	check("played right, the lesson ends with full marks", scene.runner.state == LessonRunner.State.DONE and scene.runner.score() == 100 and scene.runner.mistakes() == 0)
 	check("the lesson counts as done for this learner", saves.is_lesson_done(LESSON) and saves.progress(LESSON).best_score == 100)
 	var texts := []
@@ -447,7 +467,9 @@ func _test_played_with_the_mouse() -> void:
 	check("the blood drop can be carried through with the mouse", scene.runner.done_count() == 13 and scene.runner.mistakes() == 0, [scene.runner.done_count(), scene.runner.mistakes()])
 	drag.call(scene.get_node("NewValve"), _seat("Mitral"))
 	await _settle()
-	check("the valve can be fixed with the mouse", scene.runner.state == LessonRunner.State.DONE and scene.runner.score() == 100, scene.runner.current_step_id())
+	check("the valve can be fixed with the mouse", scene.runner.done_count() == 14 and scene.runner.mistakes() == 0, scene.runner.current_step_id())
+	await _answer_quiz()
+	check("and the quick check answered, for full marks", scene.runner.state == LessonRunner.State.DONE and scene.runner.score() == 100, scene.runner.current_step_id())
 
 
 func _test_heart_beats_without_moving_zones() -> void:

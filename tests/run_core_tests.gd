@@ -387,6 +387,10 @@ func _test_runner_on_real_lessons() -> void:
 			guard += 1
 			var step_id := runner.current_step_id()
 			var took := false
+			# A question needs no object: it is done by picking its answer.
+			if runner.step(step_id).type == "answer":
+				took = StepChecker.is_done(runner.step(step_id), {"answers": {step_id: runner.step(step_id).answer}}) and runner.complete_step(step_id)
+				continue
 			for spec in specs:
 				if not placed.has(spec) and runner.judge(step_id, spec, placed).outcome == "ok":
 					# An object that only passes through stays free for the next step.
@@ -415,7 +419,8 @@ func _test_core_names_no_lesson() -> void:
 			words.append(rule_name)
 		for step in lesson.steps:
 			words.append(step.id.get_slice(".", 2))
-			words.append(str(step.get("zone", "")).get_file())
+			if step.has("zone"):
+				words.append(str(step.zone).get_file())
 	var hits := []
 	var scanned := 0
 	for folder in ["res://scripts/core", "res://scripts/save", "res://scripts/tutor", "res://scripts/ui", "res://scripts/input"]:
