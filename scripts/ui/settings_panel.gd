@@ -1,5 +1,6 @@
 extends "res://scripts/ui/screen_3d.gd"
-## The settings screen: how the player plays (standing or seated), how high
+## The settings screen: how the player plays (standing or seated), whether
+## the real room or a black one is behind the lesson, how high
 ## and how big the lesson is, which hand points, snap turning and how loud
 ## the sound is. Each row is a title and a
 ## row of choices with the saved one picked, and Done closes it.
@@ -22,6 +23,8 @@ signal setting_changed(key: String, value)
 const ROWS := [
 	{"key": "comfort", "title": "Play", "default": "standing",
 		"options": [{"label": "Standing", "value": "standing"}, {"label": "Seated", "value": "seated"}]},
+	{"key": "room", "title": "Room", "default": "real",
+		"options": [{"label": "Real room", "value": "real"}, {"label": "Black room", "value": "black"}]},
 	{"key": "height", "title": "Lesson height", "default": "usual",
 		"options": [{"label": "Lower", "value": "low"}, {"label": "Usual", "value": "usual"}, {"label": "Higher", "value": "high"}]},
 	{"key": "reach", "title": "Lesson size", "default": "full",
