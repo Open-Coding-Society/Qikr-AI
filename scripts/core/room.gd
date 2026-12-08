@@ -12,8 +12,11 @@ extends Node3D
 ## controllers and point with one of them. Flicking a thumbstick left or
 ## right turns the lesson around them, for small rooms.
 ##
+## The learner can swap the real room for a plain black one in the settings
+## ("room": "black"): nothing but the lesson, for a busy or bright room.
+##
 ## On a laptop there is no real room to show, so a dark floor and sky are
-## drawn and the Camera3D is used: the mouse grabs and clicks, and dragging
+## drawn (or the black room, if that is the setting) and the Camera3D is used: the mouse grabs and clicks, and dragging
 ## with the right button (or the arrow keys) walks the camera around `focus`.
 ##
 ## Either way `grabber` and `pointer` behave the same, so lessons don't care
@@ -82,8 +85,17 @@ var lesson_look := 1.0
 ## False when the learner has turned snap turning off in the settings.
 var snap_turn := true
 
+## What is behind the lesson now: "real" (the player's own room, through
+## the headset), "black" (a plain black room) or "built" (the dark floor and
+## sky a laptop gets, and a headset that can't show the real room).
+var room_mode := "built"
+
 var _orbiting := false
 var _turn_ready := true
+## The headset's XR interface (null on a laptop). Untyped so a test can
+## stand in for it.
+var _xr = null
+var _built_environment: Environment
 
 
 func _ready() -> void:
@@ -91,7 +103,9 @@ func _ready() -> void:
 	in_vr = xr != null and xr.is_initialized()
 	mouse_grabber.camera = camera
 	pointer.camera = camera
+	_built_environment = $WorldEnvironment.environment
 	if in_vr:
+		_xr = xr
 		start_headset(xr)
 	else:
 		camera.make_current()
@@ -121,8 +135,6 @@ func start_headset(xr: XRInterface) -> void:
 	grabber = vr_grabber
 	for hand in [$XROrigin3D/LeftHand, $XROrigin3D/RightHand]:
 		hand.button_pressed.connect(_on_hand_button)
-	if passthrough:
-		show_real_room(xr)
 	for signal_name in ["session_visible", "session_stopping"]:
 		if xr.has_signal(signal_name):
 			xr.connect(signal_name, func() -> void: player_away.emit(true))
@@ -133,7 +145,7 @@ func start_headset(xr: XRInterface) -> void:
 ## Mixed reality: the headset's cameras show the real room, and the virtual
 ## floor and sky are taken away so only the lesson is drawn over it. If the
 ## headset can't do it, the virtual room stays.
-func show_real_room(xr: XRInterface) -> void:
+func show_real_room(xr) -> void:
 	if not xr.get_supported_environment_blend_modes().has(XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND):
 		push_warning("This headset has no passthrough; keeping the virtual room")
 		return
@@ -141,22 +153,65 @@ func show_real_room(xr: XRInterface) -> void:
 	get_viewport().transparent_bg = true
 	clear_virtual_room()
 	seeing_real_room = true
+	room_mode = "real"
 
 
-## Hides the virtual floor and makes the background see-through. The lights
+## A plain black room: no floor, no sky and, in the headset, no view of the
+## real room. Only the lesson is left to look at. The lights stay.
+func show_black_room() -> void:
+	if _xr:
+		_xr.environment_blend_mode = XRInterface.XR_ENV_BLEND_MODE_OPAQUE
+	get_viewport().transparent_bg = false
+	clear_virtual_room(Color(0.0, 0.0, 0.0, 1.0))
+	seeing_real_room = false
+	room_mode = "black"
+
+
+## The dark floor and sky the room was built with.
+func show_built_room() -> void:
+	if _xr:
+		_xr.environment_blend_mode = XRInterface.XR_ENV_BLEND_MODE_OPAQUE
+	get_viewport().transparent_bg = false
+	$WorldEnvironment.environment = _built_environment
+	$Floor.visible = true
+	$Stage.visible = true
+	seeing_real_room = false
+	room_mode = "built"
+
+
+## Puts the room the learner chose behind the lesson: "black", or anything
+## else for the real room. Where the real room can't be shown (a laptop, a
+## headset with no passthrough, a scene that turned passthrough off), that
+## means the built one.
+func show_room(choice: String) -> void:
+	if choice == "black":
+		if room_mode != "black":
+			show_black_room()
+		return
+	if _xr and passthrough:
+		if room_mode != "real":
+			show_real_room(_xr)
+		if room_mode == "real":
+			return
+	if room_mode != "built" or $WorldEnvironment.environment != _built_environment:
+		show_built_room()
+
+
+## Hides the virtual floor and makes the background one flat color:
+## see-through for the real room, solid black for the black room. The lights
 ## stay, so the lesson's things are still lit.
-func clear_virtual_room() -> void:
-	var environment: Environment = $WorldEnvironment.environment.duplicate()
+func clear_virtual_room(background := Color(0.0, 0.0, 0.0, 0.0)) -> void:
+	var environment: Environment = _built_environment.duplicate()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.0, 0.0, 0.0, 0.0)
+	environment.background_color = background
 	$WorldEnvironment.environment = environment
 	$Floor.visible = false
 	$Stage.visible = false
 
 
-## Applies the learner's settings: seated or standing, how high and how big
-## the lesson is, which hand points, and whether a thumbstick flick turns
-## them.
+## Applies the learner's settings: the room behind the lesson, seated or
+## standing, how high and how big the lesson is, which hand points, and
+## whether a thumbstick flick turns them.
 func apply_settings() -> void:
 	var saves := get_node_or_null("/root/SaveService")
 	var comfort: String = saves.setting("comfort", "standing") if saves else "standing"
@@ -166,6 +221,7 @@ func apply_settings() -> void:
 	var side: String = saves.setting("pointer_hand", "right") if saves else "right"
 	pointer.set_hand($XROrigin3D/LeftAim if side == "left" else $XROrigin3D/RightAim)
 	snap_turn = bool(saves.setting("snap_turn", true)) if saves else true
+	show_room(str(saves.setting("room", "real")) if saves else "real")
 
 
 ## Moves and sizes the whole lesson for the headset player, without touching
