@@ -681,10 +681,11 @@ func _tag_piece(parent: Node, node_name: String, mesh: Mesh, color: Color) -> Me
 	return _add(parent, piece)
 
 
-## Tag words: crisp, with a dark outline, and always facing the player.
+## Tag words: crisp, with a dark outline, lying on the card's front. The
+## card (scripts/ui/name_tag.gd) turns to face the player and takes its
+## words with it, so they are never half hidden behind it.
 func _tag_text(words: Label3D) -> void:
 	words.pixel_size = UiTheme.TAG_PIXEL
-	words.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	words.outline_size = UiTheme.TAG_OUTLINE
 	words.outline_modulate = UiTheme.TAG_OUTLINE_COLOR
 
@@ -692,7 +693,7 @@ func _tag_text(words: Label3D) -> void:
 func _loose_objects() -> void:
 	var drop := RigidBody3D.new()
 	drop.name = "BloodDrop"
-	drop.position = HEART_AT + Vector3(-0.8, -0.4, 0.5)
+	drop.position = HEART_AT + Vector3(-0.72, -0.52, 0.5)
 	drop.set_script(GrabbableObject)
 	_add(_scene, drop)
 	_shape(drop, Vector3(0.1, 0.1, 0.1))
@@ -701,7 +702,7 @@ func _loose_objects() -> void:
 
 	var valve := RigidBody3D.new()
 	valve.name = "NewValve"
-	valve.position = HEART_AT + Vector3(0.8, -0.4, 0.5)
+	valve.position = HEART_AT + Vector3(0.72, -0.52, 0.5)
 	valve.set_script(GrabbableObject)
 	valve.hide_name_when_installed = true
 	_add(_scene, valve)

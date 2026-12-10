@@ -31,7 +31,8 @@ func tests() -> Array:
 		_test_headset_drops_forgive_near_misses, _test_valve_too_early, _test_text_fits,
 		_test_flow_in_order, _test_blood_turns_red, _test_leak_and_fix, _test_whole_lesson_clean,
 		_test_played_with_the_mouse, _test_heart_beats_without_moving_zones, _test_menu_opens_it,
-		_test_tag_look, _test_tag_feedback, _test_slot_lights_for_a_near_card, _test_every_tag_has_its_fact]
+		_test_tag_look, _test_tag_feedback, _test_slot_lights_for_a_near_card, _test_every_tag_has_its_fact,
+		_test_card_words_never_hide_behind_the_card, _test_no_name_is_written_over_another]
 
 
 func before_each() -> void:
@@ -530,8 +531,8 @@ func _test_tag_look() -> void:
 			sides[node_name] = looks.side
 			check("the %s card's edge is its side's color" % node_name, looks.edge_color() == UiTheme.tag_edge(looks.side), looks.edge_color())
 		var words: Label3D = _label(node_name).get_node("Name")
-		check("the %s card's words always face the player" % node_name, words.billboard == BaseMaterial3D.BILLBOARD_ENABLED
-			and words.outline_size == UiTheme.TAG_OUTLINE)
+		check("the %s card's words lie on the card, which does the turning" % node_name, words.billboard == BaseMaterial3D.BILLBOARD_DISABLED
+			and words.outline_size == UiTheme.TAG_OUTLINE and looks.face_player)
 		var look := _tag(node_name).get_node_or_null("Look")
 		check("the %s slot has a frame, a plate, a line and a dot" % node_name, look is TagSlot and look.has_node("Frame")
 			and look.has_node("Slot") and look.has_node("Line") and look.has_node("Dot"))
@@ -567,7 +568,7 @@ func _test_tag_feedback() -> void:
 	var wait := wrong_looks.shake_time + wrong_looks.return_time + 0.2
 	await create_timer(wait).timeout
 	check("after the shake the card's looks are back on the card", not wrong_looks.is_moving() and wrong_looks.position.is_zero_approx()
-		and wrong.get_node("Name").position.is_equal_approx(Vector3(0, 0, UiTheme.TAG_SIZE.z / 2.0 + 0.004)))
+		and wrong_looks.to_local(wrong.get_node("Name").global_position).is_equal_approx(Vector3(0, 0, UiTheme.TAG_SIZE.z / 2.0 + 0.004)))
 	wrong.grab()
 	check("a card taken up again is whole in the hand", wrong_looks.position.is_zero_approx())
 	wrong.cancel_grab()
@@ -635,3 +636,73 @@ func _test_every_tag_has_its_fact() -> void:
 	check("a card on a wrong spot shows no fact", not _label("RightVentricle").get_node("Fact").visible)
 	check("the blood drop has no fact", scene.get_node("BloodDrop").get_node_or_null("Fact") == null
 		and not scene.get_node("BloodDrop").spec.has("fact"))
+
+
+## Seen from any side, a card faces the viewer and its words are in front of
+## it: the bug was words that faced the viewer alone and slid half behind
+## their own card.
+func _test_card_words_never_hide_behind_the_card() -> void:
+	await _settle()
+	_place_all_labels()
+	await _settle()
+	var heart: Vector3 = scene.get_node("Heart").global_position
+	var problems := []
+	for degrees in [0, 35, 70, -35, -70, 110, 180]:
+		var eye := heart + Vector3(sin(deg_to_rad(degrees)), 0.2, cos(deg_to_rad(degrees))) * 2.2
+		for node_name in LABELS:
+			var card: NameTag = _label(node_name).get_node("Mesh")
+			card.face(eye)
+			var to_eye := eye - card.global_position
+			to_eye.y = 0.0
+			if card.front().angle_to(to_eye.normalized()) > deg_to_rad(2.0):
+				problems.append("%s at %d: the card doesn't face the viewer" % [node_name, degrees])
+			if absf(card.global_transform.basis.y.normalized().dot(Vector3.UP) - 1.0) > 0.001:
+				problems.append("%s at %d: the card isn't upright" % [node_name, degrees])
+			for part in ["Name", "Fact"]:
+				var words: Label3D = _label(node_name).get_node(part)
+				if words.global_transform.basis.z.normalized().angle_to(card.front()) > deg_to_rad(1.0):
+					problems.append("%s %s at %d: the words aren't flat on the card" % [node_name, part, degrees])
+				# Every corner of the words must be in front of the card's face.
+				var half := 0.16 if part == "Name" else 0.2
+				for side in [-1.0, 1.0]:
+					var corner: Vector3 = words.global_transform * Vector3(side * half, 0, 0)
+					var ahead: float = (corner - card.global_position).dot(card.front())
+					if ahead < UiTheme.TAG_SIZE.z / 2.0:
+						problems.append("%s %s at %d: the words dip behind the card (%.3f)" % [node_name, part, degrees, ahead])
+	check("from seven sides, every card faces the viewer with its words in front of it", problems.is_empty(), problems)
+	var looks: NameTag = _label("Mitral").get_node("Mesh")
+	var before := looks.front()
+	looks.face(_label("Mitral").global_position + Vector3(0, 3, 0))
+	check("a viewer straight above doesn't spin the card", looks.front().is_equal_approx(before))
+	_label("LeftAtrium").get_node("Mesh").face(heart + Vector3(2, 0, 0))
+	var wrong: GrabbableObject = _label("LeftAtrium")
+	check("a card that has turned is still in its slot, so only its looks turned", wrong.is_installed
+		and wrong.global_position.is_equal_approx(_tag("LeftAtrium").snap_transform().origin))
+
+
+## From where the player starts, no floating name sits on top of another
+## piece of text.
+func _test_no_name_is_written_over_another() -> void:
+	await _settle()
+	_place_all_labels()
+	await _settle()
+	var camera: Camera3D = scene.get_node("Room").camera
+	var boxes := {}
+	for node_name in LABELS:
+		var fact: Label3D = _label(node_name).get_node("Fact")
+		var at := camera.unproject_position(fact.global_position)
+		var scale := camera.unproject_position(fact.global_position + camera.global_transform.basis.x * 0.1).distance_to(at) / 0.1
+		boxes["%s fact" % node_name] = Rect2(at - Vector2(UiTheme.TAG_FACT_WIDTH / 2.0, 0) * scale, Vector2(UiTheme.TAG_FACT_WIDTH, 0.07) * scale)
+	for node_name in ["BloodDrop", "NewValve"]:
+		var words: Label3D = scene.get_node(node_name + "/Name")
+		var at := camera.unproject_position(words.global_position)
+		var scale := camera.unproject_position(words.global_position + camera.global_transform.basis.x * 0.1).distance_to(at) / 0.1
+		var width: float = words.text.length() * 0.017
+		boxes["%s name" % node_name] = Rect2(at - Vector2(width / 2.0, 0.02) * scale, Vector2(width, 0.04) * scale)
+	var clashes := []
+	var keys := boxes.keys()
+	for i in keys.size():
+		for n in range(i + 1, keys.size()):
+			if boxes[keys[i]].intersects(boxes[keys[n]]):
+				clashes.append("%s over %s" % [keys[i], keys[n]])
+	check("the loose objects' names are clear of the cards' facts", clashes.is_empty(), clashes)
