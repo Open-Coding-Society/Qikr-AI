@@ -52,7 +52,7 @@ Then:
 | Put it down | Move it onto a slot and let go |
 | Walk around the heart | Walk. In a small room, flick a thumbstick left or right to turn the heart around you instead |
 
-The app asks the headset for passthrough, so the real room shows behind the lesson. On a laptop there is no real room to show, so a dark floor and sky are drawn instead.
+The app asks the headset for passthrough, so the real room shows behind the lesson. **Settings > Room > Black room** swaps it for a plain black room with nothing but the lesson in it. On a laptop there is no real room to show, so a dark floor and sky are drawn instead.
 
 The OpenXR vendors plugin (`addons/godotopenxrvendors`) and the Quest export preset are in the repo. No keys or signing credentials are: release signing stays on your own machine (`export_credentials.cfg` is ignored by git).
 

@@ -39,7 +39,7 @@ const GUEST := "guest"
 ## How many runs the local save keeps. Runs a sync hasn't confirmed are
 ## never dropped to make room.
 const MAX_RESULTS := 200
-const DEFAULT_SETTINGS := {"comfort": "standing", "pointer_hand": "right", "snap_turn": true, "volume": 1.0, "height": "usual", "reach": "full"}
+const DEFAULT_SETTINGS := {"comfort": "standing", "pointer_hand": "right", "snap_turn": true, "volume": 1.0, "height": "usual", "reach": "full", "room": "real"}
 const EMPTY_PROGRESS := {"best_score": 0, "last_score": 0, "attempts": 0, "completions": 0, "best_time_s": 0, "completed_at": ""}
 
 ## The profile changed (a result was recorded, a setting changed, a save loaded).

@@ -9,7 +9,7 @@ const SaveServiceScript := preload("res://scripts/save/save_service.gd")
 const LocalSaveBackend := preload("res://scripts/save/local_save_backend.gd")
 
 const TEST_SAVE := "user://test_settings_save.json"
-const KEYS := ["comfort", "height", "reach", "pointer_hand", "snap_turn", "volume"]
+const KEYS := ["comfort", "room", "height", "reach", "pointer_hand", "snap_turn", "volume"]
 
 var saves: Node
 var made: Array[Node] = []
@@ -20,7 +20,8 @@ func tests() -> Array:
 		_test_second_panel_sees_it, _test_choose_rejects, _test_done_closes, _test_everything_fits,
 		_test_text, _test_without_saves,
 		_test_new_settings_have_defaults, _test_room_follows_snap_turn, _test_sounds_follow_volume, _test_menu_opens_settings,
-		_test_lesson_height, _test_lesson_size, _test_height_and_size_reach_the_heart]
+		_test_lesson_height, _test_lesson_size, _test_height_and_size_reach_the_heart,
+		_test_black_room, _test_black_room_in_the_headset, _test_black_room_from_the_panel]
 
 
 func before_each() -> void:
@@ -54,7 +55,7 @@ func _clear_save() -> void:
 ## (there is no save service in the tree at all).
 func _panel(how := "given") -> Node:
 	var panel := SettingsPanel.new()
-	panel.size = Vector2(1.1, 0.92)
+	panel.size = Vector2(1.1, 1.0)
 	panel.pixels_per_meter = 1000.0
 	if how == "given":
 		panel.saves = saves
@@ -172,7 +173,7 @@ func _test_done_closes() -> void:
 func _test_everything_fits() -> void:
 	var panel: Node = await _opened()
 	var area := Rect2(Vector2.ZERO, Vector2(panel.viewport.size))
-	check("the panel is 1100 by 920 pixels", panel.viewport.size == Vector2i(1100, 920), panel.viewport.size)
+	check("the panel is 1100 by 1000 pixels", panel.viewport.size == Vector2i(1100, 1000), panel.viewport.size)
 	var all: Array = [panel.done_button]
 	for key in panel.buttons:
 		all.append_array(panel.buttons[key])
@@ -198,9 +199,10 @@ func _test_text() -> void:
 	var lines: PackedStringArray = panel.text().split("\n")
 	check("text() starts with the heading", lines[0] == "Settings", lines)
 	check("text() shows the picked choice in brackets", lines[1] == "Play: [Standing] Seated", lines[1])
-	check("text() has every row", lines[2] == "Lesson height: Lower [Usual] Higher" and lines[3] == "Lesson size: Smaller [Full size]"
-		and lines[4] == "Pointer hand: Left [Right]" and lines[5] == "Turning: [Snap turn] Off" and lines[6] == "Sound: Off Quiet [Full]", lines)
-	check("text() ends with Done", lines[-1] == "Done" and lines.size() == 8, lines)
+	check("text() has every row", lines[2] == "Room: [Real room] Black room" and lines[3] == "Lesson height: Lower [Usual] Higher"
+		and lines[4] == "Lesson size: Smaller [Full size]" and lines[5] == "Pointer hand: Left [Right]"
+		and lines[6] == "Turning: [Snap turn] Off" and lines[7] == "Sound: Off Quiet [Full]", lines)
+	check("text() ends with Done", lines[-1] == "Done" and lines.size() == 9, lines)
 	panel.choose("volume", 0.5)
 	check("text() follows a change", panel.text().contains("Sound: Off [Quiet] Full"))
 
@@ -349,3 +351,76 @@ func _test_height_and_size_reach_the_heart() -> void:
 	check("the lesson itself hasn't moved, so its zones and labels still line up", is_equal_approx(top.global_position.y, highest))
 	var problems: PackedStringArray = scene.problems
 	check("and the heart scene is still sound", problems.is_empty(), problems)
+
+
+func _background(room: Node3D) -> Color:
+	var environment: Environment = room.get_node("WorldEnvironment").environment
+	return environment.background_color if environment.background_mode == Environment.BG_COLOR else Color(-1, -1, -1, -1)
+
+
+func _test_black_room() -> void:
+	var room := _room()
+	check("a new learner gets the real room", saves.setting("room") == "real")
+	check("on a laptop that is the built room: a floor and a sky", room.room_mode == "built" and room.get_node("Floor").visible
+		and room.get_node("WorldEnvironment").environment.background_mode == Environment.BG_SKY, room.room_mode)
+	saves.set_setting("room", "black")
+	check("Black room takes the floor and the stage away at once", room.room_mode == "black" and not room.get_node("Floor").visible and not room.get_node("Stage").visible)
+	check("and makes everything behind the lesson solid black", _background(room) == Color(0, 0, 0, 1) and not room.get_viewport().transparent_bg, _background(room))
+	check("the lesson is still lit", room.get_node("KeyLight").visible and room.get_node("WorldEnvironment").environment.ambient_light_energy > 0.0
+		and room.get_node("WorldEnvironment").environment.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR)
+	check("it is not the real room", not room.seeing_real_room)
+	saves.set_setting("room", "real")
+	check("Real room brings the built room back on a laptop", room.room_mode == "built" and room.get_node("Floor").visible and room.get_node("Stage").visible
+		and room.get_node("WorldEnvironment").environment.background_mode == Environment.BG_SKY)
+	saves.set_setting("room", "purple")
+	check("a room that isn't a choice is the real one", room.room_mode == "built")
+	saves.set_setting("room", "black")
+	var other: Node3D = _room()
+	check("the next scene opens in the black room too", other.room_mode == "black" and _background(other) == Color(0, 0, 0, 1))
+
+
+## What the headset does can't run here, so this walks the same code with a
+## stand-in for the headset: the real room is see-through, the black room is
+## not, and the headset is told which.
+func _test_black_room_in_the_headset() -> void:
+	var room := _room()
+	var headset := FakeHeadset.new()
+	room._xr = headset
+	room.show_room("real")
+	check("in the headset the real room is see-through, with no floor", room.room_mode == "real" and room.seeing_real_room
+		and _background(room).a == 0.0 and room.get_viewport().transparent_bg and not room.get_node("Floor").visible, room.room_mode)
+	check("and the headset is asked to blend the real room in", headset.environment_blend_mode == XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND)
+	saves.set_setting("room", "black")
+	check("Black room shuts the real room out", room.room_mode == "black" and not room.seeing_real_room
+		and _background(room) == Color(0, 0, 0, 1) and not room.get_viewport().transparent_bg)
+	check("and tells the headset to stop showing it", headset.environment_blend_mode == XRInterface.XR_ENV_BLEND_MODE_OPAQUE)
+	saves.set_setting("room", "real")
+	check("Real room brings the real room back", room.room_mode == "real" and room.seeing_real_room and room.get_viewport().transparent_bg
+		and headset.environment_blend_mode == XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND)
+	headset.can_blend = false
+	room.show_built_room()
+	room.show_room("real")
+	check("a headset that can't show the real room keeps the built one", room.room_mode == "built" and room.get_node("Floor").visible)
+	room.get_viewport().transparent_bg = false
+	room._xr = null
+
+
+func _test_black_room_from_the_panel() -> void:
+	var room := _room()
+	var panel: Node = await _opened()
+	var row: Array = panel.buttons["room"]
+	check("the settings have a Room row: Real room or Black room", row.size() == 2 and row[0].text == "Real room" and row[1].text == "Black room")
+	panel.click(row[1])
+	check("pressing Black room saves it and the room goes black at once", saves.setting("room") == "black" and room.room_mode == "black")
+	panel.click(row[0])
+	check("pressing Real room brings the room back", saves.setting("room") == "real" and room.room_mode == "built")
+
+
+## Stands in for the OpenXR interface in the headset test: the two things
+## the room uses, the blend modes it can do and the one it is in.
+class FakeHeadset extends RefCounted:
+	var can_blend := true
+	var environment_blend_mode := XRInterface.XR_ENV_BLEND_MODE_OPAQUE
+
+	func get_supported_environment_blend_modes() -> Array:
+		return [XRInterface.XR_ENV_BLEND_MODE_OPAQUE, XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND] if can_blend else [XRInterface.XR_ENV_BLEND_MODE_OPAQUE]
