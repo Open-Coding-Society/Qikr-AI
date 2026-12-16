@@ -110,10 +110,12 @@ pose = &"aim"
 tracker = &"right_hand"
 pose = &"aim"
 
-[node name="VRGrabber" type="Node" parent="." node_paths=PackedStringArray("left_hand", "right_hand")]
+[node name="VRGrabber" type="Node" parent="." node_paths=PackedStringArray("left_hand", "right_hand", "left_aim", "right_aim")]
 script = ExtResource("3_vr")
 left_hand = NodePath("../XROrigin3D/LeftHand")
 right_hand = NodePath("../XROrigin3D/RightHand")
+left_aim = NodePath("../XROrigin3D/LeftAim")
+right_aim = NodePath("../XROrigin3D/RightAim")
 
 [node name="Pointer" type="Node3D" parent="."]
 script = ExtResource("4_pointer")
