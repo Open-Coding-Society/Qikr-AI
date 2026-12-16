@@ -154,6 +154,56 @@ func control_to_world(control: Control) -> Vector3:
 	return pixel_to_world(control.get_global_rect().get_center())
 
 
+## Where the pointer should act when it is at `pixel`: the same pixel when
+## it is on a button or far from every one, and otherwise a point just
+## inside the nearest button within `within` pixels. So a ray that lands
+## just beside a button from across the room still presses it.
+func snap_pixel(pixel: Vector2, within: float) -> Vector2:
+	if within <= 0.0 or pixel.x < 0.0:
+		return pixel
+	var best := pixel
+	var best_distance := within
+	for button in _buttons(ui_root):
+		var rect := _shown_rect(button)
+		if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+			continue
+		if rect.has_point(pixel):
+			return pixel
+		var inside := rect.grow(-minf(4.0, minf(rect.size.x, rect.size.y) / 2.0))
+		var nearest := pixel.clamp(inside.position, inside.end)
+		var distance := pixel.distance_to(pixel.clamp(rect.position, rect.end))
+		if distance <= best_distance:
+			best = nearest
+			best_distance = distance
+	return best
+
+
+## Every button under a control that can be pressed right now.
+func _buttons(under: Control) -> Array[BaseButton]:
+	var found: Array[BaseButton] = []
+	for child in under.get_children():
+		var control := child as Control
+		if control == null or not control.visible:
+			continue
+		var button := control as BaseButton
+		if button and not button.disabled and button.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			found.append(button)
+		found.append_array(_buttons(control))
+	return found
+
+
+## The part of a control that shows: its rectangle, cut by every scrolling
+## or clipping box it is in and by the panel's own edge.
+func _shown_rect(control: Control) -> Rect2:
+	var rect := control.get_global_rect().intersection(Rect2(Vector2.ZERO, Vector2(viewport.size)))
+	var parent := control.get_parent() as Control
+	while parent and parent != ui_root:
+		if parent.clip_contents or parent is ScrollContainer:
+			rect = rect.intersection(parent.get_global_rect())
+		parent = parent.get_parent() as Control
+	return rect
+
+
 ## The pointer moved over the panel. A pointer resting on one spot sends
 ## nothing, so a panel that is only being looked at isn't redrawn.
 func pointer_move(pixel: Vector2) -> void:
