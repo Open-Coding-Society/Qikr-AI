@@ -9,7 +9,7 @@ extends Node3D
 ## their real room through the headset, and only the lesson's own things (the
 ## model, the labels, the panels) are drawn into it. There is no virtual
 ## room. They stand at the XROrigin3D, walk around for real, grab with the
-## controllers and point with one of them. Flicking a thumbstick left or
+## controllers (by hand, or from afar along a ray) and point with one of them. Flicking a thumbstick left or
 ## right turns the lesson around them, for small rooms.
 ##
 ## The learner can swap the real room for a plain black one in the settings
@@ -84,6 +84,8 @@ var lesson_lower := 0.0
 var lesson_look := 1.0
 ## False when the learner has turned snap turning off in the settings.
 var snap_turn := true
+## False when the learner has turned "Grab from afar" off in the settings.
+var far_grab := true
 
 ## What is behind the lesson now: "real" (the player's own room, through
 ## the headset), "black" (a plain black room) or "built" (the dark floor and
@@ -210,8 +212,9 @@ func clear_virtual_room(background := Color(0.0, 0.0, 0.0, 0.0)) -> void:
 
 
 ## Applies the learner's settings: the room behind the lesson, seated or
-## standing, how high and how big the lesson is, which hand points, and
-## whether a thumbstick flick turns them.
+## standing, how high and how big the lesson is, which hand points,
+## whether a thumbstick flick turns them, and whether things can be grabbed
+## from afar.
 func apply_settings() -> void:
 	var saves := get_node_or_null("/root/SaveService")
 	var comfort: String = saves.setting("comfort", "standing") if saves else "standing"
@@ -221,7 +224,19 @@ func apply_settings() -> void:
 	var side: String = saves.setting("pointer_hand", "right") if saves else "right"
 	pointer.set_hand($XROrigin3D/LeftAim if side == "left" else $XROrigin3D/RightAim)
 	snap_turn = bool(saves.setting("snap_turn", true)) if saves else true
+	set_far_grab(bool(saves.setting("far_grab", true)) if saves else true)
 	show_room(str(saves.setting("room", "real")) if saves else "real")
+
+
+## Turns grabbing from afar on or off, for the controllers and the mouse.
+## Off, a controller only grabs what the hand is on, and the mouse only
+## drags. Something picked up by a click goes home when it is turned off.
+func set_far_grab(on: bool) -> void:
+	far_grab = on
+	if not on and grabber and grabber.picked:
+		grabber.cancel()
+	vr_grabber.far_grab = on
+	mouse_grabber.click_to_place = on
 
 
 ## Moves and sizes the whole lesson for the headset player, without touching
