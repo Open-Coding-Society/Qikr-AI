@@ -1,8 +1,8 @@
 extends "res://scripts/ui/screen_3d.gd"
 ## The settings screen: how the player plays (standing or seated), whether
 ## the real room or a black one is behind the lesson, how high
-## and how big the lesson is, which hand points, snap turning and how loud
-## the sound is. Each row is a title and a
+## and how big the lesson is, which hand points, whether things can be
+## grabbed from afar, snap turning and how loud the sound is. Each row is a title and a
 ## row of choices with the saved one picked, and Done closes it.
 ##
 ## Pressing a choice saves it straight away through SaveService, so the
@@ -31,6 +31,8 @@ const ROWS := [
 		"options": [{"label": "Smaller", "value": "small"}, {"label": "Full size", "value": "full"}]},
 	{"key": "pointer_hand", "title": "Pointer hand", "default": "right",
 		"options": [{"label": "Left", "value": "left"}, {"label": "Right", "value": "right"}]},
+	{"key": "far_grab", "title": "Snap from afar", "default": true,
+		"options": [{"label": "On", "value": true}, {"label": "Off", "value": false}]},
 	{"key": "snap_turn", "title": "Turning", "default": true,
 		"options": [{"label": "Snap turn", "value": true}, {"label": "Off", "value": false}]},
 	{"key": "volume", "title": "Sound", "default": 1.0,

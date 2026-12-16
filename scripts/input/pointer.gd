@@ -6,6 +6,9 @@ extends Node3D
 ## Headset: point with the controller, pull the trigger to click, push the
 ## thumbstick up or down to scroll. A thin ray and a dot show where it points.
 ##
+## A ray that lands just beside a button snaps onto it, so buttons are easy
+## to press from across the room; the dot shows where the click will land.
+##
 ## A hand that is carrying an object doesn't click: `grabber` is asked first.
 
 ## The camera the mouse looks through (laptop).
@@ -17,6 +20,10 @@ extends Node3D
 ## Controller actions that click.
 @export var click_actions: PackedStringArray = ["trigger_click", "select_button"]
 @export var ray_color := Color(1, 1, 1, 0.55)
+## Pointing just beside a button on a panel snaps onto it (the "Snap from
+## afar" setting), within this far of it (meters on the panel).
+@export var snap_to_buttons := true
+@export var snap_distance := 0.04
 
 ## The grab layer, so a hand that just picked something up doesn't also click.
 var grabber: Node = null
@@ -116,7 +123,9 @@ func _process(delta: float) -> void:
 	_ray.visible = _screen != null and not _busy_grabbing()
 	_dot.visible = _ray.visible
 	if _screen:
-		_dot.global_position = hit.position
+		# The dot sits where a click would land, which may be a button it
+		# snapped onto.
+		_dot.global_position = _screen.pixel_to_world(_pixel)
 	_scroll_cooldown = maxf(0.0, _scroll_cooldown - delta)
 	var stick := hand.get_vector2("primary")
 	if absf(stick.y) > 0.6 and _scroll_cooldown == 0.0 and _screen:
@@ -155,6 +164,8 @@ func _aim(hit: Dictionary) -> void:
 	_screen = screen
 	if _screen:
 		_pixel = _screen.world_to_pixel(hit.position)
+		if snap_to_buttons:
+			_pixel = _screen.snap_pixel(_pixel, snap_distance * _screen.pixels_per_meter)
 		_screen.pointer_move(_pixel)
 
 

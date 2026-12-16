@@ -12,6 +12,7 @@ const GrabbableObject := preload("res://scripts/core/grabbable_object.gd")
 const MouseGrabber := preload("res://scripts/input/mouse_grabber.gd")
 const VRGrabber := preload("res://scripts/input/vr_grabber.gd")
 const Pointer := preload("res://scripts/input/pointer.gd")
+const Aim := preload("res://scripts/input/aim.gd")
 const Screen3D := preload("res://scripts/ui/screen_3d.gd")
 const LessonMenu := preload("res://scripts/ui/lesson_menu.gd")
 const TutorPanel := preload("res://scripts/ui/tutor_panel.gd")
@@ -34,8 +35,8 @@ var stage: Node3D
 
 func tests() -> Array:
 	return [_test_snap_and_reject, _test_zone_choice, _test_pass_through, _test_removable, _test_install_keeps_size, _test_highlight,
-		_test_overlap_drop, _test_mouse_grabber, _test_vr_grabber,
-		_test_screen_maths, _test_screen_redraw, _test_pointer_clicks, _test_pointer_leaves_grabs_alone,
+		_test_overlap_drop, _test_mouse_grabber, _test_mouse_click_to_place, _test_vr_grabber, _test_vr_grab_from_afar, _test_vr_click_to_place, _test_aim_picks_the_place_pointed_at,
+		_test_screen_maths, _test_screen_redraw, _test_pointer_clicks, _test_pointer_snaps_to_buttons, _test_pointer_leaves_grabs_alone,
 		_test_menu_from_data, _test_menu_progress, _test_tutor_panel, _test_success_screen,
 		_test_room, _test_main_scene,
 		_test_lesson_wires_data, _test_lesson_mistakes, _test_lesson_to_the_end, _test_lesson_hint_and_leave,
@@ -397,6 +398,225 @@ func _test_vr_grabber() -> void:
 	check("cancel sends it home", not far.is_held and far.global_position.is_equal_approx(Vector3(0.1, 1, 0)))
 
 
+func _test_mouse_click_to_place() -> void:
+	var camera := Camera3D.new()
+	camera.position = Vector3(0, 1, 3)
+	stage.add_child(camera)
+	camera.make_current()
+	var grabber := MouseGrabber.new()
+	grabber.camera = camera
+	stage.add_child(grabber)
+	var cube := _object(stage, "Cube", Vector3(-0.5, 1, 0), "cube")
+	var ball := _object(stage, "Ball", Vector3(-0.5, 0.5, 0), "ball")
+	var zone := _zone(stage, "Slot", Vector3(0.5, 1.2, -1), "cube")
+	var dropped := []
+	grabber.object_dropped.connect(func(object) -> void: dropped.append(String(object.name)))
+	await _settle()
+	var on_cube := camera.unproject_position(cube.global_position)
+	var on_zone := camera.unproject_position(zone.global_position)
+	var on_nothing := camera.unproject_position(Vector3(0, 1.6, 0))
+	grabber.press_at(on_cube)
+	grabber.let_go_at(on_cube + Vector2(2, 1))
+	check("a click on an object keeps it picked up with no button held", grabber.held == cube and grabber.picked and cube.is_held and dropped.is_empty())
+	grabber.carry_to(on_nothing)
+	check("it follows the mouse", cube.global_position.distance_to(Vector3(0, 1.6, 0)) < 0.02, cube.global_position)
+	grabber.carry_to(on_zone)
+	check("over a place it jumps in, to show where it will land", grabber.aimed_zone == zone and cube.global_position.is_equal_approx(zone.global_position))
+	grabber.press_at(on_zone)
+	check("the next click, on the place, snaps it in", cube.is_installed and cube.installed_zone == zone and grabber.held == null and not grabber.picked, dropped)
+	grabber.let_go_at(on_zone)
+	check("letting go of that click does nothing more", cube.is_installed and dropped == ["Cube"], dropped)
+	var on_ball := camera.unproject_position(ball.global_position)
+	grabber.press_at(on_ball)
+	grabber.let_go_at(on_ball)
+	grabber.press_at(on_nothing)
+	check("a second click on empty space sends it home", grabber.held == null and not ball.is_held and ball.global_position.is_equal_approx(Vector3(-0.5, 0.5, 0)), ball.global_position)
+	grabber.let_go_at(on_nothing)
+	grabber.press_at(on_ball)
+	grabber.carry_to(on_nothing)
+	grabber.let_go_at(on_nothing)
+	check("a press that was dragged is still a drag: letting go drops it", grabber.held == null and not grabber.picked and not ball.is_held)
+	grabber.click_time = 0.0
+	grabber.press_at(on_ball)
+	grabber.let_go_at(on_ball)
+	check("a slow press is a hold, not a click", grabber.held == null and not ball.is_held)
+	grabber.click_time = 0.3
+	grabber.click_to_place = false
+	grabber.press_at(on_ball)
+	grabber.let_go_at(on_ball)
+	check("with click to place off, a click picks nothing up for keeps", grabber.held == null and not grabber.picked and not ball.is_held)
+	grabber.click_to_place = true
+	grabber.press_at(on_ball)
+	grabber.let_go_at(on_ball)
+	grabber.cancel()
+	check("cancel sends a clicked object home too", grabber.held == null and not grabber.picked and ball.global_position.is_equal_approx(Vector3(-0.5, 0.5, 0)))
+
+
+## Two controllers and a grabber on the stage: [grabber, left, right].
+func _hands() -> Array:
+	var left := XRController3D.new()
+	var right := XRController3D.new()
+	left.tracker = &"left_hand"
+	right.tracker = &"right_hand"
+	stage.add_child(left)
+	stage.add_child(right)
+	var grabber := VRGrabber.new()
+	grabber.left_hand = left
+	grabber.right_hand = right
+	stage.add_child(grabber)
+	left.global_position = Vector3(-0.3, 1, 2)
+	right.global_position = Vector3(0.3, 1, 2)
+	return [grabber, left, right]
+
+
+func _test_vr_grab_from_afar() -> void:
+	var made := _hands()
+	var grabber: VRGrabber = made[0]
+	var left: XRController3D = made[1]
+	var right: XRController3D = made[2]
+	var cube := _object(stage, "Cube", Vector3(0, 1, 0), "cube")
+	var zone := _zone(stage, "Slot", Vector3(1, 1.2, -1), "cube")
+	var wrong := _zone(stage, "Other", Vector3(-1, 1.2, -1), "ball")
+	var grabbed := []
+	var dropped := []
+	grabber.object_grabbed.connect(func(object) -> void: grabbed.append(String(object.name)))
+	grabber.object_dropped.connect(func(object) -> void: dropped.append(String(object.name)))
+	await _settle()
+	check("a hand pointing at nothing has no ray", grabber.object_pointed_at(right) == null and not grabber.is_pointing(right))
+	right.look_at(cube.global_position)
+	check("a hand pointing at an object two meters off finds it", grabber.object_pointed_at(right) == cube and grabber.is_pointing(right))
+	grabber.far_grab = false
+	grabber._on_pressed("trigger_click", right)
+	check("with grab from afar off, pointing grabs nothing", grabber.held == null and not grabber.is_pointing(right))
+	grabber._on_released("trigger_click", right)
+	grabber.far_grab = true
+	grabber._on_pressed("trigger_click", right)
+	check("pointing and pressing picks it up from afar", grabber.held == cube and grabber.held_from_afar and cube.is_held
+		and grabber.holding_hand == right and grabbed == ["Cube"], grabbed)
+	check("only the hand that holds it shows a ray", grabber.is_pointing(right) and not grabber.is_pointing(left))
+	left.look_at(cube.global_position)
+	grabber._on_pressed("grip_click", left)
+	grabber._on_released("grip_click", left)
+	check("the other hand can't take it", grabber.held == cube and grabber.holding_hand == right)
+	var toward := Vector3(0.6, 1.7, 0)
+	right.look_at(toward)
+	grabber._process(0.016)
+	var along := right.global_position + (toward - right.global_position).normalized() * right.global_position.distance_to(Vector3(0, 1, 0))
+	check("it rides along the ray at the distance it was picked up at", cube.global_position.distance_to(along) < 0.01, [cube.global_position, along])
+	right.look_at(wrong.global_position)
+	grabber._process(0.016)
+	check("pointing at a place for something else still shows it there", grabber.aimed_zone == wrong and cube.global_position.is_equal_approx(wrong.global_position))
+	right.look_at(zone.global_position)
+	grabber._process(0.016)
+	check("pointing at its place, at any depth, jumps it in", grabber.aimed_zone == zone and cube.global_position.is_equal_approx(zone.global_position), cube.global_position)
+	grabber._on_released("trigger_click", right)
+	check("letting go while pointing at the place snaps it in", cube.is_installed and cube.installed_zone == zone and grabber.held == null
+		and grabber.aimed_zone == null and dropped == ["Cube"], dropped)
+	var ball := _object(stage, "Ball", Vector3(0, 0.6, 0), "ball")
+	await _settle()
+	right.look_at(ball.global_position)
+	grabber._on_pressed("grip_click", right)
+	right.look_at(Vector3(0, 2, 0))
+	grabber._process(0.016)
+	grabber._on_released("grip_click", right)
+	check("letting go away from every place sends it home", not ball.is_held and not ball.is_installed and ball.global_position.is_equal_approx(Vector3(0, 0.6, 0)), ball.global_position)
+	right.look_at(ball.global_position)
+	grabber._on_pressed("grip_click", right)
+	right.look_at(zone.global_position)
+	grabber._process(0.016)
+	check("a full place is passed over", grabber.aimed_zone == null)
+	grabber.cancel()
+	check("cancel sends it home", grabber.held == null and not grabber.held_from_afar and ball.global_position.is_equal_approx(Vector3(0, 0.6, 0)))
+	grabber._on_released("grip_click", right)
+	var near := _object(stage, "Near", Vector3(0.3, 1, 1.95), "ball")
+	await _settle()
+	right.rotation = Vector3.ZERO
+	right.look_at(ball.global_position)
+	grabber._on_pressed("grip_click", right)
+	check("an object in the hand's reach wins over the one it points at", grabber.held == near and not grabber.held_from_afar)
+	grabber._on_released("grip_click", right)
+	var wall := StaticBody3D.new()
+	wall.add_child(_box(Vector3(2, 2, 0.02)))
+	wall.position = Vector3(0, 1, 1)
+	stage.add_child(wall)
+	await _settle()
+	left.look_at(ball.global_position)
+	check("something solid in the way blocks the ray", grabber.object_pointed_at(left) == null)
+
+
+func _test_vr_click_to_place() -> void:
+	var made := _hands()
+	var grabber: VRGrabber = made[0]
+	var left: XRController3D = made[1]
+	var right: XRController3D = made[2]
+	var cube := _object(stage, "Cube", Vector3(0, 1, 0), "cube")
+	var ball := _object(stage, "Ball", Vector3(0, 0.6, 0), "ball")
+	var zone := _zone(stage, "Slot", Vector3(1, 1.2, -1), "cube")
+	var dropped := []
+	grabber.object_dropped.connect(func(object) -> void: dropped.append(String(object.name)))
+	await _settle()
+	right.look_at(cube.global_position)
+	grabber._on_pressed("trigger_click", right)
+	grabber._on_released("trigger_click", right)
+	check("a click on an object from afar keeps it picked up", grabber.held == cube and grabber.picked and cube.is_held and dropped.is_empty())
+	right.look_at(Vector3(0.5, 1.5, 0))
+	grabber._process(0.016)
+	check("it follows the ray with no button held", cube.global_position.distance_to(Vector3(0, 1, 0)) > 0.3 and cube.is_held, cube.global_position)
+	right.look_at(zone.global_position)
+	grabber._process(0.016)
+	check("over its place it jumps in, to show where it will land", grabber.aimed_zone == zone and cube.global_position.is_equal_approx(zone.global_position))
+	grabber._on_pressed("trigger_click", right)
+	check("the next click snaps it in", cube.is_installed and cube.installed_zone == zone and grabber.held == null and not grabber.picked and dropped == ["Cube"], dropped)
+	grabber._on_released("trigger_click", right)
+	check("letting go of that click does nothing more", cube.is_installed and grabber.held == null and dropped == ["Cube"])
+	right.look_at(ball.global_position)
+	grabber._on_pressed("grip_click", right)
+	grabber._on_released("grip_click", right)
+	left.look_at(Vector3(0, 2.2, 0))
+	grabber._on_pressed("trigger_click", left)
+	check("the other hand can place it: clicking at nothing sends it home", grabber.held == null and not ball.is_held
+		and ball.global_position.is_equal_approx(Vector3(0, 0.6, 0)), ball.global_position)
+	grabber._on_released("trigger_click", left)
+	right.look_at(ball.global_position)
+	grabber._on_pressed("grip_click", right)
+	right.look_at(Vector3(0.4, 0.8, 0))
+	grabber._on_released("grip_click", right)
+	check("a press that swung the ray is a drag: letting go drops it", grabber.held == null and not grabber.picked and not ball.is_held)
+	grabber.click_time = 0.0
+	right.look_at(ball.global_position)
+	grabber._on_pressed("grip_click", right)
+	grabber._on_released("grip_click", right)
+	check("a slow press is a hold, not a click", grabber.held == null and not ball.is_held)
+	grabber.click_time = 0.3
+	right.global_position = ball.global_position
+	grabber._on_pressed("grip_click", right)
+	grabber._on_released("grip_click", right)
+	check("a quick squeeze by hand is never a click: it drops", grabber.held == null and not grabber.picked)
+
+
+func _test_aim_picks_the_place_pointed_at() -> void:
+	var front := _zone(stage, "Front", Vector3(0, 1, 0), "cube")
+	var back := _zone(stage, "Back", Vector3(0, 1, -0.5), "cube")
+	for zone in [front, back]:
+		(zone.get_child(0).shape as BoxShape3D).size = Vector3(0.4, 0.4, 0.4)
+	var cube := _object(stage, "Cube", Vector3(2, 1, 0), "cube")
+	var ball := _object(stage, "Ball", Vector3(2, 0.5, 0), "ball")
+	await _settle()
+	var space := stage.get_world_3d().direct_space_state
+	var from := Vector3(0.5, 1, 1.5)
+	check("a ray at nothing points at no place", Aim.zone_on_ray(space, from, Vector3.UP, 6.0, cube) == null)
+	check("a ray that clips a nearer place on its way points at the one it is aimed at",
+		Aim.zone_on_ray(space, from, back.global_position - from, 6.0, cube) == back)
+	check("aimed at the nearer one, it points at that", Aim.zone_on_ray(space, from, front.global_position - from, 6.0, cube) == front)
+	check("the same with nothing held", Aim.zone_on_ray(space, from, back.global_position - from, 6.0) == back)
+	front.accepts = &"ball"
+	check("a place for something else is still pointed at when the right one is far behind",
+		Aim.zone_on_ray(space, Vector3(0, 1, 1.5), Vector3.FORWARD, 6.0, cube) == front)
+	check("...but the right kind wins where the two share a spot", Aim.zone_on_ray(space, Vector3(0, 1, 1.5), Vector3.FORWARD, 6.0, cube, 0.6) == back)
+	_put(ball, front)
+	check("a full place is passed over", Aim.zone_on_ray(space, from, front.global_position - from, 6.0, cube) == back)
+
+
 # ------------------------------------------------------------------ panels
 
 func _test_screen_maths() -> void:
@@ -465,6 +685,45 @@ func _test_pointer_clicks() -> void:
 	check("a panel can click its own control (for tests and demos)", presses[0] == 2)
 	check("the ray is stretched from the hand to what it hits",
 		Pointer.ray_transform(Vector3.ZERO, Vector3(0, 0, -1), 2.0).origin.is_equal_approx(Vector3(0, 0, -1)))
+
+
+func _test_pointer_snaps_to_buttons() -> void:
+	var screen: Node3D = Screen3D.new()
+	screen.size = Vector2(1, 1)
+	screen.pixels_per_meter = 400.0
+	screen.position = Vector3(0, 1, -1)
+	stage.add_child(screen)
+	var presses := {"left": 0, "right": 0, "hidden": 0, "off": 0}
+	var make := func(key: String, at: Vector2) -> Button:
+		var button := Button.new()
+		button.position = at
+		button.size = Vector2(100, 60)
+		button.pressed.connect(func() -> void: presses[key] += 1)
+		screen.ui_root.add_child(button)
+		return button
+	var left: Button = make.call("left", Vector2(50, 100))
+	make.call("right", Vector2(170, 100))
+	var hidden: Button = make.call("hidden", Vector2(50, 300))
+	hidden.visible = false
+	var off: Button = make.call("off", Vector2(250, 300))
+	off.disabled = true
+	var pointer: Node3D = Pointer.new()
+	stage.add_child(pointer)
+	await _settle()
+	var from := Vector3(0.2, 1.3, 2)
+	check("a pixel on a button stays where it is", screen.snap_pixel(Vector2(60, 110), 16.0) == Vector2(60, 110))
+	check("a pixel just beside a button moves just inside it", screen.snap_pixel(Vector2(40, 130), 16.0) == Vector2(54, 130), screen.snap_pixel(Vector2(40, 130), 16.0))
+	check("a pixel far from every button stays where it is", screen.snap_pixel(Vector2(300, 30), 16.0) == Vector2(300, 30))
+	check("between two buttons it goes to the nearer one", screen.snap_pixel(Vector2(158, 130), 16.0).x < 150 and screen.snap_pixel(Vector2(163, 130), 16.0).x > 170)
+	check("a hidden button and a disabled one pull nothing", screen.snap_pixel(Vector2(45, 320), 16.0) == Vector2(45, 320)
+		and screen.snap_pixel(Vector2(245, 320), 16.0) == Vector2(245, 320))
+	check("the pointer snaps 4 cm on the panel by default", pointer.snap_to_buttons and is_equal_approx(pointer.snap_distance, 0.04))
+	check("clicking just above a button from across the room presses it", pointer.click_at(screen.pixel_to_world(Vector2(100, 90)), from)
+		and presses.left == 1 and presses.right == 0, presses)
+	check("clicking 5 cm off presses nothing", pointer.click_at(screen.pixel_to_world(Vector2(100, 78)), from) and presses.left == 1, presses)
+	pointer.snap_to_buttons = false
+	check("with snapping off, a near miss is a miss", pointer.click_at(screen.pixel_to_world(Vector2(100, 90)), from) and presses.left == 1, presses)
+	check("...and a hit is still a hit", pointer.click_at(screen.control_to_world(left), from) and presses.left == 2, presses)
 
 
 func _test_pointer_leaves_grabs_alone() -> void:

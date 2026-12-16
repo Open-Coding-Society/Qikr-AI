@@ -30,7 +30,7 @@ func tests() -> Array:
 	return [_test_scene_matches_data, _test_layout, _test_zones_dont_overlap, _test_opening, _test_labels, _test_wrong_label,
 		_test_headset_drops_forgive_near_misses, _test_valve_too_early, _test_text_fits,
 		_test_flow_in_order, _test_blood_turns_red, _test_leak_and_fix, _test_whole_lesson_clean,
-		_test_played_with_the_mouse, _test_heart_beats_without_moving_zones, _test_menu_opens_it,
+		_test_played_with_the_mouse, _test_played_with_clicks, _test_played_by_pointing, _test_heart_beats_without_moving_zones, _test_menu_opens_it,
 		_test_tag_look, _test_tag_feedback, _test_slot_lights_for_a_near_card, _test_every_tag_has_its_fact,
 		_test_card_words_never_hide_behind_the_card, _test_no_name_is_written_over_another]
 
@@ -471,6 +471,69 @@ func _test_played_with_the_mouse() -> void:
 	check("the valve can be fixed with the mouse", scene.runner.done_count() == 14 and scene.runner.mistakes() == 0, scene.runner.current_step_id())
 	await _answer_quiz()
 	check("and the quick check answered, for full marks", scene.runner.state == LessonRunner.State.DONE and scene.runner.score() == 100, scene.runner.current_step_id())
+
+
+func _test_played_with_clicks() -> void:
+	await _settle()
+	var room: Node = scene.get_node("Room")
+	var grabber: Node = room.mouse_grabber
+	var camera: Camera3D = room.camera
+	var stuck := []
+	var click := func(object: GrabbableObject, zone: SnapZone) -> void:
+		var on_object := camera.unproject_position(object.global_position)
+		grabber.press_at(on_object)
+		grabber.let_go_at(on_object)
+		if not grabber.picked:
+			stuck.append(String(object.name))
+		var on_zone := camera.unproject_position(zone.snap_transform().origin)
+		grabber.carry_to(on_zone)
+		grabber.press_at(on_zone)
+		grabber.let_go_at(on_zone)
+	for node_name in LABELS:
+		click.call(_label(node_name), _tag(node_name))
+		await _settle()
+	for node_name in FLOW:
+		click.call(scene.get_node("BloodDrop"), _flow(node_name))
+		await _settle()
+	click.call(scene.get_node("NewValve"), _seat("Mitral"))
+	await _settle()
+	check("every piece stays picked up after one click", stuck.is_empty(), stuck)
+	check("the whole lesson can be done by clicking a piece and then its place", scene.runner.done_count() == 14 and scene.runner.mistakes() == 0,
+		[scene.runner.done_count(), scene.runner.mistakes(), scene.runner.current_step_id()])
+
+
+## The headset's way from afar, from where the player stands at the start:
+## one controller points at each piece, holds, swings to its place and lets go.
+func _test_played_by_pointing() -> void:
+	await _settle()
+	var room: Node = scene.get_node("Room")
+	var grabber: Node = room.vr_grabber
+	var hand: XRController3D = room.get_node("XROrigin3D/RightHand")
+	var aim: XRController3D = room.get_node("XROrigin3D/RightAim")
+	hand.position = Vector3(0.25, 1.2, -0.1)
+	aim.position = hand.position
+	var missed := []
+	var point := func(object: GrabbableObject, zone: SnapZone) -> void:
+		aim.look_at(object.global_position)
+		if grabber.object_pointed_at(hand) != object:
+			missed.append(String(object.name))
+		grabber._on_pressed("trigger_click", hand)
+		aim.look_at(zone.snap_transform().origin)
+		grabber._process(0.016)
+		grabber._on_released("trigger_click", hand)
+	for node_name in LABELS:
+		point.call(_label(node_name), _tag(node_name))
+		await _settle()
+	check("the six labels can be placed by pointing from where the player stands", scene.runner.done_count() == 6 and scene.runner.mistakes() == 0,
+		[scene.runner.done_count(), scene.runner.mistakes(), missed])
+	for node_name in FLOW:
+		point.call(scene.get_node("BloodDrop"), _flow(node_name))
+		await _settle()
+	point.call(scene.get_node("NewValve"), _seat("Mitral"))
+	await _settle()
+	check("a ray from the hand reaches every piece", missed.is_empty(), missed)
+	check("and the blood drop and the valve too, with no mistakes", scene.runner.done_count() == 14 and scene.runner.mistakes() == 0,
+		[scene.runner.done_count(), scene.runner.mistakes(), scene.runner.current_step_id()])
 
 
 func _test_heart_beats_without_moving_zones() -> void:

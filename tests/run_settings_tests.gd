@@ -9,7 +9,7 @@ const SaveServiceScript := preload("res://scripts/save/save_service.gd")
 const LocalSaveBackend := preload("res://scripts/save/local_save_backend.gd")
 
 const TEST_SAVE := "user://test_settings_save.json"
-const KEYS := ["comfort", "room", "height", "reach", "pointer_hand", "snap_turn", "volume"]
+const KEYS := ["comfort", "room", "height", "reach", "pointer_hand", "far_grab", "snap_turn", "volume"]
 
 var saves: Node
 var made: Array[Node] = []
@@ -21,7 +21,7 @@ func tests() -> Array:
 		_test_text, _test_without_saves,
 		_test_new_settings_have_defaults, _test_room_follows_snap_turn, _test_sounds_follow_volume, _test_menu_opens_settings,
 		_test_lesson_height, _test_lesson_size, _test_height_and_size_reach_the_heart,
-		_test_black_room, _test_black_room_in_the_headset, _test_black_room_from_the_panel]
+		_test_black_room, _test_black_room_in_the_headset, _test_black_room_from_the_panel, _test_grab_from_afar]
 
 
 func before_each() -> void:
@@ -55,7 +55,7 @@ func _clear_save() -> void:
 ## (there is no save service in the tree at all).
 func _panel(how := "given") -> Node:
 	var panel := SettingsPanel.new()
-	panel.size = Vector2(1.1, 1.0)
+	panel.size = Vector2(1.1, 1.09)
 	panel.pixels_per_meter = 1000.0
 	if how == "given":
 		panel.saves = saves
@@ -173,7 +173,7 @@ func _test_done_closes() -> void:
 func _test_everything_fits() -> void:
 	var panel: Node = await _opened()
 	var area := Rect2(Vector2.ZERO, Vector2(panel.viewport.size))
-	check("the panel is 1100 by 1000 pixels", panel.viewport.size == Vector2i(1100, 1000), panel.viewport.size)
+	check("the panel is 1100 by 1090 pixels", panel.viewport.size == Vector2i(1100, 1090), panel.viewport.size)
 	var all: Array = [panel.done_button]
 	for key in panel.buttons:
 		all.append_array(panel.buttons[key])
@@ -201,8 +201,9 @@ func _test_text() -> void:
 	check("text() shows the picked choice in brackets", lines[1] == "Play: [Standing] Seated", lines[1])
 	check("text() has every row", lines[2] == "Room: [Real room] Black room" and lines[3] == "Lesson height: Lower [Usual] Higher"
 		and lines[4] == "Lesson size: Smaller [Full size]" and lines[5] == "Pointer hand: Left [Right]"
-		and lines[6] == "Turning: [Snap turn] Off" and lines[7] == "Sound: Off Quiet [Full]", lines)
-	check("text() ends with Done", lines[-1] == "Done" and lines.size() == 9, lines)
+		and lines[6] == "Snap from afar: [On] Off"
+		and lines[7] == "Turning: [Snap turn] Off" and lines[8] == "Sound: Off Quiet [Full]", lines)
+	check("text() ends with Done", lines[-1] == "Done" and lines.size() == 10, lines)
 	panel.choose("volume", 0.5)
 	check("text() follows a change", panel.text().contains("Sound: Off [Quiet] Full"))
 
@@ -414,6 +415,39 @@ func _test_black_room_from_the_panel() -> void:
 	check("pressing Black room saves it and the room goes black at once", saves.setting("room") == "black" and room.room_mode == "black")
 	panel.click(row[0])
 	check("pressing Real room brings the room back", saves.setting("room") == "real" and room.room_mode == "built")
+
+
+func _test_grab_from_afar() -> void:
+	var room := _room()
+	var panel: Node = await _opened()
+	var row: Array = panel.buttons["far_grab"]
+	check("the settings have a Snap from afar row: On or Off", row.size() == 2 and row[0].text == "On" and row[1].text == "Off"
+		and panel.text().contains("Snap from afar: [On] Off"), panel.text())
+	check("grabbing from afar is on for a new learner", saves.setting("far_grab") == true and room.far_grab
+		and room.vr_grabber.far_grab and room.mouse_grabber.click_to_place and room.pointer.snap_to_buttons)
+	check("the controller grabber points with the aim poses", room.vr_grabber.left_aim == room.get_node("XROrigin3D/LeftAim")
+		and room.vr_grabber.right_aim == room.get_node("XROrigin3D/RightAim"))
+	panel.click(row[1])
+	check("pressing Off saves it and turns it off at once, for the controllers and the mouse", saves.setting("far_grab") == false
+		and not room.far_grab and not room.vr_grabber.far_grab and not room.mouse_grabber.click_to_place and not room.pointer.snap_to_buttons)
+	panel.click(row[0])
+	check("pressing On brings it back", saves.setting("far_grab") == true and room.vr_grabber.far_grab and room.mouse_grabber.click_to_place and room.pointer.snap_to_buttons)
+	var cube := RigidBody3D.new()
+	cube.set_script(load("res://scripts/core/grabbable_object.gd"))
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	cube.add_child(shape)
+	cube.position = Vector3(0, 1.3, -1.2)
+	room.add_child(cube)
+	for i in 3:
+		await physics_frame
+	var at: Vector2 = room.camera.unproject_position(cube.global_position)
+	room.mouse_grabber.press_at(at)
+	room.mouse_grabber.let_go_at(at)
+	check("a click picks the object up", room.mouse_grabber.picked and cube.is_held)
+	saves.set_setting("far_grab", false)
+	check("turning it off while something is picked up sends that home", room.mouse_grabber.held == null and not cube.is_held
+		and cube.global_position.is_equal_approx(Vector3(0, 1.3, -1.2)))
 
 
 ## Stands in for the OpenXR interface in the headset test: the two things
