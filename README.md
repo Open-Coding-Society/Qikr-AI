@@ -7,7 +7,7 @@ In the headset the student stays in their real room. The headset's cameras show 
 The first lesson is **Inside the heart**:
 
 1. Walk around a beating heart, many times real size, and look inside.
-2. Grab six labels and put each on the chamber or valve it names. Reach for one, or point at it from where you stand: hold and swing it to its place, or click it and then click the place.
+2. Grab six labels and put each on the chamber or valve it names. Reach for one, or point at it from where you stand: hold and swing it to its place, or click it and then click the place. Panel buttons snap too: point just beside one and the click still lands on it.
 3. Carry one drop of blood through the heart in order: body, right atrium, right ventricle, lungs, left atrium, left ventricle, body. It turns from blue to red at the lungs.
 4. One valve leaks. Work out which, and fit a replacement.
 
