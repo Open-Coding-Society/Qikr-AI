@@ -59,6 +59,7 @@ Lessons are data. The engine is small and shared, and it never names a lesson. T
 ### Input: `scripts/input/`
 
 - `mouse_grabber.gd` and `vr_grabber.gd` have the same signals and only call `grab()` and `drop()`. The room picks one at start.
+- Both can grab from afar (the `far_grab` setting, on by default). A controller that is near nothing points a ray; the mouse always does. Hold and drag, or click the object and then click its place: while the ray points at a SnapZone the object sits in it, so the player sees where it will land. `aim.gd` answers what a ray points at for both, and it is the zone whose snap point the ray comes closest to, not the first box it clips.
 - `pointer.gd` is the one pointer for every panel: the mouse on a laptop, a controller ray in the headset.
 
 ### UI: `scripts/ui/`

@@ -7,7 +7,7 @@ In the headset the student stays in their real room. The headset's cameras show 
 The first lesson is **Inside the heart**:
 
 1. Walk around a beating heart, many times real size, and look inside.
-2. Grab six labels and put each on the chamber or valve it names.
+2. Grab six labels and put each on the chamber or valve it names. Reach for one, or point at it from where you stand: hold and swing it to its place, or click it and then click the place.
 3. Carry one drop of blood through the heart in order: body, right atrium, right ventricle, lungs, left atrium, left ventricle, body. It turns from blue to red at the lungs.
 4. One valve leaks. Work out which, and fit a replacement.
 
@@ -81,7 +81,7 @@ A lesson is one data entry and one scene. No engine code changes.
 
 ## Tests
 
-Headless suites cover the lesson data, the runner, saves, the tutor, grabbing, the panels, and the whole heart lesson played start to finish (by drops and by mouse).
+Headless suites cover the lesson data, the runner, saves, the tutor, grabbing, the panels, and the whole heart lesson played start to finish (by drops, by mouse, by clicks and by pointing a controller from afar).
 
 ```
 GODOT=/path/to/godot tests/run_all.sh
