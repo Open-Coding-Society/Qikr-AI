@@ -36,7 +36,7 @@ var stage: Node3D
 func tests() -> Array:
 	return [_test_snap_and_reject, _test_zone_choice, _test_pass_through, _test_removable, _test_install_keeps_size, _test_highlight,
 		_test_overlap_drop, _test_mouse_grabber, _test_mouse_click_to_place, _test_vr_grabber, _test_vr_grab_from_afar, _test_vr_click_to_place, _test_aim_picks_the_place_pointed_at,
-		_test_screen_maths, _test_screen_redraw, _test_pointer_clicks, _test_pointer_leaves_grabs_alone,
+		_test_screen_maths, _test_screen_redraw, _test_pointer_clicks, _test_pointer_snaps_to_buttons, _test_pointer_leaves_grabs_alone,
 		_test_menu_from_data, _test_menu_progress, _test_tutor_panel, _test_success_screen,
 		_test_room, _test_main_scene,
 		_test_lesson_wires_data, _test_lesson_mistakes, _test_lesson_to_the_end, _test_lesson_hint_and_leave,
@@ -685,6 +685,45 @@ func _test_pointer_clicks() -> void:
 	check("a panel can click its own control (for tests and demos)", presses[0] == 2)
 	check("the ray is stretched from the hand to what it hits",
 		Pointer.ray_transform(Vector3.ZERO, Vector3(0, 0, -1), 2.0).origin.is_equal_approx(Vector3(0, 0, -1)))
+
+
+func _test_pointer_snaps_to_buttons() -> void:
+	var screen: Node3D = Screen3D.new()
+	screen.size = Vector2(1, 1)
+	screen.pixels_per_meter = 400.0
+	screen.position = Vector3(0, 1, -1)
+	stage.add_child(screen)
+	var presses := {"left": 0, "right": 0, "hidden": 0, "off": 0}
+	var make := func(key: String, at: Vector2) -> Button:
+		var button := Button.new()
+		button.position = at
+		button.size = Vector2(100, 60)
+		button.pressed.connect(func() -> void: presses[key] += 1)
+		screen.ui_root.add_child(button)
+		return button
+	var left: Button = make.call("left", Vector2(50, 100))
+	make.call("right", Vector2(170, 100))
+	var hidden: Button = make.call("hidden", Vector2(50, 300))
+	hidden.visible = false
+	var off: Button = make.call("off", Vector2(250, 300))
+	off.disabled = true
+	var pointer: Node3D = Pointer.new()
+	stage.add_child(pointer)
+	await _settle()
+	var from := Vector3(0.2, 1.3, 2)
+	check("a pixel on a button stays where it is", screen.snap_pixel(Vector2(60, 110), 16.0) == Vector2(60, 110))
+	check("a pixel just beside a button moves just inside it", screen.snap_pixel(Vector2(40, 130), 16.0) == Vector2(54, 130), screen.snap_pixel(Vector2(40, 130), 16.0))
+	check("a pixel far from every button stays where it is", screen.snap_pixel(Vector2(300, 30), 16.0) == Vector2(300, 30))
+	check("between two buttons it goes to the nearer one", screen.snap_pixel(Vector2(158, 130), 16.0).x < 150 and screen.snap_pixel(Vector2(163, 130), 16.0).x > 170)
+	check("a hidden button and a disabled one pull nothing", screen.snap_pixel(Vector2(45, 320), 16.0) == Vector2(45, 320)
+		and screen.snap_pixel(Vector2(245, 320), 16.0) == Vector2(245, 320))
+	check("the pointer snaps 4 cm on the panel by default", pointer.snap_to_buttons and is_equal_approx(pointer.snap_distance, 0.04))
+	check("clicking just above a button from across the room presses it", pointer.click_at(screen.pixel_to_world(Vector2(100, 90)), from)
+		and presses.left == 1 and presses.right == 0, presses)
+	check("clicking 5 cm off presses nothing", pointer.click_at(screen.pixel_to_world(Vector2(100, 78)), from) and presses.left == 1, presses)
+	pointer.snap_to_buttons = false
+	check("with snapping off, a near miss is a miss", pointer.click_at(screen.pixel_to_world(Vector2(100, 90)), from) and presses.left == 1, presses)
+	check("...and a hit is still a hit", pointer.click_at(screen.control_to_world(left), from) and presses.left == 2, presses)
 
 
 func _test_pointer_leaves_grabs_alone() -> void:
