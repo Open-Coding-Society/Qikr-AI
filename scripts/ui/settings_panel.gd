@@ -31,7 +31,7 @@ const ROWS := [
 		"options": [{"label": "Smaller", "value": "small"}, {"label": "Full size", "value": "full"}]},
 	{"key": "pointer_hand", "title": "Pointer hand", "default": "right",
 		"options": [{"label": "Left", "value": "left"}, {"label": "Right", "value": "right"}]},
-	{"key": "far_grab", "title": "Grab from afar", "default": true,
+	{"key": "far_grab", "title": "Snap from afar", "default": true,
 		"options": [{"label": "On", "value": true}, {"label": "Off", "value": false}]},
 	{"key": "snap_turn", "title": "Turning", "default": true,
 		"options": [{"label": "Snap turn", "value": true}, {"label": "Off", "value": false}]},

@@ -10,7 +10,7 @@ extends Node
 ## let go only when every grab button on that hand is up, so squeezing grip
 ## and trigger together and then relaxing one finger doesn't drop it.
 ##
-## From afar (`far_grab`, the "Grab from afar" setting): a hand that is not
+## From afar (`far_grab`, the "Snap from afar" setting): a hand that is not
 ## near anything points instead. A thin ray shows when it points at something
 ## that can be picked up. Then there are two ways to move it:
 ##   - hold the button, swing the ray to where it goes, and let go; or

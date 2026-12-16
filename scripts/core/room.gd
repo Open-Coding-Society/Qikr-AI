@@ -84,7 +84,7 @@ var lesson_lower := 0.0
 var lesson_look := 1.0
 ## False when the learner has turned snap turning off in the settings.
 var snap_turn := true
-## False when the learner has turned "Grab from afar" off in the settings.
+## False when the learner has turned "Snap from afar" off in the settings.
 var far_grab := true
 
 ## What is behind the lesson now: "real" (the player's own room, through
@@ -228,14 +228,16 @@ func apply_settings() -> void:
 	show_room(str(saves.setting("room", "real")) if saves else "real")
 
 
-## Turns grabbing from afar on or off, for the controllers and the mouse.
-## Off, a controller only grabs what the hand is on, and the mouse only
-## drags. Something picked up by a click goes home when it is turned off.
+## Turns snapping from afar on or off, for the controllers and the mouse:
+## grabbing and placing things along a ray, and the pointer snapping onto a
+## button it lands just beside. Off, a controller only grabs what the hand
+## is on, the mouse only drags, and a button must be hit dead on. Something picked up by a click goes home when it is turned off.
 func set_far_grab(on: bool) -> void:
 	far_grab = on
 	if not on and grabber and grabber.picked:
 		grabber.cancel()
 	vr_grabber.far_grab = on
+	pointer.snap_to_buttons = on
 	mouse_grabber.click_to_place = on
 
 

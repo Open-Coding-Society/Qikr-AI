@@ -201,7 +201,7 @@ func _test_text() -> void:
 	check("text() shows the picked choice in brackets", lines[1] == "Play: [Standing] Seated", lines[1])
 	check("text() has every row", lines[2] == "Room: [Real room] Black room" and lines[3] == "Lesson height: Lower [Usual] Higher"
 		and lines[4] == "Lesson size: Smaller [Full size]" and lines[5] == "Pointer hand: Left [Right]"
-		and lines[6] == "Grab from afar: [On] Off"
+		and lines[6] == "Snap from afar: [On] Off"
 		and lines[7] == "Turning: [Snap turn] Off" and lines[8] == "Sound: Off Quiet [Full]", lines)
 	check("text() ends with Done", lines[-1] == "Done" and lines.size() == 10, lines)
 	panel.choose("volume", 0.5)
@@ -421,17 +421,17 @@ func _test_grab_from_afar() -> void:
 	var room := _room()
 	var panel: Node = await _opened()
 	var row: Array = panel.buttons["far_grab"]
-	check("the settings have a Grab from afar row: On or Off", row.size() == 2 and row[0].text == "On" and row[1].text == "Off"
-		and panel.text().contains("Grab from afar: [On] Off"), panel.text())
+	check("the settings have a Snap from afar row: On or Off", row.size() == 2 and row[0].text == "On" and row[1].text == "Off"
+		and panel.text().contains("Snap from afar: [On] Off"), panel.text())
 	check("grabbing from afar is on for a new learner", saves.setting("far_grab") == true and room.far_grab
-		and room.vr_grabber.far_grab and room.mouse_grabber.click_to_place)
+		and room.vr_grabber.far_grab and room.mouse_grabber.click_to_place and room.pointer.snap_to_buttons)
 	check("the controller grabber points with the aim poses", room.vr_grabber.left_aim == room.get_node("XROrigin3D/LeftAim")
 		and room.vr_grabber.right_aim == room.get_node("XROrigin3D/RightAim"))
 	panel.click(row[1])
 	check("pressing Off saves it and turns it off at once, for the controllers and the mouse", saves.setting("far_grab") == false
-		and not room.far_grab and not room.vr_grabber.far_grab and not room.mouse_grabber.click_to_place)
+		and not room.far_grab and not room.vr_grabber.far_grab and not room.mouse_grabber.click_to_place and not room.pointer.snap_to_buttons)
 	panel.click(row[0])
-	check("pressing On brings it back", saves.setting("far_grab") == true and room.vr_grabber.far_grab and room.mouse_grabber.click_to_place)
+	check("pressing On brings it back", saves.setting("far_grab") == true and room.vr_grabber.far_grab and room.mouse_grabber.click_to_place and room.pointer.snap_to_buttons)
 	var cube := RigidBody3D.new()
 	cube.set_script(load("res://scripts/core/grabbable_object.gd"))
 	var shape := CollisionShape3D.new()

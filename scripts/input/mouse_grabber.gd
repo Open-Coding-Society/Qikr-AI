@@ -30,7 +30,7 @@ signal object_dropped(object)
 ## when the two are this close (meters). Zones for different things often
 ## share a spot; a zone farther off is a different answer.
 @export var same_spot := 0.2
-## A click on an object keeps it picked up until the next click (the "Grab
+## A click on an object keeps it picked up until the next click (the "Snap
 ## from afar" setting).
 @export var click_to_place := true
 ## A press counts as a click when it is let go within this many seconds and
