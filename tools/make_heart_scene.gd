@@ -438,6 +438,10 @@ func _read_model() -> void:
 	PULMONARY_TOP = _marker("flow_pulmonary_artery")
 	AORTA_TOP = _marker("flow_aorta")
 	LUNGS = Vector3(0.66, 0.52, -0.05)
+	if _model_path == DETAILED_MODEL and _real.find_child("aorta", true, false):
+		# The drop leaves by the aorta itself: the top of its arch, which
+		# is a little above the middle of the part.
+		AORTA_TOP = _marker("aorta") + Vector3(0, 0.1, 0)
 	_anchors = {
 		"RightAtrium": _marker("snap_right_atrium"),
 		"RightVentricle": _marker("snap_right_ventricle"),
@@ -502,9 +506,16 @@ func _real_model(heart: Node3D) -> void:
 	lung_name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lung_name.outline_size = 10
 	lung_name.outline_modulate = INK
-	var veins := _marker("flow_pulmonary_veins")
-	_pipe(model, "ToLungs", PULMONARY_TOP + Vector3(0.3, 0.02, -0.14), LUNGS + Vector3(-0.07, 0.02, 0.0), 0.04, BLUE)
-	_pipe(model, "FromLungs", LUNGS + Vector3(-0.05, -0.1, -0.04), veins + Vector3(0.12, 0.0, 0.0), 0.035, RED)
+	var veins := _marker("flow_pulmonary_veins") + Vector3(0.12, 0.0, 0.0)
+	var artery := PULMONARY_TOP + Vector3(0.3, 0.02, -0.14)
+	if _real.find_child("flow_rv_to_pulmonary_left_00", true, false):
+		# Join the lung to where this model's own vessels end.
+		var out := _chain("rv_to_pulmonary_left")
+		var back := _chain("pv_to_la")
+		artery = out[out.size() - 1]
+		veins = back[0] if back.size() > 0 else veins
+	_pipe(model, "ToLungs", artery, LUNGS + Vector3(-0.07, 0.02, 0.0), 0.04, BLUE)
+	_pipe(model, "FromLungs", LUNGS + Vector3(-0.05, -0.1, -0.04), veins, 0.035, RED)
 
 
 func _model(heart: Node3D) -> void:
@@ -879,7 +890,7 @@ func _flow_loop(heart: Node3D) -> void:
 		flow.color = stretch[2]
 		flow.color_after = stretch[2]
 		flow.count = stretch[4]
-		flow.speed = 0.3
+		flow.speed = 0.38
 		flow.size = stretch[5]
 		flow.follow = NodePath("../../Cycle")
 		flow.track = stretch[3]
@@ -894,13 +905,20 @@ func _stretches() -> Array:
 	if _real and _real.find_child("flow_ra_to_rv_00", true, false):
 		var to_lungs := _chain("rv_to_pulmonary")
 		to_lungs.append_array(_chain("rv_to_pulmonary_left"))
+		to_lungs = _thin(to_lungs)
+		# The model's vessels stop a little way out of the heart. The blood
+		# goes on to the shape that stands in for the lungs, and comes back
+		# from it.
+		to_lungs.append(LUNGS)
+		var from_lungs := PackedVector3Array([LUNGS])
+		from_lungs.append_array(_chain("pv_to_la"))
 		var all := [
 			["FromBody", _chain("svc_to_ra"), BLUE, "return", 4, 0.02],
 			["FromBodyBelow", _chain("ivc_to_ra"), BLUE, "return", 3, 0.02],
 			["RightFill", _chain("ra_to_rv"), BLUE, "filling", 3, 0.02],
-			["ToLungs", _thin(to_lungs), BLUE, "ejection", 5, 0.02],
+			["ToLungs", to_lungs, BLUE, "ejection", 5, 0.02],
 			["ToLungsRight", _chain("rv_to_pulmonary_right"), BLUE, "ejection", 3, 0.02],
-			["FromLungs", _chain("pv_to_la"), RED, "return", 3, 0.02],
+			["FromLungs", from_lungs, RED, "return", 4, 0.02],
 			["FromLungsRight", _chain("pv_to_la_right"), RED, "return", 3, 0.02],
 			["LeftFill", _chain("la_to_lv"), RED, "filling", 3, 0.02],
 			["ToBody", _chain("lv_to_aorta"), RED, "ejection", 5, 0.02],
