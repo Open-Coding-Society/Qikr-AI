@@ -340,6 +340,8 @@
           "vena_cava_inferior": {"name": "Inferior vena cava", "about": "The big vein that brings oxygen-poor blood from the legs and belly to the right atrium."},
           "coronary_arteries": {"name": "Coronary arteries", "about": "The heart's own supply. They leave the aorta just above the aortic valve and fill mostly while the heart relaxes."},
           "coronary_veins": {"name": "Coronary veins", "about": "They carry used blood from the heart's own muscle back to the right atrium."},
+          "wall": {"name": "Heart wall", "about": "The muscle of the heart."},
+          "pulmonary_vein_upper": {"name": "Pulmonary veins", "about": "They bring oxygen-rich blood back from the lungs to the left atrium."},
           "lung": {"name": "Lungs", "about": "Here blood drops off carbon dioxide and picks up oxygen. It leaves blue and comes back red."}
         }
       },

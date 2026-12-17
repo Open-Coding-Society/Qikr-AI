@@ -84,7 +84,8 @@ func snap_transform() -> Transform3D:
 
 ## Decides about an object dropped on this zone.
 func judge(object: GrabbableObject) -> void:
-	if locked or object.is_installed:
+	# A place that is out of sight (put away by an exploded view) takes nothing.
+	if locked or object.is_installed or (is_inside_tree() and not is_visible_in_tree()):
 		return
 	var verdict := {"outcome": "ok" if object.object_type == accepts else "wrong_object"}
 	if judge_with.is_valid():

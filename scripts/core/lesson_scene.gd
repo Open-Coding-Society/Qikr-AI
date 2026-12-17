@@ -230,6 +230,22 @@ func _setup_explore() -> void:
 	explore.describe(data.get("parts", {}), str(data.get("locked", "")))
 
 
+## Puts the model back together when a panel is about to come up where its
+## parts are spread out: a question, the pause panel, the success screen.
+func _close_explore() -> void:
+	if explore == null or not explore.get("is_open"):
+		return
+	for id in controls:
+		var control: Dictionary = controls[id]
+		if control.target != explore:
+			continue
+		var whole: Dictionary = control.data.options[0]
+		control.target.set_value(float(whole.value))
+		control.chosen = str(whole.id)
+		control.bar.select(control.chosen)
+		control.bar.set_note(str(whole.get("note", "")))
+
+
 ## A part with an "after" step keeps its name to itself until that step is
 ## done, so the exploded view never gives a label's answer away.
 func _update_explore() -> void:
@@ -305,6 +321,7 @@ func toggle_pause() -> void:
 	if runner.state == LessonRunner.State.DONE or _left:
 		return
 	runner.pause()
+	_close_explore()
 	pause_panel.set_progress("%d of %d steps done" % [runner.done_count(), runner.total()])
 	_bring_to_player(pause_panel)
 	pause_panel.open()
@@ -489,6 +506,7 @@ func _show_success_later(result: Dictionary, progress: Dictionary) -> void:
 		return
 	if quiz_panel:
 		quiz_panel.visible = false
+	_close_explore()
 	_bring_to_player(success_screen)
 	success_screen.show_result(lesson, result, progress, last_message if runner.state == LessonRunner.State.DONE else "")
 
@@ -588,6 +606,7 @@ func _bring_question() -> void:
 	if step.get("type") != "answer":
 		return
 	asking = step_id
+	_close_explore()
 	_bring_to_player(quiz_panel)
 	quiz_panel.ask(step.question, step.choices, "Question %d of %d" % [_question_number(step_id), _question_count()])
 
