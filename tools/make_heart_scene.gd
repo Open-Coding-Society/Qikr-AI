@@ -763,6 +763,21 @@ func _valves(heart: Node3D) -> void:
 			cusp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_add(hinge, cusp)
 			ring[6].append(NodePath("../Valves/%s/Cusp%d" % [ring[0], i + 1]))
+	if _real:
+		# Anything else the model opens with a valve (the cords that hold a
+		# valve's flaps) moves with that valve's pair.
+		for mesh in _real.find_children("*", "MeshInstance3D", true, false):
+			if mesh.find_blend_shape_by_name("open") < 0:
+				continue
+			var path := NodePath("../Model/Body/" + str(_real.get_path_to(mesh)))
+			if inflow.has(path) or outflow.has(path):
+				continue
+			var extras: Dictionary = mesh.get_meta("extras", {})
+			var out_side: bool = str(extras.get("beat_group", "")) == "semilunar_valves" or String(mesh.name).contains("aortic") or String(mesh.name).contains("pulmonary")
+			if out_side:
+				outflow.append(path)
+			else:
+				inflow.append(path)
 	for group in [["BeatInflowValves", inflow, "av_valves"], ["BeatOutflowValves", outflow, "outflow_valves"]]:
 		var beat := Node.new()
 		beat.name = group[0]
