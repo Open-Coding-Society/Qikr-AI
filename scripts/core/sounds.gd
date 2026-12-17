@@ -36,6 +36,8 @@ const MIX_RATE := 22050
 @export var beat_with: NodePath
 ## The sound played on each beat.
 @export var beat_sound := "beat"
+## The sound played on a beater's `second_beat`, when it has one.
+@export var second_beat_sound := "beat2"
 ## 0 is silent, 1 is full.
 @export_range(0.0, 1.0) var volume := 1.0: set = set_volume
 ## How far the sounds carry (meters at which they are clearly heard).
@@ -66,6 +68,9 @@ func _ready() -> void:
 	var beater := get_node_or_null(beat_with)
 	if beater and beater.has_signal("beat"):
 		beater.beat.connect(func() -> void: play(beat_sound))
+		# A beater with a second moment in its beat gets a second sound.
+		if beater.has_signal("second_beat"):
+			beater.second_beat.connect(func() -> void: play(second_beat_sound))
 	elif not beat_with.is_empty():
 		push_warning("Sounds %s: nothing with a beat at %s" % [name, beat_with])
 

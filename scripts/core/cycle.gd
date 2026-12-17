@@ -15,6 +15,10 @@ extends Node
 ## Emitted once a cycle, when it passes `beat_at`. For a sound or a counter.
 signal beat
 
+## Emitted once a cycle when it passes `second_beat_at`, for a cycle with
+## two moments worth hearing (a heart's "lub" and "dub").
+signal second_beat
+
 ## Seconds one cycle takes at rate 1.
 @export var period := 1.0
 ## The tracks: name -> points (x is the time in the cycle from 0 to 1, y the
@@ -22,6 +26,9 @@ signal beat
 @export var tracks: Dictionary = {}
 ## Where in the cycle `beat` is emitted (0 to 1).
 @export_range(0.0, 1.0) var beat_at := 0.0
+
+## Where `second_beat` is emitted. Below zero, never.
+@export var second_beat_at := -1.0
 
 ## Runs the cycle faster (above 1) or slower.
 var rate := 1.0
@@ -63,9 +70,14 @@ func advance(seconds: float) -> void:
 	if ahead == 0.0 and _started:
 		ahead = 1.0
 	_started = true
+	var second_ahead := fposmod(second_beat_at - phase, 1.0) if second_beat_at >= 0.0 else INF
+	if second_ahead == 0.0:
+		second_ahead = 1.0
 	phase = fposmod(phase + passed, 1.0)
 	if ahead <= passed:
 		beat.emit()
+	if second_ahead <= passed:
+		second_beat.emit()
 
 
 ## A track's value now, or at another moment of the cycle. 0 for a track
