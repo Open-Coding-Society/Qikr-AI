@@ -273,8 +273,8 @@
             {
               "id": "rest",
               "label": "Resting",
-              "value": 60,
-              "say": "At rest, a healthy heart beats about 60 to 100 times a minute. Each beat is the same two steps: the atria squeeze, then the ventricles."
+              "value": 72,
+              "say": "At rest, a healthy heart beats about 60 to 100 times a minute; this one is at 72. Each beat is the same two steps: the atria squeeze, then the ventricles."
             },
             {
               "id": "exercise",
@@ -283,8 +283,66 @@
               "say": "When you exercise, your muscles use oxygen faster. The heart beats faster to send them more blood, but the route stays the same."
             }
           ]
+        },
+        {
+          "id": "view",
+          "title": "Heart view",
+          "node": "ViewBar",
+          "target": "Heart/Explode",
+          "options": [
+            {
+              "id": "whole",
+              "label": "Whole",
+              "value": 0,
+              "note": "put together",
+              "say": "The heart is back in one piece. Every part is where it sits in your chest."
+            },
+            {
+              "id": "open",
+              "label": "Explode heart",
+              "value": 1,
+              "note": "pulled apart",
+              "say": "The heart is pulled apart so you can see each part work. Point at a part to read what it does. The cards you have not placed yet wait until you put the heart back together. Watch the valves: the two between the chambers open while the ventricles fill, and the two at the exits open while they squeeze. They are never open together."
+            }
+          ]
         }
       ],
+      "explore": {
+        "node": "Heart/Explode",
+        "locked": "Put its label on first, then you will see what it does.",
+        "parts": {
+          "right_atrium": {"name": "Right atrium", "after": "biology.heart.label_right_atrium", "about": "Collects oxygen-poor blood from the body. It squeezes first, a moment before the ventricles, to top up the right ventricle."},
+          "right_ventricle": {"name": "Right ventricle", "after": "biology.heart.label_right_ventricle", "about": "Pumps oxygen-poor blood to the lungs. Its wall is thinner than the left's, because the lungs are close by."},
+          "left_atrium": {"name": "Left atrium", "after": "biology.heart.label_left_atrium", "about": "Collects oxygen-rich blood from the lungs and tops up the left ventricle."},
+          "left_ventricle": {"name": "Left ventricle", "after": "biology.heart.label_left_ventricle", "about": "Pumps oxygen-rich blood to the whole body. It has the thickest wall of the four chambers."},
+          "septum": {"name": "Septum", "about": "The wall of muscle between the right and left sides. No blood crosses it."},
+          "valve_tricuspid": {"name": "Tricuspid valve", "after": "biology.heart.label_tricuspid", "about": "Three flaps between the right atrium and right ventricle. Open while the ventricle fills, shut while it squeezes."},
+          "valve_mitral": {"name": "Mitral valve", "after": "biology.heart.label_mitral", "about": "Two flaps between the left atrium and left ventricle. Open while the ventricle fills, shut while it squeezes."},
+          "valve_pulmonary": {"name": "Pulmonary valve", "about": "Three cusps at the exit of the right ventricle. Open only while the ventricle squeezes, so blood can't fall back."},
+          "valve_aortic": {"name": "Aortic valve", "about": "Three cusps at the exit of the left ventricle. Open only while the ventricle squeezes, so blood can't fall back."},
+          "aorta": {"name": "Aorta", "about": "The body's biggest artery. It carries oxygen-rich blood from the left ventricle to the whole body."},
+          "pulmonary_artery": {"name": "Pulmonary artery", "about": "Carries oxygen-poor blood from the right ventricle to the lungs. It is the only artery drawn blue."},
+          "pulmonary_veins": {"name": "Pulmonary veins", "about": "Four veins that bring oxygen-rich blood back from the lungs to the left atrium. The only veins drawn red."},
+          "vena_cava": {"name": "Vena cava", "about": "The two big veins, one from above and one from below, that bring oxygen-poor blood back from the body to the right atrium."},
+          "heart_shell_back": {"name": "Heart wall", "about": "The muscle of the heart. It is fed by its own vessels, the coronary arteries, which leave the aorta just above the aortic valve."},
+          "septum_interventricular": {"name": "Septum (between the ventricles)", "about": "A thick wall of muscle between the two ventricles. No blood crosses it."},
+          "septum_interatrial": {"name": "Septum (between the atria)", "about": "A thin wall between the two atria. No blood crosses it."},
+          "papillary_right": {"name": "Papillary muscles", "about": "Three small muscles in the right ventricle. They tighten as the ventricle squeezes and hold the tricuspid valve's flaps shut."},
+          "papillary_left": {"name": "Papillary muscles", "about": "Two small muscles in the left ventricle. They tighten as the ventricle squeezes and hold the mitral valve's flaps shut."},
+          "chordae_right": {"name": "Heart strings", "about": "Chordae tendineae: thin cords from the papillary muscles to the tricuspid valve. They stop its flaps flipping up into the atrium."},
+          "chordae_left": {"name": "Heart strings", "about": "Chordae tendineae: thin cords from the papillary muscles to the mitral valve. They stop its flaps flipping up into the atrium."},
+          "pulmonary_trunk": {"name": "Pulmonary trunk", "about": "Carries oxygen-poor blood out of the right ventricle, then splits in two, one artery for each lung."},
+          "pulmonary_artery_left": {"name": "Left pulmonary artery", "about": "Takes oxygen-poor blood to the left lung. Pulmonary arteries are the only arteries drawn blue."},
+          "pulmonary_artery_right": {"name": "Right pulmonary artery", "about": "Takes oxygen-poor blood to the right lung."},
+          "pulmonary_veins_left": {"name": "Left pulmonary veins", "about": "Two veins bringing oxygen-rich blood from the left lung to the left atrium. Pulmonary veins are the only veins drawn red."},
+          "pulmonary_veins_right": {"name": "Right pulmonary veins", "about": "Two veins bringing oxygen-rich blood from the right lung to the left atrium."},
+          "vena_cava_superior": {"name": "Superior vena cava", "about": "The big vein that brings oxygen-poor blood from the head and arms to the right atrium."},
+          "vena_cava_inferior": {"name": "Inferior vena cava", "about": "The big vein that brings oxygen-poor blood from the legs and belly to the right atrium."},
+          "coronary_arteries": {"name": "Coronary arteries", "about": "The heart's own supply. They leave the aorta just above the aortic valve and fill mostly while the heart relaxes."},
+          "coronary_veins": {"name": "Coronary veins", "about": "They carry used blood from the heart's own muscle back to the right atrium."},
+          "lung": {"name": "Lungs", "about": "Here blood drops off carbon dioxide and picks up oxygen. It leaves blue and comes back red."}
+        }
+      },
       "tutor": {
         "messages": {
           "wrong_object": "That spot is the {zone}, so the {object} doesn't go there. Look for the part it names."

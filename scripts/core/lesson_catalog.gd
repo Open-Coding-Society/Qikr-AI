@@ -27,6 +27,14 @@ extends RefCounted
 ##   steps                     the tasks, in teaching order (see below)
 ##   controls                  things the student can switch that aren't
 ##                             scored (see below)
+##   explore                   {node, locked, parts}: an exploded view
+##                             (scripts/core/exploded_view.gd) at `node`, and
+##                             for each part of the model, by its node name,
+##                             {name, about, after}: what it is called, one
+##                             line on what it does, and the step that must
+##                             be done before its name is given away
+##                             (optional). `locked` is the line shown until
+##                             then
 ##   tutor                     {notes, done, messages}: notes for an AI tutor,
 ##                             its last words, and this lesson's own wording
 ##                             for events (it wins over the file's "messages")
@@ -217,6 +225,7 @@ func _read_lesson(entry, where: String) -> void:
 	if typeof(entry.get("tutor", {})) != TYPE_DICTIONARY:
 		errors.append("%s.tutor: must be an object" % id)
 	_check_controls(entry.get("controls", []), id)
+	_check_explore(entry.get("explore", {}), id)
 	_check_steps(entry.get("steps"), id, rules)
 	if errors.size() == before:
 		_check_fits_together(entry, id)
@@ -312,11 +321,38 @@ func _check_controls(controls, id: String) -> void:
 					errors.append("%s.%s: must be text" % [at, key])
 			if not typeof(option.get("value")) in [TYPE_INT, TYPE_FLOAT]:
 				errors.append("%s.value: must be a number" % at)
-			if typeof(option.get("say", "")) != TYPE_STRING:
-				errors.append("%s.say: must be text" % at)
+			for key in ["say", "note"]:
+				if typeof(option.get(key, "")) != TYPE_STRING:
+					errors.append("%s.%s: must be text" % [at, key])
 			if option_ids.has(option.get("id")):
 				errors.append("%s.id: there are two choices called %s" % [at, option.get("id")])
 			option_ids[option.get("id")] = true
+
+
+func _check_explore(explore, id: String) -> void:
+	if typeof(explore) != TYPE_DICTIONARY:
+		errors.append("%s.explore: must be an object" % id)
+		return
+	if explore.is_empty():
+		return
+	if typeof(explore.get("node")) != TYPE_STRING or explore.node == "":
+		errors.append("%s.explore.node: must be a node path" % id)
+	if typeof(explore.get("locked", "")) != TYPE_STRING:
+		errors.append("%s.explore.locked: must be text" % id)
+	var parts = explore.get("parts")
+	if typeof(parts) != TYPE_DICTIONARY or parts.is_empty():
+		errors.append("%s.explore.parts: must map part names to {name, about}" % id)
+		return
+	for part in parts:
+		var where := "%s.explore.parts.%s" % [id, part]
+		if typeof(parts[part]) != TYPE_DICTIONARY:
+			errors.append("%s: must be an object" % where)
+			continue
+		if typeof(parts[part].get("name")) != TYPE_STRING or parts[part].name == "":
+			errors.append("%s.name: must be text" % where)
+		for key in ["about", "after"]:
+			if typeof(parts[part].get(key, "")) != TYPE_STRING:
+				errors.append("%s.%s: must be text" % [where, key])
 
 
 func _check_objects(objects, id: String) -> void:

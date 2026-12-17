@@ -17,6 +17,8 @@ extends Node3D
 ##                   button opens it
 ##   Sounds          scripts/core/sounds.gd (optional): it is played "grab",
 ##                   "right", "wrong" and "done" as those things happen
+##   and, when the lesson has an "explore" entry, a
+##   scripts/core/exploded_view.gd at its `node` path
 ##   and, for each of the lesson's "controls", a scripts/ui/choice_bar.gd at
 ##   its `node` path and something with set_value() at its `target` path
 ##   and a GrabbableObject or SnapZone at every node path the lesson's data
@@ -65,6 +67,9 @@ var answers: Dictionary = {}
 var asking := ""
 ## The lesson's controls by id: {bar, target, data, chosen}.
 var controls: Dictionary = {}
+## The lesson's exploded view (scripts/core/exploded_view.gd), when its
+## data has an "explore" entry.
+var explore: Node = null
 ## What is wrong with the scene or the data (also printed as errors).
 var problems: PackedStringArray = []
 ## Where lessons come from; tests set it before the scene enters the tree.
@@ -121,6 +126,7 @@ func _ready() -> void:
 	if quiz_panel:
 		quiz_panel.answered.connect(answer)
 		quiz_panel.next_pressed.connect(next_question)
+	_setup_explore()
 	_setup_controls()
 	_update_guides()
 	say("", {"event": "intro"})
@@ -209,6 +215,34 @@ func _setup_controls() -> void:
 		choose(control.id, control.options[0].id, true)
 
 
+## Gives the lesson's exploded view the words for each part.
+func _setup_explore() -> void:
+	var data: Dictionary = lesson.get("explore", {})
+	if data.is_empty():
+		return
+	var view := get_node_or_null(str(data.get("node", "")))
+	if view == null or not view.has_method("describe"):
+		_problem('"explore" needs an exploded view at "%s" in %s' % [data.get("node", ""), scene_file_path])
+		return
+	explore = view
+	if explore.has_signal("changed"):
+		explore.changed.connect(func(open: bool) -> void: _play("apart" if open else "together"))
+	explore.describe(data.get("parts", {}), str(data.get("locked", "")))
+
+
+## A part with an "after" step keeps its name to itself until that step is
+## done, so the exploded view never gives a label's answer away.
+func _update_explore() -> void:
+	if explore == null:
+		return
+	var known := {}
+	var parts: Dictionary = lesson.explore.get("parts", {})
+	for part in parts:
+		var after := str(parts[part].get("after", ""))
+		known[part] = after == "" or runner.is_done(after)
+	explore.set_known(known)
+
+
 ## Picks one of a control's choices: sets its number in the scene, marks it
 ## on the panel, and has the tutor say what it means. `quiet` skips the
 ## words and the easing (the choice a lesson opens with). Not scored.
@@ -224,7 +258,7 @@ func choose(control_id: String, option_id: String, quiet := false) -> bool:
 		control.chosen = option_id
 		control.bar.select(option_id)
 		var unit := str(control.data.get("unit", ""))
-		control.bar.set_note(("%d %s" % [int(option.value), unit]).strip_edges())
+		control.bar.set_note(str(option.get("note", ("%d %s" % [int(option.value), unit]).strip_edges())))
 		if not quiet:
 			_play("tap")
 			if str(option.get("say", "")) != "":
@@ -490,6 +524,9 @@ func _apply_effects(effects: Array) -> void:
 			continue
 		if effect.has("show"):
 			node.visible = effect.show
+			# A view that shows or hides this node itself needs to know.
+			if is_inside_tree():
+				get_tree().call_group(&"views", "note_shown", node, effect.show)
 		if effect.has("tint"):
 			tint(node, Color.html(effect.tint))
 
@@ -529,6 +566,7 @@ func _update_guides() -> void:
 		zone.set_marker(reached.has(zone.get_parent()) and not zone.is_filled() and runner.state != LessonRunner.State.DONE)
 	if tutor_panel:
 		tutor_panel.set_steps(step_states())
+	_update_explore()
 	_bring_question()
 
 
