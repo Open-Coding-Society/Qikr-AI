@@ -63,8 +63,8 @@
           "zone": "Heart/Tags/RightVentricle",
           "zone_name": "right ventricle",
           "accepts": "label_right_ventricle",
-          "hint": "The right ventricle is the lower chamber, directly below the right atrium.",
-          "why": "The right ventricle pumps blood to the lungs. The lungs are close and easy to push blood through, so its wall is thinner than the left ventricle's."
+          "hint": "The right ventricle is the lower chamber at the front of the heart, below and in front of the right atrium.",
+          "why": "The right ventricle pumps blood to the lungs. It takes much less pressure to push blood through the lungs than around the body, so its wall is thinner than the left ventricle's."
         },
         {
           "id": "biology.heart.label_left_atrium",
@@ -74,7 +74,7 @@
           "zone": "Heart/Tags/LeftAtrium",
           "zone_name": "left atrium",
           "accepts": "label_left_atrium",
-          "hint": "The left atrium is the upper chamber on the heart's left side, on your right as you face it.",
+          "hint": "The left atrium is the upper chamber on the heart's left side. It sits at the back of the heart, so look through the wall, or walk round behind.",
           "why": "The left atrium collects oxygen-rich blood coming back from the lungs."
         },
         {
@@ -177,7 +177,7 @@
           "zone_name": "left atrium",
           "accepts": "blood",
           "requires": ["biology.heart.flow_lungs"],
-          "hint": "Oxygen-rich blood comes back from the lungs through the pulmonary veins, the short red vessels, into the left atrium: the upper chamber, on your right.",
+          "hint": "Oxygen-rich blood comes back from the lungs through the pulmonary veins, the short red vessels, into the left atrium: the upper chamber at the back.",
           "why": "The left atrium collects the oxygen-rich blood and passes it down through the mitral valve."
         },
         {
@@ -312,7 +312,7 @@
         "locked": "Put its label on first, then you will see what it does.",
         "parts": {
           "right_atrium": {"name": "Right atrium", "after": "biology.heart.label_right_atrium", "about": "Collects oxygen-poor blood from the body. It squeezes first, a moment before the ventricles, to top up the right ventricle."},
-          "right_ventricle": {"name": "Right ventricle", "after": "biology.heart.label_right_ventricle", "about": "Pumps oxygen-poor blood to the lungs. Its wall is thinner than the left's, because the lungs are close by."},
+          "right_ventricle": {"name": "Right ventricle", "after": "biology.heart.label_right_ventricle", "about": "Pumps oxygen-poor blood to the lungs. Its wall is thinner than the left's, because it takes much less pressure to push blood through the lungs than around the body."},
           "left_atrium": {"name": "Left atrium", "after": "biology.heart.label_left_atrium", "about": "Collects oxygen-rich blood from the lungs and tops up the left ventricle."},
           "left_ventricle": {"name": "Left ventricle", "after": "biology.heart.label_left_ventricle", "about": "Pumps oxygen-rich blood to the whole body. It has the thickest wall of the four chambers."},
           "septum": {"name": "Septum", "about": "The wall of muscle between the right and left sides. No blood crosses it."},
@@ -327,8 +327,8 @@
           "heart_shell_back": {"name": "Heart wall", "about": "The muscle of the heart. It is fed by its own vessels, the coronary arteries, which leave the aorta just above the aortic valve."},
           "septum_interventricular": {"name": "Septum (between the ventricles)", "about": "A thick wall of muscle between the two ventricles. No blood crosses it."},
           "septum_interatrial": {"name": "Septum (between the atria)", "about": "A thin wall between the two atria. No blood crosses it."},
-          "papillary_right": {"name": "Papillary muscles", "about": "Three small muscles in the right ventricle. They tighten as the ventricle squeezes and hold the tricuspid valve's flaps shut."},
-          "papillary_left": {"name": "Papillary muscles", "about": "Two small muscles in the left ventricle. They tighten as the ventricle squeezes and hold the mitral valve's flaps shut."},
+          "papillary_right": {"name": "Papillary muscles", "about": "Three small muscles in the right ventricle. They tighten as the ventricle squeezes and pull on the heart strings, so the tricuspid valve's flaps can't flip up into the atrium. Pressure, not these muscles, is what shuts the valve."},
+          "papillary_left": {"name": "Papillary muscles", "about": "Two small muscles in the left ventricle. They tighten as the ventricle squeezes and pull on the heart strings, so the mitral valve's flaps can't flip up into the atrium. Pressure, not these muscles, is what shuts the valve."},
           "chordae_right": {"name": "Heart strings", "about": "Chordae tendineae: thin cords from the papillary muscles to the tricuspid valve. They stop its flaps flipping up into the atrium."},
           "chordae_left": {"name": "Heart strings", "about": "Chordae tendineae: thin cords from the papillary muscles to the mitral valve. They stop its flaps flipping up into the atrium."},
           "pulmonary_trunk": {"name": "Pulmonary trunk", "about": "Carries oxygen-poor blood out of the right ventricle, then splits in two, one artery for each lung."},
