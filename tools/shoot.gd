@@ -3,7 +3,12 @@ extends SceneTree
 ## as a PNG. For checking how panels and lessons look, and for making a
 ## lesson's cover picture. It needs a real window, so it can't run headless.
 ##
-##   godot --script res://tools/shoot.gd -- res://scenes/main.tscn out.png [frames] [hide=Node,Other/Node]
+##   godot --script res://tools/shoot.gd -- res://scenes/main.tscn out.png [frames] [hide=Node,Other/Node] [set=Heart/Explode:1]
+
+## Nodes to call set_value() on before the picture, as "Node/Path:number":
+## a pulled-apart model, a faster pace.
+var _values := PackedStringArray()
+
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -16,6 +21,8 @@ func _initialize() -> void:
 	for arg in args.slice(2):
 		if arg.begins_with("hide="):
 			hide = arg.trim_prefix("hide=").split(",", false)
+		elif arg.begins_with("set="):
+			_values = arg.trim_prefix("set=").split(",", false)
 		elif arg.contains("="):
 			look[arg.get_slice("=", 0)] = float(arg.get_slice("=", 1))
 	_shoot.call_deferred(args[0], args[1], int(args[2]) if args.size() > 2 and args[2].is_valid_int() else 40, hide, look)
@@ -36,6 +43,10 @@ func _shoot(scene_path: String, out_path: String, frames: int, hide: PackedStrin
 		var node := scene.get_node_or_null(path) as Node3D
 		if node:
 			node.visible = false
+	for entry in _values:
+		var target := scene.get_node_or_null(entry.get_slice(":", 0))
+		if target and target.has_method("set_value"):
+			target.set_value(float(entry.get_slice(":", 1)), true)
 	var room := scene.get_node_or_null("Room")
 	if room and not look.is_empty():
 		room.focus += Vector3(look.get("x", 0.0), look.get("y", 0.0), 0.0)
