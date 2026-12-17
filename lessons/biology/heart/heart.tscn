@@ -749,33 +749,33 @@ height = 0.008
 radial_segments = 24
 rings = 1
 
-[node name="HeartLesson" type="Node3D" unique_id=2060168271]
+[node name="HeartLesson" type="Node3D" unique_id=1652364410]
 script = ExtResource("1_y8ktp")
 lesson_id = "biology.heart"
 
-[node name="Room" type="Node3D" parent="." unique_id=2070395717 instance=ExtResource("2_0o42f")]
+[node name="Room" type="Node3D" parent="." unique_id=254259028 instance=ExtResource("2_0o42f")]
 script = ExtResource("3_6ckv5")
 focus = Vector3(0.42, 1.07, -1)
 distance = 2.9
 pitch_degrees = 4.0
 
-[node name="Heart" type="Node3D" parent="." unique_id=701157811]
+[node name="Heart" type="Node3D" parent="." unique_id=123538414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -1)
 
-[node name="Model" type="Node3D" parent="Heart" unique_id=2000869205]
+[node name="Model" type="Node3D" parent="Heart" unique_id=2002786969]
 script = ExtResource("4_d2ea2")
 hide_nodes = PackedStringArray()
 
 [node name="Body" type="Node3D" parent="Heart/Model" unique_id=386175808 instance=ExtResource("5_avkd2")]
 transform = Transform3D(8.5, 0, 0, 0, 8.5, 0, 0, 0, 8.5, 0, 0, 0)
 
-[node name="Lung" type="MeshInstance3D" parent="Heart/Model" unique_id=1003857728]
+[node name="Lung" type="MeshInstance3D" parent="Heart/Model" unique_id=445699198]
 transform = Transform3D(0.24, 0, 0, 0, 0.34, 0, 0, 0, 0.18, 0.66, 0.52, -0.05)
 material_override = SubResource("StandardMaterial3D_leosc")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_cyoqd")
 
-[node name="LungName" type="Label3D" parent="Heart/Model" unique_id=177147598]
+[node name="LungName" type="Label3D" parent="Heart/Model" unique_id=1386827576]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.74, -0.05)
 pixel_size = 0.0009
 billboard = 1
@@ -785,494 +785,494 @@ text = "Lungs"
 font_size = 38
 outline_size = 10
 
-[node name="ToLungs" type="MeshInstance3D" parent="Heart/Model" unique_id=2100588087]
+[node name="ToLungs" type="MeshInstance3D" parent="Heart/Model" unique_id=1514257882]
 transform = Transform3D(-0.96061736, 0.22394605, 0.16450687, 0.2778747, 0.7741852, 0.5687029, 0, 0.5920181, -0.80592465, 0.51181746, 0.26972157, -0.25668144)
 material_override = SubResource("StandardMaterial3D_tqj6k")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_tcdvt")
 
-[node name="FromLungs" type="MeshInstance3D" parent="Heart/Model" unique_id=78295435]
+[node name="FromLungs" type="MeshInstance3D" parent="Heart/Model" unique_id=225340532]
 transform = Transform3D(0.96458673, -0.26361534, 0.008911311, -0.26376593, -0.96403605, 0.032588486, 0, -0.03378492, -0.9994291, 0.5450814, 0.18259393, -0.09831996)
 material_override = SubResource("StandardMaterial3D_a7q5x")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_xdsca")
 
-[node name="Tags" type="Node3D" parent="Heart" unique_id=1313025869]
+[node name="Tags" type="Node3D" parent="Heart" unique_id=143743404]
 
-[node name="RightAtrium" type="Area3D" parent="Heart/Tags" unique_id=171824446]
+[node name="RightAtrium" type="Area3D" parent="Heart/Tags" unique_id=1051525950]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.3, 0.2)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/RightAtrium" unique_id=1696892224]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/RightAtrium" unique_id=713777555]
 shape = SubResource("BoxShape3D_vkicr")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/RightAtrium" unique_id=1679222683]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/RightAtrium" unique_id=2010461534]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
 visible = false
 material_override = SubResource("StandardMaterial3D_xqbo1")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cvcrg")
 
-[node name="Look" type="Node3D" parent="Heart/Tags/RightAtrium" unique_id=1061613598]
+[node name="Look" type="Node3D" parent="Heart/Tags/RightAtrium" unique_id=365181443]
 script = ExtResource("7_4j628")
 
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/RightAtrium/Look" unique_id=166483663]
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/RightAtrium/Look" unique_id=637360390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.011)
 material_override = SubResource("StandardMaterial3D_ackm4")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_iq274")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/RightAtrium/Look" unique_id=1964474235]
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/RightAtrium/Look" unique_id=1020113784]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_xnbua")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cjk5e")
 
-[node name="Line" type="MeshInstance3D" parent="Heart/Tags/RightAtrium/Look" unique_id=302618928]
+[node name="Line" type="MeshInstance3D" parent="Heart/Tags/RightAtrium/Look" unique_id=770734351]
 transform = Transform3D(0.66509354, 0.66082174, -0.34780046, 0.74676, -0.58855355, 0.30976465, 0, -0.465746, -0.88491845, 0.31781048, -0.13609894, -0.107700534)
 material_override = SubResource("StandardMaterial3D_h40nv")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_v5uqa")
 
-[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/RightAtrium/Look" unique_id=1959803061]
+[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/RightAtrium/Look" unique_id=978130408]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47062093, -0.27219787, -0.21540107)
 material_override = SubResource("StandardMaterial3D_kr6sh")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_rfm3u")
 
-[node name="Tricuspid" type="Area3D" parent="Heart/Tags" unique_id=303676641]
+[node name="Tricuspid" type="Area3D" parent="Heart/Tags" unique_id=883728340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 0.05, 0.2)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/Tricuspid" unique_id=121408633]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/Tricuspid" unique_id=960116068]
 shape = SubResource("BoxShape3D_iwgla")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/Tricuspid" unique_id=892449622]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/Tricuspid" unique_id=644393573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
 visible = false
 material_override = SubResource("StandardMaterial3D_hena1")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cvcrg")
 
-[node name="Look" type="Node3D" parent="Heart/Tags/Tricuspid" unique_id=504592875]
+[node name="Look" type="Node3D" parent="Heart/Tags/Tricuspid" unique_id=1276592364]
 script = ExtResource("7_4j628")
 
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/Tricuspid/Look" unique_id=447602555]
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/Tricuspid/Look" unique_id=258761186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.011)
 material_override = SubResource("StandardMaterial3D_csymb")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_iq274")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/Tricuspid/Look" unique_id=2078096423]
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/Tricuspid/Look" unique_id=531954993]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_uxbmk")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cjk5e")
 
-[node name="Line" type="MeshInstance3D" parent="Heart/Tags/Tricuspid/Look" unique_id=1159254482]
+[node name="Line" type="MeshInstance3D" parent="Heart/Tags/Tricuspid/Look" unique_id=1743433095]
 transform = Transform3D(0.33964533, 0.9223973, -0.18391383, 0.94055355, -0.33308887, 0.06641352, 0, -0.19553787, -0.98069614, 0.400466, -0.085029624, -0.04991614)
 material_override = SubResource("StandardMaterial3D_ios7p")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_p6xut")
 
-[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/Tricuspid/Look" unique_id=1831969580]
+[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/Tricuspid/Look" unique_id=870864088]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.63593197, -0.17005925, -0.09983228)
 material_override = SubResource("StandardMaterial3D_80l1p")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_vashh")
 
-[node name="RightVentricle" type="Area3D" parent="Heart/Tags" unique_id=2096056733]
+[node name="RightVentricle" type="Area3D" parent="Heart/Tags" unique_id=185367542]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.22, 0.2)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/RightVentricle" unique_id=815595875]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/RightVentricle" unique_id=733169261]
 shape = SubResource("BoxShape3D_pbwt6")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/RightVentricle" unique_id=1311820413]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/RightVentricle" unique_id=1589775870]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
 visible = false
 material_override = SubResource("StandardMaterial3D_tx646")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cvcrg")
 
-[node name="Look" type="Node3D" parent="Heart/Tags/RightVentricle" unique_id=708751290]
+[node name="Look" type="Node3D" parent="Heart/Tags/RightVentricle" unique_id=1654039538]
 script = ExtResource("7_4j628")
 
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/RightVentricle/Look" unique_id=1765679666]
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/RightVentricle/Look" unique_id=1372683262]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.011)
 material_override = SubResource("StandardMaterial3D_8pxma")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_iq274")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/RightVentricle/Look" unique_id=349086673]
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/RightVentricle/Look" unique_id=438375217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_ghfd5")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cjk5e")
 
-[node name="Line" type="MeshInstance3D" parent="Heart/Tags/RightVentricle/Look" unique_id=1953026470]
+[node name="Line" type="MeshInstance3D" parent="Heart/Tags/RightVentricle/Look" unique_id=1849376717]
 transform = Transform3D(-0.2548105, 0.96677023, -0.020658605, 0.966991, 0.25475234, -0.0054437215, 0, -0.021363802, -0.9997717, 0.43700546, 0.07167579, -0.006010808)
 material_override = SubResource("StandardMaterial3D_36kpj")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_3xc4i")
 
-[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/RightVentricle/Look" unique_id=1051422244]
+[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/RightVentricle/Look" unique_id=302756491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7090109, 0.14335158, -0.012021616)
 material_override = SubResource("StandardMaterial3D_bwxtv")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_i4suy")
 
-[node name="LeftAtrium" type="Area3D" parent="Heart/Tags" unique_id=1469954077]
+[node name="LeftAtrium" type="Area3D" parent="Heart/Tags" unique_id=247868355]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.74, 0.22, 0.2)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/LeftAtrium" unique_id=67773316]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/LeftAtrium" unique_id=744850860]
 shape = SubResource("BoxShape3D_k0h15")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium" unique_id=623067685]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium" unique_id=1823619001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
 visible = false
 material_override = SubResource("StandardMaterial3D_1iso0")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cvcrg")
 
-[node name="Look" type="Node3D" parent="Heart/Tags/LeftAtrium" unique_id=746536987]
+[node name="Look" type="Node3D" parent="Heart/Tags/LeftAtrium" unique_id=618735355]
 script = ExtResource("7_4j628")
 
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium/Look" unique_id=1298766514]
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium/Look" unique_id=1379929586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.011)
 material_override = SubResource("StandardMaterial3D_yq188")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_iq274")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium/Look" unique_id=70922524]
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium/Look" unique_id=1277860214]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_nkjls")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cjk5e")
 
-[node name="Line" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium/Look" unique_id=1509565008]
+[node name="Line" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium/Look" unique_id=153084913]
 transform = Transform3D(0.22071183, -0.7871795, 0.57587737, -0.97533906, -0.17813276, 0.13031667, 0, -0.5904381, -0.80708295, -0.45282307, -0.06513217, -0.21588683)
 material_override = SubResource("StandardMaterial3D_xhr8d")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_gme0o")
 
-[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium/Look" unique_id=548142293]
+[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/LeftAtrium/Look" unique_id=1835735673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7406461, -0.13026434, -0.43177366)
 material_override = SubResource("StandardMaterial3D_yrvbv")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_bfg18")
 
-[node name="Mitral" type="Area3D" parent="Heart/Tags" unique_id=1121716131]
+[node name="Mitral" type="Area3D" parent="Heart/Tags" unique_id=1601847468]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, -0.02, 0.2)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/Mitral" unique_id=1586308629]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/Mitral" unique_id=783958341]
 shape = SubResource("BoxShape3D_kwei3")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/Mitral" unique_id=4750774]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/Mitral" unique_id=2116422325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
 visible = false
 material_override = SubResource("StandardMaterial3D_rl1bh")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cvcrg")
 
-[node name="Look" type="Node3D" parent="Heart/Tags/Mitral" unique_id=1177562942]
+[node name="Look" type="Node3D" parent="Heart/Tags/Mitral" unique_id=1756758129]
 script = ExtResource("7_4j628")
 
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/Mitral/Look" unique_id=1280363403]
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/Mitral/Look" unique_id=1548511909]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.011)
 material_override = SubResource("StandardMaterial3D_wcqjk")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_iq274")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/Mitral/Look" unique_id=2002220081]
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/Mitral/Look" unique_id=1328877862]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_l6dx7")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cjk5e")
 
-[node name="Line" type="MeshInstance3D" parent="Heart/Tags/Mitral/Look" unique_id=58410540]
+[node name="Line" type="MeshInstance3D" parent="Heart/Tags/Mitral/Look" unique_id=897874677]
 transform = Transform3D(0.16129121, -0.84823513, 0.5044625, -0.9869068, -0.13862795, 0.08244483, 0, -0.5111551, -0.85948855, -0.41110173, -0.040220656, -0.14830339)
 material_override = SubResource("StandardMaterial3D_3lmrc")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_jxweo")
 
-[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/Mitral/Look" unique_id=291565757]
+[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/Mitral/Look" unique_id=1330610338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65720344, -0.08044131, -0.29660678)
 material_override = SubResource("StandardMaterial3D_0cing")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_pkw4p")
 
-[node name="LeftVentricle" type="Area3D" parent="Heart/Tags" unique_id=2028788294]
+[node name="LeftVentricle" type="Area3D" parent="Heart/Tags" unique_id=100114053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, -0.26, 0.2)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/LeftVentricle" unique_id=479283704]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Tags/LeftVentricle" unique_id=2105532898]
 shape = SubResource("BoxShape3D_21vs1")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle" unique_id=999526077]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle" unique_id=1311701959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
 visible = false
 material_override = SubResource("StandardMaterial3D_aagph")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cvcrg")
 
-[node name="Look" type="Node3D" parent="Heart/Tags/LeftVentricle" unique_id=1030973475]
+[node name="Look" type="Node3D" parent="Heart/Tags/LeftVentricle" unique_id=877518371]
 script = ExtResource("7_4j628")
 
-[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle/Look" unique_id=719507413]
+[node name="Frame" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle/Look" unique_id=1213813275]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.011)
 material_override = SubResource("StandardMaterial3D_wlt0q")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_iq274")
 
-[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle/Look" unique_id=1296571853]
+[node name="Slot" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle/Look" unique_id=655254363]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.009)
 material_override = SubResource("StandardMaterial3D_16phc")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_cjk5e")
 
-[node name="Line" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle/Look" unique_id=1565416923]
+[node name="Line" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle/Look" unique_id=1248043117]
 transform = Transform3D(-0.40005487, -0.8111073, 0.42668617, -0.9164912, 0.35405403, -0.18625152, 0, -0.46556494, -0.8850137, -0.35438356, 0.08266725, -0.108703665)
 material_override = SubResource("StandardMaterial3D_bxfx2")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_awydu")
 
-[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle/Look" unique_id=1476618321]
+[node name="Dot" type="MeshInstance3D" parent="Heart/Tags/LeftVentricle/Look" unique_id=955891358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5437671, 0.1653345, -0.21740733)
 material_override = SubResource("StandardMaterial3D_tse4x")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_s0kxm")
 
-[node name="Flow" type="Node3D" parent="Heart" unique_id=733630500]
+[node name="Flow" type="Node3D" parent="Heart" unique_id=1473473038]
 
-[node name="VenaCava" type="Area3D" parent="Heart/Flow" unique_id=86331410]
+[node name="VenaCava" type="Area3D" parent="Heart/Flow" unique_id=1802597066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2516374, 0.49464864, 0.11003638)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/VenaCava" unique_id=86355460]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/VenaCava" unique_id=125305087]
 shape = SubResource("BoxShape3D_tcpec")
 
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/VenaCava" unique_id=565182678]
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/VenaCava" unique_id=901258321]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_6p3ch")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_mdibi")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/VenaCava" unique_id=1705672815]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/VenaCava" unique_id=1138289016]
 visible = false
 material_override = SubResource("StandardMaterial3D_fsfmu")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_d0twy")
 
-[node name="RightAtrium" type="Area3D" parent="Heart/Flow" unique_id=1744355533]
+[node name="RightAtrium" type="Area3D" parent="Heart/Flow" unique_id=1828254140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2493791, 0.027802128, -0.015401069)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/RightAtrium" unique_id=1320003991]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/RightAtrium" unique_id=1800039617]
 shape = SubResource("BoxShape3D_2xvjk")
 
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/RightAtrium" unique_id=109305395]
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/RightAtrium" unique_id=1026256029]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_wk4sp")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_3xejk")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/RightAtrium" unique_id=149504224]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/RightAtrium" unique_id=93627786]
 visible = false
 material_override = SubResource("StandardMaterial3D_de3d3")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_g6kyj")
 
-[node name="RightVentricle" type="Area3D" parent="Heart/Flow" unique_id=610089794]
+[node name="RightVentricle" type="Area3D" parent="Heart/Flow" unique_id=630225710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009010899, -0.07664842, 0.18797839)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/RightVentricle" unique_id=592529792]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/RightVentricle" unique_id=1497325335]
 shape = SubResource("BoxShape3D_h0t3j")
 
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/RightVentricle" unique_id=1123804410]
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/RightVentricle" unique_id=498126645]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_jrgj2")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_jk1mq")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/RightVentricle" unique_id=1023428651]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/RightVentricle" unique_id=1725984821]
 visible = false
 material_override = SubResource("StandardMaterial3D_82uoh")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_ltuiw")
 
-[node name="Lungs" type="Area3D" parent="Heart/Flow" unique_id=473383275]
+[node name="Lungs" type="Area3D" parent="Heart/Flow" unique_id=1069823400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.52, 0.06999999)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/Lungs" unique_id=1545665863]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/Lungs" unique_id=1967669230]
 shape = SubResource("BoxShape3D_t0uic")
 
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/Lungs" unique_id=1852157410]
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/Lungs" unique_id=876367175]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_iegg4")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_ipvsv")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/Lungs" unique_id=910033842]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/Lungs" unique_id=385961427]
 visible = false
 material_override = SubResource("StandardMaterial3D_82tfw")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_bfmkh")
 
-[node name="LeftAtrium" type="Area3D" parent="Heart/Flow" unique_id=909927317]
+[node name="LeftAtrium" type="Area3D" parent="Heart/Flow" unique_id=516441455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.000646089, 0.08973565, -0.23177364)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/LeftAtrium" unique_id=181870304]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/LeftAtrium" unique_id=644067134]
 shape = SubResource("BoxShape3D_ciakd")
 
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/LeftAtrium" unique_id=1060822063]
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/LeftAtrium" unique_id=957003666]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_23i2i")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_yvyws")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/LeftAtrium" unique_id=1406129284]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/LeftAtrium" unique_id=948017989]
 visible = false
 material_override = SubResource("StandardMaterial3D_ac2as")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_mr1mo")
 
-[node name="LeftVentricle" type="Area3D" parent="Heart/Flow" unique_id=1360615795]
+[node name="LeftVentricle" type="Area3D" parent="Heart/Flow" unique_id=1618665301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17623293, -0.0946655, -0.017407333)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/LeftVentricle" unique_id=690195120]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/LeftVentricle" unique_id=2063517556]
 shape = SubResource("BoxShape3D_727hk")
 
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/LeftVentricle" unique_id=1487481192]
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/LeftVentricle" unique_id=1868033507]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_kp7y0")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_qxpss")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/LeftVentricle" unique_id=1901700549]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/LeftVentricle" unique_id=1057921703]
 visible = false
 material_override = SubResource("StandardMaterial3D_i7xip")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_33nq7")
 
-[node name="Aorta" type="Area3D" parent="Heart/Flow" unique_id=832370693]
+[node name="Aorta" type="Area3D" parent="Heart/Flow" unique_id=630429183]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04530846, 0.32089067, 0.18515217)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/Aorta" unique_id=560350530]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Flow/Aorta" unique_id=799488576]
 shape = SubResource("BoxShape3D_v0qjj")
 
-[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/Aorta" unique_id=529105526]
+[node name="Marker" type="MeshInstance3D" parent="Heart/Flow/Aorta" unique_id=405449638]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_6doax")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_42c6j")
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/Aorta" unique_id=1404350735]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Flow/Aorta" unique_id=1034470415]
 visible = false
 material_override = SubResource("StandardMaterial3D_t6pbn")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_sgegv")
 
-[node name="Seats" type="Node3D" parent="Heart" unique_id=1675354159]
+[node name="Seats" type="Node3D" parent="Heart" unique_id=2066750091]
 
-[node name="Tricuspid" type="Area3D" parent="Heart/Seats" unique_id=1228379503]
+[node name="Tricuspid" type="Area3D" parent="Heart/Seats" unique_id=739094567]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12406804, -0.12005925, 0.19016773)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Tricuspid" unique_id=979014359]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Tricuspid" unique_id=1002627791]
 shape = SubResource("BoxShape3D_g7c5w")
 
-[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Tricuspid" unique_id=1911056528]
+[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Tricuspid" unique_id=281923358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, -0.09)
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Tricuspid" unique_id=1858442730]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Tricuspid" unique_id=1857588760]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 visible = false
 material_override = SubResource("StandardMaterial3D_yrmvx")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_sy7kp")
 
-[node name="Mitral" type="Area3D" parent="Heart/Seats" unique_id=1179242123]
+[node name="Mitral" type="Area3D" parent="Heart/Seats" unique_id=1607110205]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12279652, -0.100441314, -0.0066067874)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Mitral" unique_id=1491056134]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Mitral" unique_id=95492659]
 shape = SubResource("BoxShape3D_wsdtt")
 
-[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Mitral" unique_id=143227628]
+[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Mitral" unique_id=212045151]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, -0.09)
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Mitral" unique_id=465716419]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Mitral" unique_id=1909264011]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 visible = false
 material_override = SubResource("StandardMaterial3D_ppd6q")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_pvpe1")
 
-[node name="Pulmonary" type="Area3D" parent="Heart/Seats" unique_id=166822138]
+[node name="Pulmonary" type="Area3D" parent="Heart/Seats" unique_id=616091804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07427824, 0.19304411, 0.2581637)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Pulmonary" unique_id=768754506]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Pulmonary" unique_id=1236285011]
 shape = SubResource("BoxShape3D_4plxx")
 
-[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Pulmonary" unique_id=1382597708]
+[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Pulmonary" unique_id=1336985448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, -0.09)
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Pulmonary" unique_id=1336364752]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Pulmonary" unique_id=6396555]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 visible = false
 material_override = SubResource("StandardMaterial3D_3hpd2")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_rep41")
 
-[node name="Aortic" type="Area3D" parent="Heart/Seats" unique_id=266688688]
+[node name="Aortic" type="Area3D" parent="Heart/Seats" unique_id=2074193842]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02904877, 0.12051824, 0.077335)
 script = ExtResource("6_7oms2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Aortic" unique_id=119371088]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heart/Seats/Aortic" unique_id=711878430]
 shape = SubResource("BoxShape3D_lbune")
 
-[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Aortic" unique_id=1067800555]
+[node name="SnapPoint" type="Marker3D" parent="Heart/Seats/Aortic" unique_id=35041596]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, -0.09)
 
-[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Aortic" unique_id=737392514]
+[node name="Highlight" type="MeshInstance3D" parent="Heart/Seats/Aortic" unique_id=18126002]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 visible = false
 material_override = SubResource("StandardMaterial3D_itnif")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_13vcq")
 
-[node name="Leak" type="Node3D" parent="Heart" unique_id=101796031]
+[node name="Leak" type="Node3D" parent="Heart" unique_id=428502977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12279652, -0.100441314, 0.023393206)
 visible = false
 
-[node name="Arrow1" type="MeshInstance3D" parent="Heart/Leak" unique_id=1289663788]
+[node name="Arrow1" type="MeshInstance3D" parent="Heart/Leak" unique_id=1446297808]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 0.035, 0)
 material_override = SubResource("StandardMaterial3D_iuf2g")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_f0iwt")
 
-[node name="Arrow2" type="MeshInstance3D" parent="Heart/Leak" unique_id=1016776367]
+[node name="Arrow2" type="MeshInstance3D" parent="Heart/Leak" unique_id=1423907448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 material_override = SubResource("StandardMaterial3D_gewb6")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_68l0v")
 
-[node name="Arrow3" type="MeshInstance3D" parent="Heart/Leak" unique_id=1187066027]
+[node name="Arrow3" type="MeshInstance3D" parent="Heart/Leak" unique_id=1198413503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 0.035, 0)
 material_override = SubResource("StandardMaterial3D_t0j2w")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_flwwo")
 
-[node name="Beat" type="Node" parent="Heart/Leak" unique_id=1620407091]
+[node name="Beat" type="Node" parent="Heart/Leak" unique_id=1975682426]
 script = ExtResource("8_sneul")
 targets = Array[NodePath]([NodePath("../Arrow1"), NodePath("../Arrow2"), NodePath("../Arrow3")])
 amount = 1.25
@@ -1280,7 +1280,7 @@ nudge = 0.06
 follow = NodePath("../../Cycle")
 track = "leak"
 
-[node name="Cycle" type="Node" parent="Heart" unique_id=390440271]
+[node name="Cycle" type="Node" parent="Heart" unique_id=951688796]
 script = ExtResource("9_43le3")
 period = 0.8333333333333334
 tracks = {
@@ -1297,7 +1297,7 @@ tracks = {
 beat_at = 0.14
 second_beat_at = 0.48
 
-[node name="BeatAtria" type="Node" parent="Heart" unique_id=331418645]
+[node name="BeatAtria" type="Node" parent="Heart" unique_id=1040784967]
 script = ExtResource("8_sneul")
 targets = Array[NodePath]([NodePath("../Model/Body/right_atrium"), NodePath("../Model/Body/left_atrium"), NodePath("../Model/Body/pulmonary_veins_left/pulmonary_vein_left_inferior"), NodePath("../Model/Body/pulmonary_veins_left/pulmonary_vein_left_superior"), NodePath("../Model/Body/pulmonary_veins_right/pulmonary_vein_right_inferior"), NodePath("../Model/Body/pulmonary_veins_right/pulmonary_vein_right_superior"), NodePath("../Model/Body/septum_interatrial"), NodePath("../Model/Body/vena_cava_inferior"), NodePath("../Model/Body/vena_cava_superior")])
 amount = 0.92
@@ -1306,7 +1306,7 @@ follow = NodePath("../Cycle")
 track = "atria"
 shape_key = "contract"
 
-[node name="BeatVentricles" type="Node" parent="Heart" unique_id=1666179325]
+[node name="BeatVentricles" type="Node" parent="Heart" unique_id=290323067]
 script = ExtResource("8_sneul")
 targets = Array[NodePath]([NodePath("../Model/Body/right_ventricle"), NodePath("../Model/Body/left_ventricle"), NodePath("../Model/Body/chordae_left"), NodePath("../Model/Body/chordae_right"), NodePath("../Model/Body/coronary_arteries/coronary_artery_circumflex"), NodePath("../Model/Body/coronary_arteries/coronary_artery_lad"), NodePath("../Model/Body/coronary_arteries/coronary_artery_right"), NodePath("../Model/Body/coronary_veins/coronary_veins_anterior"), NodePath("../Model/Body/coronary_veins/coronary_veins_posterior"), NodePath("../Model/Body/papillary_left"), NodePath("../Model/Body/papillary_right"), NodePath("../Model/Body/septum_interventricular"), NodePath("../Model/Body/valve_mitral"), NodePath("../Model/Body/valve_tricuspid")])
 amount = 0.88
@@ -1315,21 +1315,21 @@ follow = NodePath("../Cycle")
 track = "ventricles"
 shape_key = "contract"
 
-[node name="Valves" type="Node3D" parent="Heart" unique_id=1111480560]
+[node name="Valves" type="Node3D" parent="Heart" unique_id=118203289]
 
-[node name="Tricuspid" type="Node3D" parent="Heart/Valves" unique_id=584305609]
+[node name="Tricuspid" type="Node3D" parent="Heart/Valves" unique_id=1377485273]
 transform = Transform3D(0.3747738, 0.74891406, 0.5465093, 0.92711633, -0.30273804, -0.22091874, 0, 0.58947223, -0.8077887, -0.12406804, -0.12005925, 0.10016772)
 
-[node name="Mitral" type="Node3D" parent="Heart/Valves" unique_id=404706719]
+[node name="Mitral" type="Node3D" parent="Heart/Valves" unique_id=2032390943]
 transform = Transform3D(0.7216729, 0.5303227, 0.44491136, 0.6922342, -0.5528757, -0.46383214, 0, 0.64271796, -0.7661029, 0.12279652, -0.100441314, -0.09660679)
 
-[node name="Pulmonary" type="Node3D" parent="Heart/Valves" unique_id=1756943582]
+[node name="Pulmonary" type="Node3D" parent="Heart/Valves" unique_id=220230258]
 transform = Transform3D(-0.99476355, 0.092766106, -0.04289384, 0.10220289, 0.9029132, -0.41749528, 0, -0.419693, -0.9076661, 0.07427824, 0.19304411, 0.16816369)
 
-[node name="Aortic" type="Node3D" parent="Heart/Valves" unique_id=2058504536]
+[node name="Aortic" type="Node3D" parent="Heart/Valves" unique_id=2005066568]
 transform = Transform3D(-0.8035293, -0.5951743, 0.010400387, -0.59526515, 0.80340666, -0.0140391495, 0, -0.017471857, -0.9998473, 0.02904877, 0.12051824, -0.012665005)
 
-[node name="BeatInflowValves" type="Node" parent="Heart" unique_id=594701146]
+[node name="BeatInflowValves" type="Node" parent="Heart" unique_id=148206954]
 script = ExtResource("8_sneul")
 targets = Array[NodePath]([NodePath("../Model/Body/valve_tricuspid"), NodePath("../Model/Body/valve_mitral"), NodePath("../Model/Body/chordae_left"), NodePath("../Model/Body/chordae_right")])
 amount = 1.0
@@ -1338,7 +1338,7 @@ track = "av_valves"
 swing = Vector3(-72, 0, 0)
 shape_key = "open"
 
-[node name="BeatOutflowValves" type="Node" parent="Heart" unique_id=854144418]
+[node name="BeatOutflowValves" type="Node" parent="Heart" unique_id=611104974]
 script = ExtResource("8_sneul")
 targets = Array[NodePath]([NodePath("../Model/Body/valve_pulmonary"), NodePath("../Model/Body/valve_aortic")])
 amount = 1.0
@@ -1347,315 +1347,315 @@ track = "outflow_valves"
 swing = Vector3(-72, 0, 0)
 shape_key = "open"
 
-[node name="Route" type="Node3D" parent="Heart" unique_id=646615714]
+[node name="Route" type="Node3D" parent="Heart" unique_id=604541041]
 
-[node name="FromBody1" type="Marker3D" parent="Heart/Route" unique_id=824514864]
+[node name="FromBody1" type="Marker3D" parent="Heart/Route" unique_id=1543136673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25190395, 0.50142395, -0.116708234)
 
-[node name="FromBody2" type="Marker3D" parent="Heart/Route" unique_id=284847957]
+[node name="FromBody2" type="Marker3D" parent="Heart/Route" unique_id=970559085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25196284, 0.44346553, -0.055594485)
 
-[node name="FromBody3" type="Marker3D" parent="Heart/Route" unique_id=1919030471]
+[node name="FromBody3" type="Marker3D" parent="Heart/Route" unique_id=169833069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25196284, 0.40153003, -0.05135872)
 
-[node name="FromBody4" type="Marker3D" parent="Heart/Route" unique_id=994639490]
+[node name="FromBody4" type="Marker3D" parent="Heart/Route" unique_id=622462329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25196284, 0.31729442, -0.044129435)
 
-[node name="FromBody5" type="Marker3D" parent="Heart/Route" unique_id=292888783]
+[node name="FromBody5" type="Marker3D" parent="Heart/Route" unique_id=114559101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25196284, 0.2748539, -0.042858716)
 
-[node name="FromBody6" type="Marker3D" parent="Heart/Route" unique_id=1815349941]
+[node name="FromBody6" type="Marker3D" parent="Heart/Route" unique_id=1661585051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25196284, 0.18985386, -0.042858716)
 
-[node name="FromBody7" type="Marker3D" parent="Heart/Route" unique_id=1304713941]
+[node name="FromBody7" type="Marker3D" parent="Heart/Route" unique_id=1833006427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25196284, 0.14735387, -0.042858716)
 
-[node name="FromBody8" type="Marker3D" parent="Heart/Route" unique_id=1504066022]
+[node name="FromBody8" type="Marker3D" parent="Heart/Route" unique_id=909666742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25196284, 0.06244395, -0.041347668)
 
-[node name="FromBody9" type="Marker3D" parent="Heart/Route" unique_id=632337961]
+[node name="FromBody9" type="Marker3D" parent="Heart/Route" unique_id=1685647278]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25196284, 0.028101485, -0.017358717)
 
-[node name="FromBodyBelow1" type="Marker3D" parent="Heart/Route" unique_id=609191034]
+[node name="FromBodyBelow1" type="Marker3D" parent="Heart/Route" unique_id=2046799120]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24398017, -0.43612635, -0.12377996)
 
-[node name="FromBodyBelow2" type="Marker3D" parent="Heart/Route" unique_id=348093855]
+[node name="FromBodyBelow2" type="Marker3D" parent="Heart/Route" unique_id=1085709201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2511158, -0.37641096, -0.069415204)
 
-[node name="FromBodyBelow3" type="Marker3D" parent="Heart/Route" unique_id=1970437179]
+[node name="FromBodyBelow3" type="Marker3D" parent="Heart/Route" unique_id=1938370227]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2519761, -0.3340022, -0.06835872)
 
-[node name="FromBodyBelow4" type="Marker3D" parent="Heart/Route" unique_id=1216713990]
+[node name="FromBodyBelow4" type="Marker3D" parent="Heart/Route" unique_id=1281437953]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27591953, -0.253525, -0.06835872)
 
-[node name="FromBodyBelow5" type="Marker3D" parent="Heart/Route" unique_id=1796576815]
+[node name="FromBodyBelow5" type="Marker3D" parent="Heart/Route" unique_id=194230345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27746284, -0.21111822, -0.06835872)
 
-[node name="FromBodyBelow6" type="Marker3D" parent="Heart/Route" unique_id=917061224]
+[node name="FromBodyBelow6" type="Marker3D" parent="Heart/Route" unique_id=1109795293]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27746284, -0.12611821, -0.06835872)
 
-[node name="FromBodyBelow7" type="Marker3D" parent="Heart/Route" unique_id=195681428]
+[node name="FromBodyBelow7" type="Marker3D" parent="Heart/Route" unique_id=782277314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27746284, -0.083618216, -0.06835872)
 
-[node name="FromBodyBelow8" type="Marker3D" parent="Heart/Route" unique_id=766824341]
+[node name="FromBodyBelow8" type="Marker3D" parent="Heart/Route" unique_id=316248956]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27531835, -0.0042910697, -0.04947575)
 
-[node name="FromBodyBelow9" type="Marker3D" parent="Heart/Route" unique_id=919982036]
+[node name="FromBodyBelow9" type="Marker3D" parent="Heart/Route" unique_id=160393546]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25710166, 0.022753775, -0.022706427)
 
-[node name="RightFill1" type="Marker3D" parent="Heart/Route" unique_id=467690048]
+[node name="RightFill1" type="Marker3D" parent="Heart/Route" unique_id=1420059137]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25196284, 0.028101485, -0.017358717)
 
-[node name="RightFill2" type="Marker3D" parent="Heart/Route" unique_id=1526769278]
+[node name="RightFill2" type="Marker3D" parent="Heart/Route" unique_id=339236119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.250645, 0.018290183, 0.023462163)
 
-[node name="RightFill3" type="Marker3D" parent="Heart/Route" unique_id=297238430]
+[node name="RightFill3" type="Marker3D" parent="Heart/Route" unique_id=320075550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.20622815, -0.02613322, 0.078589074)
 
-[node name="RightFill4" type="Marker3D" parent="Heart/Route" unique_id=1377627553]
+[node name="RightFill4" type="Marker3D" parent="Heart/Route" unique_id=426733133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1787917, -0.053569667, 0.09557246)
 
-[node name="RightFill5" type="Marker3D" parent="Heart/Route" unique_id=358785089]
+[node name="RightFill5" type="Marker3D" parent="Heart/Route" unique_id=1661486375]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15121388, -0.08114748, 0.11236908)
 
-[node name="RightFill6" type="Marker3D" parent="Heart/Route" unique_id=1994279470]
+[node name="RightFill6" type="Marker3D" parent="Heart/Route" unique_id=1715042435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12424589, -0.10807465, 0.13110402)
 
-[node name="RightFill7" type="Marker3D" parent="Heart/Route" unique_id=495828607]
+[node name="RightFill7" type="Marker3D" parent="Heart/Route" unique_id=1788142073]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.050713018, -0.13047868, 0.14139113)
 
-[node name="RightFill8" type="Marker3D" parent="Heart/Route" unique_id=1778657198]
+[node name="RightFill8" type="Marker3D" parent="Heart/Route" unique_id=1303286544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02445288, -0.10978538, 0.16738918)
 
-[node name="RightFill9" type="Marker3D" parent="Heart/Route" unique_id=1151617330]
+[node name="RightFill9" type="Marker3D" parent="Heart/Route" unique_id=1222182767]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0026964222, -0.08273924, 0.18498883)
 
-[node name="ToLungs1" type="Marker3D" parent="Heart/Route" unique_id=8224698]
+[node name="ToLungs1" type="Marker3D" parent="Heart/Route" unique_id=244641297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.011537146, -0.07389852, 0.18664128)
 
-[node name="ToLungs2" type="Marker3D" parent="Heart/Route" unique_id=2138908756]
+[node name="ToLungs2" type="Marker3D" parent="Heart/Route" unique_id=1773453250]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025886724, 0.04161515, 0.21214129)
 
-[node name="ToLungs3" type="Marker3D" parent="Heart/Route" unique_id=1941993930]
+[node name="ToLungs3" type="Marker3D" parent="Heart/Route" unique_id=1336524422]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07777628, 0.14638983, 0.18760173)
 
-[node name="ToLungs4" type="Marker3D" parent="Heart/Route" unique_id=759073151]
+[node name="ToLungs4" type="Marker3D" parent="Heart/Route" unique_id=830982679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09114521, 0.21170434, 0.1522279)
 
-[node name="ToLungs5" type="Marker3D" parent="Heart/Route" unique_id=1204239109]
+[node name="ToLungs5" type="Marker3D" parent="Heart/Route" unique_id=1868426822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08803714, 0.34260148, 0.10164128)
 
-[node name="ToLungs6" type="Marker3D" parent="Heart/Route" unique_id=2100071188]
+[node name="ToLungs6" type="Marker3D" parent="Heart/Route" unique_id=1809254714]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11501086, 0.4021015, -0.13619992)
 
-[node name="ToLungs7" type="Marker3D" parent="Heart/Route" unique_id=2016874523]
+[node name="ToLungs7" type="Marker3D" parent="Heart/Route" unique_id=145420464]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20878653, 0.34085208, -0.35035604)
 
-[node name="ToLungs8" type="Marker3D" parent="Heart/Route" unique_id=6387133]
+[node name="ToLungs8" type="Marker3D" parent="Heart/Route" unique_id=1999483871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33264875, 0.1933119, -0.42975628)
 
-[node name="ToLungs9" type="Marker3D" parent="Heart/Route" unique_id=1666720493]
+[node name="ToLungs9" type="Marker3D" parent="Heart/Route" unique_id=49202397]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4336349, -0.0005568532, -0.4633629)
 
-[node name="ToLungs10" type="Marker3D" parent="Heart/Route" unique_id=367348238]
+[node name="ToLungs10" type="Marker3D" parent="Heart/Route" unique_id=1163729260]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.52, -0.05)
 
-[node name="ToLungsRight1" type="Marker3D" parent="Heart/Route" unique_id=908582906]
+[node name="ToLungsRight1" type="Marker3D" parent="Heart/Route" unique_id=406169113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08803714, 0.34260148, 0.10164128)
 
-[node name="ToLungsRight2" type="Marker3D" parent="Heart/Route" unique_id=945572880]
+[node name="ToLungsRight2" type="Marker3D" parent="Heart/Route" unique_id=986860248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07212499, 0.393367, -0.010916948)
 
-[node name="ToLungsRight3" type="Marker3D" parent="Heart/Route" unique_id=627679754]
+[node name="ToLungsRight3" type="Marker3D" parent="Heart/Route" unique_id=872597258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00046615698, 0.3936015, -0.11436202)
 
-[node name="ToLungsRight4" type="Marker3D" parent="Heart/Route" unique_id=1075997999]
+[node name="ToLungsRight4" type="Marker3D" parent="Heart/Route" unique_id=702893511]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.10190699, 0.36840886, -0.18244427)
 
-[node name="ToLungsRight5" type="Marker3D" parent="Heart/Route" unique_id=1390097732]
+[node name="ToLungsRight5" type="Marker3D" parent="Heart/Route" unique_id=1716166492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.21310025, 0.3180723, -0.21202804)
 
-[node name="ToLungsRight6" type="Marker3D" parent="Heart/Route" unique_id=452465185]
+[node name="ToLungsRight6" type="Marker3D" parent="Heart/Route" unique_id=1795848773]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3355308, 0.2913474, -0.21588743)
 
-[node name="ToLungsRight7" type="Marker3D" parent="Heart/Route" unique_id=1551126324]
+[node name="ToLungsRight7" type="Marker3D" parent="Heart/Route" unique_id=895638634]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.43295583, 0.2296085, -0.26345032)
 
-[node name="ToLungsRight8" type="Marker3D" parent="Heart/Route" unique_id=1477620531]
+[node name="ToLungsRight8" type="Marker3D" parent="Heart/Route" unique_id=1918508171]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5036409, 0.1475487, -0.32842144)
 
-[node name="ToLungsRight9" type="Marker3D" parent="Heart/Route" unique_id=677022468]
+[node name="ToLungsRight9" type="Marker3D" parent="Heart/Route" unique_id=227797510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5234898, 0.043233525, -0.39410955)
 
-[node name="FromLungs1" type="Marker3D" parent="Heart/Route" unique_id=262600057]
+[node name="FromLungs1" type="Marker3D" parent="Heart/Route" unique_id=245429335]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.52, -0.05)
 
-[node name="FromLungs2" type="Marker3D" parent="Heart/Route" unique_id=738479155]
+[node name="FromLungs2" type="Marker3D" parent="Heart/Route" unique_id=1430568434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4801628, -0.05481214, -0.10663993)
 
-[node name="FromLungs3" type="Marker3D" parent="Heart/Route" unique_id=410996804]
+[node name="FromLungs3" type="Marker3D" parent="Heart/Route" unique_id=229998873]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.43616796, -0.007269162, -0.13751633)
 
-[node name="FromLungs4" type="Marker3D" parent="Heart/Route" unique_id=1161302018]
+[node name="FromLungs4" type="Marker3D" parent="Heart/Route" unique_id=1208751149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38174495, 0.048741948, -0.1700547)
 
-[node name="FromLungs5" type="Marker3D" parent="Heart/Route" unique_id=1268906723]
+[node name="FromLungs5" type="Marker3D" parent="Heart/Route" unique_id=2063318112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32281843, 0.09920705, -0.20437275)
 
-[node name="FromLungs6" type="Marker3D" parent="Heart/Route" unique_id=113882986]
+[node name="FromLungs6" type="Marker3D" parent="Heart/Route" unique_id=1477419728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26350024, 0.14812693, -0.24040861)
 
-[node name="FromLungs7" type="Marker3D" parent="Heart/Route" unique_id=379677841]
+[node name="FromLungs7" type="Marker3D" parent="Heart/Route" unique_id=599802533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2299806, 0.16312937, -0.2609364)
 
-[node name="FromLungs8" type="Marker3D" parent="Heart/Route" unique_id=891990357]
+[node name="FromLungs8" type="Marker3D" parent="Heart/Route" unique_id=828132559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14813802, 0.17256828, -0.26708004)
 
-[node name="FromLungs9" type="Marker3D" parent="Heart/Route" unique_id=312297650]
+[node name="FromLungs9" type="Marker3D" parent="Heart/Route" unique_id=224919985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06905578, 0.14750107, -0.2553587)
 
-[node name="FromLungs10" type="Marker3D" parent="Heart/Route" unique_id=1519870149]
+[node name="FromLungs10" type="Marker3D" parent="Heart/Route" unique_id=6275356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009222898, 0.09378723, -0.23580284)
 
-[node name="FromLungsRight1" type="Marker3D" parent="Heart/Route" unique_id=833825452]
+[node name="FromLungsRight1" type="Marker3D" parent="Heart/Route" unique_id=536290905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.41197643, 0.23145685, -0.12008887)
 
-[node name="FromLungsRight2" type="Marker3D" parent="Heart/Route" unique_id=1485502601]
+[node name="FromLungsRight2" type="Marker3D" parent="Heart/Route" unique_id=1790142994]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37787, 0.17058155, -0.17943609)
 
-[node name="FromLungsRight3" type="Marker3D" parent="Heart/Route" unique_id=1372609353]
+[node name="FromLungsRight3" type="Marker3D" parent="Heart/Route" unique_id=2092930456]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35552934, 0.14092927, -0.1999291)
 
-[node name="FromLungsRight4" type="Marker3D" parent="Heart/Route" unique_id=1060224889]
+[node name="FromLungsRight4" type="Marker3D" parent="Heart/Route" unique_id=1464440722]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2891301, 0.09689128, -0.22484419)
 
-[node name="FromLungsRight5" type="Marker3D" parent="Heart/Route" unique_id=975912055]
+[node name="FromLungsRight5" type="Marker3D" parent="Heart/Route" unique_id=1537033168]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22320276, 0.096101485, -0.27739462)
 
-[node name="FromLungsRight6" type="Marker3D" parent="Heart/Route" unique_id=74497933]
+[node name="FromLungsRight6" type="Marker3D" parent="Heart/Route" unique_id=1191840698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18113145, 0.096101485, -0.28085873)
 
-[node name="FromLungsRight7" type="Marker3D" parent="Heart/Route" unique_id=1937442701]
+[node name="FromLungsRight7" type="Marker3D" parent="Heart/Route" unique_id=841707952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09615243, 0.096101485, -0.28025252)
 
-[node name="FromLungsRight8" type="Marker3D" parent="Heart/Route" unique_id=1615013518]
+[node name="FromLungsRight8" type="Marker3D" parent="Heart/Route" unique_id=301645203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.054833554, 0.09451656, -0.2709312)
 
-[node name="FromLungsRight9" type="Marker3D" parent="Heart/Route" unique_id=680283967]
+[node name="FromLungsRight9" type="Marker3D" parent="Heart/Route" unique_id=564408912]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0030371456, 0.08760148, -0.22985873)
 
-[node name="LeftFill1" type="Marker3D" parent="Heart/Route" unique_id=126003513]
+[node name="LeftFill1" type="Marker3D" parent="Heart/Route" unique_id=1038251122]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0030371456, 0.08760148, -0.22985873)
 
-[node name="LeftFill2" type="Marker3D" parent="Heart/Route" unique_id=930093845]
+[node name="LeftFill2" type="Marker3D" parent="Heart/Route" unique_id=528997482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0030371456, 0.01431005, -0.2638587)
 
-[node name="LeftFill3" type="Marker3D" parent="Heart/Route" unique_id=1116591099]
+[node name="LeftFill3" type="Marker3D" parent="Heart/Route" unique_id=1606358463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0063724713, -0.027783928, -0.2638587)
 
-[node name="LeftFill4" type="Marker3D" parent="Heart/Route" unique_id=253457585]
+[node name="LeftFill4" type="Marker3D" parent="Heart/Route" unique_id=1479413451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.058932994, -0.08729436, -0.24178442)
 
-[node name="LeftFill5" type="Marker3D" parent="Heart/Route" unique_id=1958407253]
+[node name="LeftFill5" type="Marker3D" parent="Heart/Route" unique_id=578708328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08226057, -0.11038987, -0.21499498)
 
-[node name="LeftFill6" type="Marker3D" parent="Heart/Route" unique_id=40815365]
+[node name="LeftFill6" type="Marker3D" parent="Heart/Route" unique_id=1122019630]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11056885, -0.11639851, -0.13613975)
 
-[node name="LeftFill7" type="Marker3D" parent="Heart/Route" unique_id=1843540616]
+[node name="LeftFill7" type="Marker3D" parent="Heart/Route" unique_id=320786836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13277633, -0.11639851, -0.10037403)
 
-[node name="LeftFill8" type="Marker3D" parent="Heart/Route" unique_id=1031625756]
+[node name="LeftFill8" type="Marker3D" parent="Heart/Route" unique_id=1533019556]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16694947, -0.09307583, -0.029538877)
 
-[node name="LeftFill9" type="Marker3D" parent="Heart/Route" unique_id=1817595390]
+[node name="LeftFill9" type="Marker3D" parent="Heart/Route" unique_id=881904227]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17303714, -0.090898514, -0.017358717)
 
-[node name="ToBody1" type="Marker3D" parent="Heart/Route" unique_id=134401643]
+[node name="ToBody1" type="Marker3D" parent="Heart/Route" unique_id=1433873582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17303714, -0.090898514, -0.017358717)
 
-[node name="ToBody2" type="Marker3D" parent="Heart/Route" unique_id=279238623]
+[node name="ToBody2" type="Marker3D" parent="Heart/Route" unique_id=1368296390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02855455, 0.11300463, -0.017358717)
 
-[node name="ToBody3" type="Marker3D" parent="Heart/Route" unique_id=1100632294]
+[node name="ToBody3" type="Marker3D" parent="Heart/Route" unique_id=2001214273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08070541, 0.32563925, 0.016641282)
 
-[node name="ToBody4" type="Marker3D" parent="Heart/Route" unique_id=1820994368]
+[node name="ToBody4" type="Marker3D" parent="Heart/Route" unique_id=1311297584]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.046885736, 0.54641604, -0.0597059)
 
-[node name="ToBody5" type="Marker3D" parent="Heart/Route" unique_id=22826304]
+[node name="ToBody5" type="Marker3D" parent="Heart/Route" unique_id=2048042340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000722301, 0.5310574, -0.20021641)
 
-[node name="ToBody6" type="Marker3D" parent="Heart/Route" unique_id=1648172095]
+[node name="ToBody6" type="Marker3D" parent="Heart/Route" unique_id=600431033]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0069957552, 0.28509873, -0.2372241)
 
-[node name="ToBody7" type="Marker3D" parent="Heart/Route" unique_id=1742397350]
+[node name="ToBody7" type="Marker3D" parent="Heart/Route" unique_id=187096257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.011976574, 0.026118344, -0.27075174)
 
-[node name="ToBody8" type="Marker3D" parent="Heart/Route" unique_id=330963996]
+[node name="ToBody8" type="Marker3D" parent="Heart/Route" unique_id=1421523082]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.038713746, -0.261626, -0.3426533)
 
-[node name="ToBody9" type="Marker3D" parent="Heart/Route" unique_id=1121167912]
+[node name="ToBody9" type="Marker3D" parent="Heart/Route" unique_id=1733304898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.024244668, -0.46169192, -0.33889434)
 
-[node name="Coronary1" type="Marker3D" parent="Heart/Route" unique_id=1139202568]
+[node name="Coronary1" type="Marker3D" parent="Heart/Route" unique_id=844596253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03937363, 0.21059231, -0.025517497)
 
-[node name="Coronary2" type="Marker3D" parent="Heart/Route" unique_id=1928255553]
+[node name="Coronary2" type="Marker3D" parent="Heart/Route" unique_id=604899433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15145206, 0.19805378, 0.008642689)
 
-[node name="Coronary3" type="Marker3D" parent="Heart/Route" unique_id=918683643]
+[node name="Coronary3" type="Marker3D" parent="Heart/Route" unique_id=1616548110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23636015, 0.16353886, 0.09287638)
 
-[node name="Coronary4" type="Marker3D" parent="Heart/Route" unique_id=1780185675]
+[node name="Coronary4" type="Marker3D" parent="Heart/Route" unique_id=1796315824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25770962, 0.09100501, 0.19296877)
 
-[node name="Coronary5" type="Marker3D" parent="Heart/Route" unique_id=853504950]
+[node name="Coronary5" type="Marker3D" parent="Heart/Route" unique_id=613967602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27893114, 0.013078908, 0.28819218)
 
-[node name="Coronary6" type="Marker3D" parent="Heart/Route" unique_id=3808783]
+[node name="Coronary6" type="Marker3D" parent="Heart/Route" unique_id=705629209]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28319135, -0.10195871, 0.33316386)
 
-[node name="Coronary7" type="Marker3D" parent="Heart/Route" unique_id=713789639]
+[node name="Coronary7" type="Marker3D" parent="Heart/Route" unique_id=512487976]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28744137, -0.22557525, 0.3455493)
 
-[node name="Coronary8" type="Marker3D" parent="Heart/Route" unique_id=294415239]
+[node name="Coronary8" type="Marker3D" parent="Heart/Route" unique_id=1876475253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3063564, -0.3335512, 0.29940504)
 
-[node name="Coronary9" type="Marker3D" parent="Heart/Route" unique_id=1098539256]
+[node name="Coronary9" type="Marker3D" parent="Heart/Route" unique_id=1972034414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35969135, -0.3805424, 0.23966385)
 
-[node name="CoronaryRight1" type="Marker3D" parent="Heart/Route" unique_id=331281080]
+[node name="CoronaryRight1" type="Marker3D" parent="Heart/Route" unique_id=737414319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.070817046, 0.16098699, 0.05992521)
 
-[node name="CoronaryRight2" type="Marker3D" parent="Heart/Route" unique_id=12056754]
+[node name="CoronaryRight2" type="Marker3D" parent="Heart/Route" unique_id=494210745]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07319915, 0.19548957, 0.26385596)
 
-[node name="CoronaryRight3" type="Marker3D" parent="Heart/Route" unique_id=70557690]
+[node name="CoronaryRight3" type="Marker3D" parent="Heart/Route" unique_id=191330550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.20301764, -0.011019244, 0.29830983)
 
-[node name="CoronaryRight4" type="Marker3D" parent="Heart/Route" unique_id=521640459]
+[node name="CoronaryRight4" type="Marker3D" parent="Heart/Route" unique_id=1592337049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28554446, -0.1721006, 0.21100146)
 
-[node name="CoronaryRight5" type="Marker3D" parent="Heart/Route" unique_id=1793834069]
+[node name="CoronaryRight5" type="Marker3D" parent="Heart/Route" unique_id=1650696762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1840167, -0.30262962, 0.064329356)
 
-[node name="CoronaryRight6" type="Marker3D" parent="Heart/Route" unique_id=1327819438]
+[node name="CoronaryRight6" type="Marker3D" parent="Heart/Route" unique_id=733018867]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05870028, -0.26213118, -0.13342106)
 
-[node name="CoronaryRight7" type="Marker3D" parent="Heart/Route" unique_id=219579129]
+[node name="CoronaryRight7" type="Marker3D" parent="Heart/Route" unique_id=1709290761]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14088503, -0.33143026, -0.19013123)
 
-[node name="CoronaryRight8" type="Marker3D" parent="Heart/Route" unique_id=1185482001]
+[node name="CoronaryRight8" type="Marker3D" parent="Heart/Route" unique_id=1282776776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.30341747, -0.3847311, -0.07757517)
 
-[node name="CoronaryRight9" type="Marker3D" parent="Heart/Route" unique_id=1473359061]
+[node name="CoronaryRight9" type="Marker3D" parent="Heart/Route" unique_id=650915220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.41869694, -0.3501473, 0.12695079)
 
-[node name="FlowLoop" type="Node3D" parent="Heart" unique_id=1192445579]
+[node name="FlowLoop" type="Node3D" parent="Heart" unique_id=1037583673]
 visible = false
 
-[node name="FromBody" type="Node3D" parent="Heart/FlowLoop" unique_id=1235253231]
+[node name="FromBody" type="Node3D" parent="Heart/FlowLoop" unique_id=2016328734]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/FromBody1"), NodePath("../../Route/FromBody2"), NodePath("../../Route/FromBody3"), NodePath("../../Route/FromBody4"), NodePath("../../Route/FromBody5"), NodePath("../../Route/FromBody6"), NodePath("../../Route/FromBody7"), NodePath("../../Route/FromBody8"), NodePath("../../Route/FromBody9")])
 count = 4
@@ -1667,7 +1667,7 @@ follow = NodePath("../../Cycle")
 track = "return"
 live = true
 
-[node name="FromBodyBelow" type="Node3D" parent="Heart/FlowLoop" unique_id=1353889487]
+[node name="FromBodyBelow" type="Node3D" parent="Heart/FlowLoop" unique_id=1523612569]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/FromBodyBelow1"), NodePath("../../Route/FromBodyBelow2"), NodePath("../../Route/FromBodyBelow3"), NodePath("../../Route/FromBodyBelow4"), NodePath("../../Route/FromBodyBelow5"), NodePath("../../Route/FromBodyBelow6"), NodePath("../../Route/FromBodyBelow7"), NodePath("../../Route/FromBodyBelow8"), NodePath("../../Route/FromBodyBelow9")])
 count = 3
@@ -1679,7 +1679,7 @@ follow = NodePath("../../Cycle")
 track = "return"
 live = true
 
-[node name="RightFill" type="Node3D" parent="Heart/FlowLoop" unique_id=1333516193]
+[node name="RightFill" type="Node3D" parent="Heart/FlowLoop" unique_id=1177363852]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/RightFill1"), NodePath("../../Route/RightFill2"), NodePath("../../Route/RightFill3"), NodePath("../../Route/RightFill4"), NodePath("../../Route/RightFill5"), NodePath("../../Route/RightFill6"), NodePath("../../Route/RightFill7"), NodePath("../../Route/RightFill8"), NodePath("../../Route/RightFill9")])
 count = 3
@@ -1691,7 +1691,7 @@ follow = NodePath("../../Cycle")
 track = "filling"
 live = true
 
-[node name="ToLungs" type="Node3D" parent="Heart/FlowLoop" unique_id=1157139838]
+[node name="ToLungs" type="Node3D" parent="Heart/FlowLoop" unique_id=2101400563]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/ToLungs1"), NodePath("../../Route/ToLungs2"), NodePath("../../Route/ToLungs3"), NodePath("../../Route/ToLungs4"), NodePath("../../Route/ToLungs5"), NodePath("../../Route/ToLungs6"), NodePath("../../Route/ToLungs7"), NodePath("../../Route/ToLungs8"), NodePath("../../Route/ToLungs9"), NodePath("../../Route/ToLungs10")])
 count = 5
@@ -1703,7 +1703,7 @@ follow = NodePath("../../Cycle")
 track = "ejection"
 live = true
 
-[node name="ToLungsRight" type="Node3D" parent="Heart/FlowLoop" unique_id=708106196]
+[node name="ToLungsRight" type="Node3D" parent="Heart/FlowLoop" unique_id=296898648]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/ToLungsRight1"), NodePath("../../Route/ToLungsRight2"), NodePath("../../Route/ToLungsRight3"), NodePath("../../Route/ToLungsRight4"), NodePath("../../Route/ToLungsRight5"), NodePath("../../Route/ToLungsRight6"), NodePath("../../Route/ToLungsRight7"), NodePath("../../Route/ToLungsRight8"), NodePath("../../Route/ToLungsRight9")])
 count = 3
@@ -1715,7 +1715,7 @@ follow = NodePath("../../Cycle")
 track = "ejection"
 live = true
 
-[node name="FromLungs" type="Node3D" parent="Heart/FlowLoop" unique_id=541250834]
+[node name="FromLungs" type="Node3D" parent="Heart/FlowLoop" unique_id=1822154506]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/FromLungs1"), NodePath("../../Route/FromLungs2"), NodePath("../../Route/FromLungs3"), NodePath("../../Route/FromLungs4"), NodePath("../../Route/FromLungs5"), NodePath("../../Route/FromLungs6"), NodePath("../../Route/FromLungs7"), NodePath("../../Route/FromLungs8"), NodePath("../../Route/FromLungs9"), NodePath("../../Route/FromLungs10")])
 count = 4
@@ -1727,7 +1727,7 @@ follow = NodePath("../../Cycle")
 track = "return"
 live = true
 
-[node name="FromLungsRight" type="Node3D" parent="Heart/FlowLoop" unique_id=1573634891]
+[node name="FromLungsRight" type="Node3D" parent="Heart/FlowLoop" unique_id=1882122523]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/FromLungsRight1"), NodePath("../../Route/FromLungsRight2"), NodePath("../../Route/FromLungsRight3"), NodePath("../../Route/FromLungsRight4"), NodePath("../../Route/FromLungsRight5"), NodePath("../../Route/FromLungsRight6"), NodePath("../../Route/FromLungsRight7"), NodePath("../../Route/FromLungsRight8"), NodePath("../../Route/FromLungsRight9")])
 count = 3
@@ -1739,7 +1739,7 @@ follow = NodePath("../../Cycle")
 track = "return"
 live = true
 
-[node name="LeftFill" type="Node3D" parent="Heart/FlowLoop" unique_id=183244179]
+[node name="LeftFill" type="Node3D" parent="Heart/FlowLoop" unique_id=2114464692]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/LeftFill1"), NodePath("../../Route/LeftFill2"), NodePath("../../Route/LeftFill3"), NodePath("../../Route/LeftFill4"), NodePath("../../Route/LeftFill5"), NodePath("../../Route/LeftFill6"), NodePath("../../Route/LeftFill7"), NodePath("../../Route/LeftFill8"), NodePath("../../Route/LeftFill9")])
 count = 3
@@ -1751,7 +1751,7 @@ follow = NodePath("../../Cycle")
 track = "filling"
 live = true
 
-[node name="ToBody" type="Node3D" parent="Heart/FlowLoop" unique_id=1491045435]
+[node name="ToBody" type="Node3D" parent="Heart/FlowLoop" unique_id=1160716732]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/ToBody1"), NodePath("../../Route/ToBody2"), NodePath("../../Route/ToBody3"), NodePath("../../Route/ToBody4"), NodePath("../../Route/ToBody5"), NodePath("../../Route/ToBody6"), NodePath("../../Route/ToBody7"), NodePath("../../Route/ToBody8"), NodePath("../../Route/ToBody9")])
 count = 5
@@ -1763,7 +1763,7 @@ follow = NodePath("../../Cycle")
 track = "ejection"
 live = true
 
-[node name="Coronary" type="Node3D" parent="Heart/FlowLoop" unique_id=438541863]
+[node name="Coronary" type="Node3D" parent="Heart/FlowLoop" unique_id=872098853]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/Coronary1"), NodePath("../../Route/Coronary2"), NodePath("../../Route/Coronary3"), NodePath("../../Route/Coronary4"), NodePath("../../Route/Coronary5"), NodePath("../../Route/Coronary6"), NodePath("../../Route/Coronary7"), NodePath("../../Route/Coronary8"), NodePath("../../Route/Coronary9")])
 count = 4
@@ -1775,7 +1775,7 @@ follow = NodePath("../../Cycle")
 track = "coronary"
 live = true
 
-[node name="CoronaryRight" type="Node3D" parent="Heart/FlowLoop" unique_id=2068482842]
+[node name="CoronaryRight" type="Node3D" parent="Heart/FlowLoop" unique_id=1808162241]
 script = ExtResource("10_7h64a")
 route = Array[NodePath]([NodePath("../../Route/CoronaryRight1"), NodePath("../../Route/CoronaryRight2"), NodePath("../../Route/CoronaryRight3"), NodePath("../../Route/CoronaryRight4"), NodePath("../../Route/CoronaryRight5"), NodePath("../../Route/CoronaryRight6"), NodePath("../../Route/CoronaryRight7"), NodePath("../../Route/CoronaryRight8"), NodePath("../../Route/CoronaryRight9")])
 count = 3
@@ -1787,16 +1787,16 @@ follow = NodePath("../../Cycle")
 track = "coronary"
 live = true
 
-[node name="Tempo" type="Node" parent="Heart" unique_id=19201302]
+[node name="Tempo" type="Node" parent="Heart" unique_id=1030971693]
 script = ExtResource("11_48wpl")
 targets = Array[NodePath]([NodePath("../Cycle"), NodePath("../BeatAtria"), NodePath("../BeatVentricles"), NodePath("../Leak/Beat")])
 base = 72.0
 value = 72.0
 
-[node name="Explode" type="Node3D" parent="Heart" unique_id=228428326]
+[node name="Explode" type="Node3D" parent="Heart" unique_id=2098604054]
 script = ExtResource("12_tfn2a")
 parts = Array[NodePath]([NodePath("../Model/Body/aorta"), NodePath("../Model/Body/chordae_left"), NodePath("../Model/Body/chordae_right"), NodePath("../Model/Body/coronary_arteries"), NodePath("../Model/Body/coronary_veins"), NodePath("../Model/Body/left_atrium"), NodePath("../Model/Body/left_ventricle"), NodePath("../Model/Body/papillary_left"), NodePath("../Model/Body/papillary_right"), NodePath("../Model/Body/pulmonary_artery_left"), NodePath("../Model/Body/pulmonary_artery_right"), NodePath("../Model/Body/pulmonary_trunk"), NodePath("../Model/Body/pulmonary_veins_left"), NodePath("../Model/Body/pulmonary_veins_right"), NodePath("../Model/Body/right_atrium"), NodePath("../Model/Body/right_ventricle"), NodePath("../Model/Body/septum_interatrial"), NodePath("../Model/Body/septum_interventricular"), NodePath("../Model/Body/valve_aortic"), NodePath("../Model/Body/valve_mitral"), NodePath("../Model/Body/valve_pulmonary"), NodePath("../Model/Body/valve_tricuspid"), NodePath("../Model/Body/vena_cava_inferior"), NodePath("../Model/Body/vena_cava_superior"), NodePath("../Model/Lung")])
-offsets = PackedVector3Array(-0.1, 0.5, 0, 0.45, 0.05, -0.15, -0.5, -0.15, 0.25, 0, 0, -0.85, 0, 0, -0.85, 0.45, 0.35, -0.45, 0.6, -0.4, 0.05, 0.45, 0.05, -0.15, -0.5, -0.15, 0.25, 0.7, 0.45, -0.2, -0.65, 0.5, -0.2, 0.15, 0.55, 0.3, 0.75, 0.1, -0.4, 0, 0.3, -0.75, -0.75, 0.05, 0.05, -0.25, -0.55, 0.45, 0, 0.12, -0.3, 0, 0, 0, 0.3, 0.1, -0.05, 0.45, 0.05, -0.15, 0.05, 0.3, 0.4, -0.5, -0.15, 0.25, -0.6, -0.3, 0, -0.85, 0.45, 0.1, 0.6, 0.45, -0.3)
+offsets = PackedVector3Array(-0.1, 0.5, 0, 0.4, 0.05, -0.15, -0.45, -0.15, 0.18, 0, 0, -0.85, 0, 0, -0.85, 0.45, 0.35, -0.45, 0.5, -0.4, 0.05, 0.4, 0.05, -0.15, -0.45, -0.15, 0.18, 0.7, 0.45, -0.2, -0.65, 0.5, -0.2, 0.15, 0.55, 0.3, 0.75, 0.1, -0.4, 0, 0.3, -0.75, -0.62, 0.05, 0.05, -0.25, -0.5, 0.3, 0, 0.12, -0.3, 0, 0, 0, 0.3, 0.1, -0.05, 0.4, 0.05, -0.15, 0.05, 0.3, 0.4, -0.45, -0.15, 0.18, -0.6, -0.3, 0, -0.85, 0.45, 0.1, 0.6, 0.45, -0.3)
 riders = Array[NodePath]([NodePath("../Flow/Aorta"), NodePath("../Tags/LeftAtrium"), NodePath("../Flow/LeftAtrium"), NodePath("../Tags/LeftVentricle"), NodePath("../Flow/LeftVentricle"), NodePath("../Tags/RightAtrium"), NodePath("../Flow/RightAtrium"), NodePath("../Tags/RightVentricle"), NodePath("../Flow/RightVentricle"), NodePath("../Seats/Aortic"), NodePath("../Valves/Aortic"), NodePath("../Tags/Mitral"), NodePath("../Seats/Mitral"), NodePath("../Valves/Mitral"), NodePath("../Leak"), NodePath("../Seats/Pulmonary"), NodePath("../Valves/Pulmonary"), NodePath("../Tags/Tricuspid"), NodePath("../Seats/Tricuspid"), NodePath("../Valves/Tricuspid"), NodePath("../Flow/VenaCava"), NodePath("../Model/LungName"), NodePath("../Flow/Lungs"), NodePath("../Route/FromBody1"), NodePath("../Route/FromBody2"), NodePath("../Route/FromBody3"), NodePath("../Route/FromBody4"), NodePath("../Route/FromBody5"), NodePath("../Route/FromBody6"), NodePath("../Route/FromBody7"), NodePath("../Route/FromBody8"), NodePath("../Route/FromBody9"), NodePath("../Route/FromBodyBelow1"), NodePath("../Route/FromBodyBelow2"), NodePath("../Route/FromBodyBelow3"), NodePath("../Route/FromBodyBelow4"), NodePath("../Route/FromBodyBelow5"), NodePath("../Route/FromBodyBelow6"), NodePath("../Route/FromBodyBelow7"), NodePath("../Route/FromBodyBelow8"), NodePath("../Route/FromBodyBelow9"), NodePath("../Route/RightFill1"), NodePath("../Route/RightFill2"), NodePath("../Route/RightFill3"), NodePath("../Route/RightFill4"), NodePath("../Route/RightFill5"), NodePath("../Route/RightFill6"), NodePath("../Route/RightFill7"), NodePath("../Route/RightFill8"), NodePath("../Route/RightFill9"), NodePath("../Route/ToLungs1"), NodePath("../Route/ToLungs2"), NodePath("../Route/ToLungs3"), NodePath("../Route/ToLungs4"), NodePath("../Route/ToLungs5"), NodePath("../Route/ToLungs6"), NodePath("../Route/ToLungs7"), NodePath("../Route/ToLungs8"), NodePath("../Route/ToLungs9"), NodePath("../Route/ToLungs10"), NodePath("../Route/ToLungsRight1"), NodePath("../Route/ToLungsRight2"), NodePath("../Route/ToLungsRight3"), NodePath("../Route/ToLungsRight4"), NodePath("../Route/ToLungsRight5"), NodePath("../Route/ToLungsRight6"), NodePath("../Route/ToLungsRight7"), NodePath("../Route/ToLungsRight8"), NodePath("../Route/ToLungsRight9"), NodePath("../Route/FromLungs1"), NodePath("../Route/FromLungs2"), NodePath("../Route/FromLungs3"), NodePath("../Route/FromLungs4"), NodePath("../Route/FromLungs5"), NodePath("../Route/FromLungs6"), NodePath("../Route/FromLungs7"), NodePath("../Route/FromLungs8"), NodePath("../Route/FromLungs9"), NodePath("../Route/FromLungs10"), NodePath("../Route/FromLungsRight1"), NodePath("../Route/FromLungsRight2"), NodePath("../Route/FromLungsRight3"), NodePath("../Route/FromLungsRight4"), NodePath("../Route/FromLungsRight5"), NodePath("../Route/FromLungsRight6"), NodePath("../Route/FromLungsRight7"), NodePath("../Route/FromLungsRight8"), NodePath("../Route/FromLungsRight9"), NodePath("../Route/LeftFill1"), NodePath("../Route/LeftFill2"), NodePath("../Route/LeftFill3"), NodePath("../Route/LeftFill4"), NodePath("../Route/LeftFill5"), NodePath("../Route/LeftFill6"), NodePath("../Route/LeftFill7"), NodePath("../Route/LeftFill8"), NodePath("../Route/LeftFill9"), NodePath("../Route/ToBody1"), NodePath("../Route/ToBody2"), NodePath("../Route/ToBody3"), NodePath("../Route/ToBody4"), NodePath("../Route/ToBody5"), NodePath("../Route/ToBody6"), NodePath("../Route/ToBody7"), NodePath("../Route/ToBody8"), NodePath("../Route/ToBody9"), NodePath("../Route/Coronary1"), NodePath("../Route/Coronary2"), NodePath("../Route/Coronary3"), NodePath("../Route/Coronary4"), NodePath("../Route/Coronary5"), NodePath("../Route/Coronary6"), NodePath("../Route/Coronary7"), NodePath("../Route/Coronary8"), NodePath("../Route/Coronary9"), NodePath("../Route/CoronaryRight1"), NodePath("../Route/CoronaryRight2"), NodePath("../Route/CoronaryRight3"), NodePath("../Route/CoronaryRight4"), NodePath("../Route/CoronaryRight5"), NodePath("../Route/CoronaryRight6"), NodePath("../Route/CoronaryRight7"), NodePath("../Route/CoronaryRight8"), NodePath("../Route/CoronaryRight9")])
 rides = PackedInt32Array(0, 5, 5, 6, 6, 14, 14, 15, 15, 18, 18, 19, 19, 19, 19, 20, 20, 21, 21, 21, 23, 24, 24, 23, 23, 23, 23, 14, 14, 14, 14, 14, 22, 22, 22, 14, 14, 14, 14, 14, 14, 14, 21, 21, 21, 21, 21, 21, 21, 21, 15, 15, 20, 20, 11, 9, 9, 9, 9, 24, 11, 11, 10, 10, 10, 10, 10, 10, 10, 24, 12, 12, 12, 12, 12, 12, 12, 5, 5, 13, 13, 13, 13, 13, 13, 5, 5, 5, 5, 19, 19, 19, 19, 19, 19, 19, 19, 6, 18, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3)
 carried = Array[NodePath]([NodePath("../../BloodDrop")])
@@ -1806,30 +1806,30 @@ put_away = Array[NodePath]([NodePath("../../BloodDrop"), NodePath("../../NewValv
 see_through = Array[NodePath]([NodePath("../Model/Body/right_atrium"), NodePath("../Model/Body/right_ventricle"), NodePath("../Model/Body/left_atrium"), NodePath("../Model/Body/left_ventricle"), NodePath("../Model/Body/septum_interatrial"), NodePath("../Model/Body/septum_interventricular"), NodePath("../Model/Body/aorta"), NodePath("../Model/Body/pulmonary_trunk"), NodePath("../Model/Body/pulmonary_artery_left"), NodePath("../Model/Body/pulmonary_artery_right"), NodePath("../Model/Body/vena_cava_superior"), NodePath("../Model/Body/vena_cava_inferior"), NodePath("../Model/Body/pulmonary_veins_left"), NodePath("../Model/Body/pulmonary_veins_right")])
 room = NodePath("../../Room")
 
-[node name="Labels" type="Node3D" parent="." unique_id=350889909]
+[node name="Labels" type="Node3D" parent="." unique_id=68376441]
 
-[node name="LeftVentricle" type="RigidBody3D" parent="Labels" unique_id=333508240]
+[node name="LeftVentricle" type="RigidBody3D" parent="Labels" unique_id=1923139717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.90999997, -0.5)
 script = ExtResource("13_e0pq1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/LeftVentricle" unique_id=1591302379]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/LeftVentricle" unique_id=1420202026]
 shape = SubResource("BoxShape3D_iuoaw")
 
-[node name="Mesh" type="Node3D" parent="Labels/LeftVentricle" unique_id=1755425409]
+[node name="Mesh" type="Node3D" parent="Labels/LeftVentricle" unique_id=1293643574]
 script = ExtResource("14_mi5cq")
 side = "left"
 
-[node name="Edge" type="MeshInstance3D" parent="Labels/LeftVentricle/Mesh" unique_id=562310876]
+[node name="Edge" type="MeshInstance3D" parent="Labels/LeftVentricle/Mesh" unique_id=66402735]
 material_override = SubResource("StandardMaterial3D_s6inh")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_vx4xf")
 
-[node name="Card" type="MeshInstance3D" parent="Labels/LeftVentricle/Mesh" unique_id=239604668]
+[node name="Card" type="MeshInstance3D" parent="Labels/LeftVentricle/Mesh" unique_id=1439485765]
 material_override = SubResource("StandardMaterial3D_1qlu6")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_4x7sd")
 
-[node name="Name" type="Label3D" parent="Labels/LeftVentricle" unique_id=344287422]
+[node name="Name" type="Label3D" parent="Labels/LeftVentricle" unique_id=1324832241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
 modulate = Color(0.965, 0.972, 0.984, 1)
@@ -1838,7 +1838,7 @@ text = "Left Ventricle"
 font_size = 40
 outline_size = 10
 
-[node name="Fact" type="Label3D" parent="Labels/LeftVentricle" unique_id=270229040]
+[node name="Fact" type="Label3D" parent="Labels/LeftVentricle" unique_id=168386321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0675, 0.011)
 visible = false
 pixel_size = 0.0009
@@ -1850,28 +1850,28 @@ vertical_alignment = 0
 autowrap_mode = 3
 width = 466.66666
 
-[node name="Tricuspid" type="RigidBody3D" parent="Labels" unique_id=727746336]
+[node name="Tricuspid" type="RigidBody3D" parent="Labels" unique_id=663365670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.90999997, -0.5)
 script = ExtResource("13_e0pq1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/Tricuspid" unique_id=608718986]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/Tricuspid" unique_id=1017991186]
 shape = SubResource("BoxShape3D_yfwns")
 
-[node name="Mesh" type="Node3D" parent="Labels/Tricuspid" unique_id=147182554]
+[node name="Mesh" type="Node3D" parent="Labels/Tricuspid" unique_id=1839956258]
 script = ExtResource("14_mi5cq")
 side = "valve"
 
-[node name="Edge" type="MeshInstance3D" parent="Labels/Tricuspid/Mesh" unique_id=2035455848]
+[node name="Edge" type="MeshInstance3D" parent="Labels/Tricuspid/Mesh" unique_id=1604005064]
 material_override = SubResource("StandardMaterial3D_bwel8")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_vx4xf")
 
-[node name="Card" type="MeshInstance3D" parent="Labels/Tricuspid/Mesh" unique_id=1930704889]
+[node name="Card" type="MeshInstance3D" parent="Labels/Tricuspid/Mesh" unique_id=1369023712]
 material_override = SubResource("StandardMaterial3D_yxgke")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_4x7sd")
 
-[node name="Name" type="Label3D" parent="Labels/Tricuspid" unique_id=331431628]
+[node name="Name" type="Label3D" parent="Labels/Tricuspid" unique_id=1686928021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
 modulate = Color(0.965, 0.972, 0.984, 1)
@@ -1880,7 +1880,7 @@ text = "Tricuspid"
 font_size = 40
 outline_size = 10
 
-[node name="Fact" type="Label3D" parent="Labels/Tricuspid" unique_id=902279290]
+[node name="Fact" type="Label3D" parent="Labels/Tricuspid" unique_id=348861543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0675, 0.011)
 visible = false
 pixel_size = 0.0009
@@ -1892,28 +1892,28 @@ vertical_alignment = 0
 autowrap_mode = 3
 width = 466.66666
 
-[node name="RightAtrium" type="RigidBody3D" parent="Labels" unique_id=832074571]
+[node name="RightAtrium" type="RigidBody3D" parent="Labels" unique_id=1373918842]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.90999997, -0.5)
 script = ExtResource("13_e0pq1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/RightAtrium" unique_id=1499080489]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/RightAtrium" unique_id=1022853672]
 shape = SubResource("BoxShape3D_qjrco")
 
-[node name="Mesh" type="Node3D" parent="Labels/RightAtrium" unique_id=782841239]
+[node name="Mesh" type="Node3D" parent="Labels/RightAtrium" unique_id=2143360325]
 script = ExtResource("14_mi5cq")
 side = "right"
 
-[node name="Edge" type="MeshInstance3D" parent="Labels/RightAtrium/Mesh" unique_id=1689423741]
+[node name="Edge" type="MeshInstance3D" parent="Labels/RightAtrium/Mesh" unique_id=85687018]
 material_override = SubResource("StandardMaterial3D_wixsn")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_vx4xf")
 
-[node name="Card" type="MeshInstance3D" parent="Labels/RightAtrium/Mesh" unique_id=879953813]
+[node name="Card" type="MeshInstance3D" parent="Labels/RightAtrium/Mesh" unique_id=387359068]
 material_override = SubResource("StandardMaterial3D_ymx1v")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_4x7sd")
 
-[node name="Name" type="Label3D" parent="Labels/RightAtrium" unique_id=1508528600]
+[node name="Name" type="Label3D" parent="Labels/RightAtrium" unique_id=515600497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
 modulate = Color(0.965, 0.972, 0.984, 1)
@@ -1922,7 +1922,7 @@ text = "Right Atrium"
 font_size = 40
 outline_size = 10
 
-[node name="Fact" type="Label3D" parent="Labels/RightAtrium" unique_id=529315678]
+[node name="Fact" type="Label3D" parent="Labels/RightAtrium" unique_id=904308149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0675, 0.011)
 visible = false
 pixel_size = 0.0009
@@ -1934,28 +1934,28 @@ vertical_alignment = 0
 autowrap_mode = 3
 width = 466.66666
 
-[node name="Mitral" type="RigidBody3D" parent="Labels" unique_id=663265674]
+[node name="Mitral" type="RigidBody3D" parent="Labels" unique_id=879269624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.78999996, -0.5)
 script = ExtResource("13_e0pq1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/Mitral" unique_id=1692401222]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/Mitral" unique_id=1207087229]
 shape = SubResource("BoxShape3D_75hep")
 
-[node name="Mesh" type="Node3D" parent="Labels/Mitral" unique_id=1504424163]
+[node name="Mesh" type="Node3D" parent="Labels/Mitral" unique_id=1650380688]
 script = ExtResource("14_mi5cq")
 side = "valve"
 
-[node name="Edge" type="MeshInstance3D" parent="Labels/Mitral/Mesh" unique_id=1945116057]
+[node name="Edge" type="MeshInstance3D" parent="Labels/Mitral/Mesh" unique_id=728605507]
 material_override = SubResource("StandardMaterial3D_bvjvl")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_vx4xf")
 
-[node name="Card" type="MeshInstance3D" parent="Labels/Mitral/Mesh" unique_id=1958382100]
+[node name="Card" type="MeshInstance3D" parent="Labels/Mitral/Mesh" unique_id=1997183781]
 material_override = SubResource("StandardMaterial3D_iiy7u")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_4x7sd")
 
-[node name="Name" type="Label3D" parent="Labels/Mitral" unique_id=483040060]
+[node name="Name" type="Label3D" parent="Labels/Mitral" unique_id=2018675506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
 modulate = Color(0.965, 0.972, 0.984, 1)
@@ -1964,7 +1964,7 @@ text = "Mitral"
 font_size = 40
 outline_size = 10
 
-[node name="Fact" type="Label3D" parent="Labels/Mitral" unique_id=2082783068]
+[node name="Fact" type="Label3D" parent="Labels/Mitral" unique_id=301745113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0675, 0.011)
 visible = false
 pixel_size = 0.0009
@@ -1976,28 +1976,28 @@ vertical_alignment = 0
 autowrap_mode = 3
 width = 466.66666
 
-[node name="RightVentricle" type="RigidBody3D" parent="Labels" unique_id=161779724]
+[node name="RightVentricle" type="RigidBody3D" parent="Labels" unique_id=949286476]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78999996, -0.5)
 script = ExtResource("13_e0pq1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/RightVentricle" unique_id=913234364]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/RightVentricle" unique_id=2052154501]
 shape = SubResource("BoxShape3D_wpxvv")
 
-[node name="Mesh" type="Node3D" parent="Labels/RightVentricle" unique_id=506887805]
+[node name="Mesh" type="Node3D" parent="Labels/RightVentricle" unique_id=1010654968]
 script = ExtResource("14_mi5cq")
 side = "right"
 
-[node name="Edge" type="MeshInstance3D" parent="Labels/RightVentricle/Mesh" unique_id=415888665]
+[node name="Edge" type="MeshInstance3D" parent="Labels/RightVentricle/Mesh" unique_id=92264770]
 material_override = SubResource("StandardMaterial3D_litji")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_vx4xf")
 
-[node name="Card" type="MeshInstance3D" parent="Labels/RightVentricle/Mesh" unique_id=1818829810]
+[node name="Card" type="MeshInstance3D" parent="Labels/RightVentricle/Mesh" unique_id=618904416]
 material_override = SubResource("StandardMaterial3D_8gr3l")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_4x7sd")
 
-[node name="Name" type="Label3D" parent="Labels/RightVentricle" unique_id=1683340661]
+[node name="Name" type="Label3D" parent="Labels/RightVentricle" unique_id=1043633825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
 modulate = Color(0.965, 0.972, 0.984, 1)
@@ -2006,7 +2006,7 @@ text = "Right Ventricle"
 font_size = 40
 outline_size = 10
 
-[node name="Fact" type="Label3D" parent="Labels/RightVentricle" unique_id=1667018632]
+[node name="Fact" type="Label3D" parent="Labels/RightVentricle" unique_id=521738232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0675, 0.011)
 visible = false
 pixel_size = 0.0009
@@ -2018,28 +2018,28 @@ vertical_alignment = 0
 autowrap_mode = 3
 width = 466.66666
 
-[node name="LeftAtrium" type="RigidBody3D" parent="Labels" unique_id=544765237]
+[node name="LeftAtrium" type="RigidBody3D" parent="Labels" unique_id=1278824778]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.78999996, -0.5)
 script = ExtResource("13_e0pq1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/LeftAtrium" unique_id=1695648718]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Labels/LeftAtrium" unique_id=807228630]
 shape = SubResource("BoxShape3D_2jujr")
 
-[node name="Mesh" type="Node3D" parent="Labels/LeftAtrium" unique_id=13286060]
+[node name="Mesh" type="Node3D" parent="Labels/LeftAtrium" unique_id=999861484]
 script = ExtResource("14_mi5cq")
 side = "left"
 
-[node name="Edge" type="MeshInstance3D" parent="Labels/LeftAtrium/Mesh" unique_id=693019860]
+[node name="Edge" type="MeshInstance3D" parent="Labels/LeftAtrium/Mesh" unique_id=1716406828]
 material_override = SubResource("StandardMaterial3D_pbq0k")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_vx4xf")
 
-[node name="Card" type="MeshInstance3D" parent="Labels/LeftAtrium/Mesh" unique_id=1775607342]
+[node name="Card" type="MeshInstance3D" parent="Labels/LeftAtrium/Mesh" unique_id=1553317547]
 material_override = SubResource("StandardMaterial3D_s83fe")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_4x7sd")
 
-[node name="Name" type="Label3D" parent="Labels/LeftAtrium" unique_id=928023482]
+[node name="Name" type="Label3D" parent="Labels/LeftAtrium" unique_id=244502995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0009
 modulate = Color(0.965, 0.972, 0.984, 1)
@@ -2048,7 +2048,7 @@ text = "Left Atrium"
 font_size = 40
 outline_size = 10
 
-[node name="Fact" type="Label3D" parent="Labels/LeftAtrium" unique_id=1367886789]
+[node name="Fact" type="Label3D" parent="Labels/LeftAtrium" unique_id=2137884383]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0675, 0.011)
 visible = false
 pixel_size = 0.0009
@@ -2060,19 +2060,19 @@ vertical_alignment = 0
 autowrap_mode = 3
 width = 466.66666
 
-[node name="BloodDrop" type="RigidBody3D" parent="." unique_id=1999872525]
+[node name="BloodDrop" type="RigidBody3D" parent="." unique_id=1168162319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.73, -0.5)
 script = ExtResource("13_e0pq1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="BloodDrop" unique_id=1530117080]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BloodDrop" unique_id=983303059]
 shape = SubResource("BoxShape3D_wefj1")
 
-[node name="Mesh" type="MeshInstance3D" parent="BloodDrop" unique_id=1429282315]
+[node name="Mesh" type="MeshInstance3D" parent="BloodDrop" unique_id=868180014]
 material_override = SubResource("StandardMaterial3D_em7mj")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_fy4q4")
 
-[node name="Name" type="Label3D" parent="BloodDrop" unique_id=2080748336]
+[node name="Name" type="Label3D" parent="BloodDrop" unique_id=1350759120]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
 pixel_size = 0.0009
 billboard = 1
@@ -2082,27 +2082,27 @@ text = "Blood drop"
 font_size = 34
 outline_size = 10
 
-[node name="NewValve" type="RigidBody3D" parent="." unique_id=1681980519]
+[node name="NewValve" type="RigidBody3D" parent="." unique_id=783953078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.73, -0.5)
 script = ExtResource("13_e0pq1")
 hide_name_when_installed = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NewValve" unique_id=923837910]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NewValve" unique_id=1823865568]
 shape = SubResource("BoxShape3D_napai")
 
-[node name="Mesh" type="Node3D" parent="NewValve" unique_id=522974845]
+[node name="Mesh" type="Node3D" parent="NewValve" unique_id=1606754629]
 
-[node name="Ring" type="MeshInstance3D" parent="NewValve/Mesh" unique_id=1764055347]
+[node name="Ring" type="MeshInstance3D" parent="NewValve/Mesh" unique_id=1675414314]
 material_override = SubResource("StandardMaterial3D_c3xq2")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_ngbao")
 
-[node name="Leaflets" type="MeshInstance3D" parent="NewValve/Mesh" unique_id=1674663404]
+[node name="Leaflets" type="MeshInstance3D" parent="NewValve/Mesh" unique_id=627337310]
 material_override = SubResource("StandardMaterial3D_x23uq")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_uruek")
 
-[node name="Name" type="Label3D" parent="NewValve" unique_id=105399943]
+[node name="Name" type="Label3D" parent="NewValve" unique_id=378610189]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
 pixel_size = 0.0009
 billboard = 1
@@ -2112,14 +2112,14 @@ text = "Replacement valve"
 font_size = 34
 outline_size = 10
 
-[node name="TutorPanel" type="Node3D" parent="." unique_id=863616159]
+[node name="TutorPanel" type="Node3D" parent="." unique_id=1767283554]
 transform = Transform3D(0.7431448, 0, -0.6691306, 0, 1, 0, 0.6691306, 0, 0.7431448, 1.5, 1.37, -0.55)
 script = ExtResource("15_kbhx3")
 size = Vector2(1.3, 0.9)
 pixels_per_meter = 1050.0
 follow_player = true
 
-[node name="Caption" type="Label3D" parent="." unique_id=1448348320]
+[node name="Caption" type="Label3D" parent="." unique_id=1302241150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.09, -0.9)
 pixel_size = 0.0009
 billboard = 1
@@ -2129,14 +2129,14 @@ font_size = 40
 autowrap_mode = 3
 width = 1500.0
 
-[node name="SuccessScreen" type="Node3D" parent="." unique_id=946412872]
+[node name="SuccessScreen" type="Node3D" parent="." unique_id=1019522227]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.5)
 script = ExtResource("16_l0s6i")
 size = Vector2(1.2, 0.74)
 pixels_per_meter = 1300.0
 follow_player = true
 
-[node name="Sounds" type="Node3D" parent="." unique_id=377199610]
+[node name="Sounds" type="Node3D" parent="." unique_id=279518619]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -1)
 script = ExtResource("17_t6j54")
 extra = {
@@ -2145,26 +2145,26 @@ extra = {
 }
 beat_with = NodePath("../Heart/Cycle")
 
-[node name="PaceBar" type="Node3D" parent="." unique_id=2032929967]
+[node name="PaceBar" type="Node3D" parent="." unique_id=88714399]
 transform = Transform3D(0.8480481, 0, 0.52991927, 0, 1, 0, -0.52991927, 0, 0.8480481, -1.4, 1.17, -0.55)
 script = ExtResource("18_dbqmu")
 size = Vector2(0.7, 0.24)
 pixels_per_meter = 900.0
 
-[node name="ViewBar" type="Node3D" parent="." unique_id=1592419770]
+[node name="ViewBar" type="Node3D" parent="." unique_id=1238000476]
 transform = Transform3D(0.8480481, 0, 0.52991927, 0, 1, 0, -0.52991927, 0, 0.8480481, -1.4, 0.89, -0.55)
 script = ExtResource("18_dbqmu")
 size = Vector2(0.7, 0.24)
 pixels_per_meter = 900.0
 
-[node name="QuizPanel" type="Node3D" parent="." unique_id=1645603575]
+[node name="QuizPanel" type="Node3D" parent="." unique_id=904336628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.5)
 script = ExtResource("19_j6ek4")
 size = Vector2(1, 0.7)
 pixels_per_meter = 1000.0
 follow_player = true
 
-[node name="PausePanel" type="Node3D" parent="." unique_id=954423055]
+[node name="PausePanel" type="Node3D" parent="." unique_id=486383491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.38)
 script = ExtResource("20_n5r30")
 size = Vector2(0.62, 0.62)

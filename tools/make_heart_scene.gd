@@ -111,6 +111,7 @@ var EXPLODE := {
 	"aorta": [Vector3(0.12, 0.42, -0.04), "Aorta"],
 	"pulmonary_artery": [Vector3(-0.16, 0.4, 0.16), "PulmonaryArtery"],
 	"pulmonary_veins": [Vector3(0.5, 0.3, -0.2), "PulmonaryVeinUpper"],
+	"pulmonary_veins_lower": [Vector3(0.5, 0.3, -0.2), "PulmonaryVeinLower"],
 	"vena_cava": [Vector3(-0.5, 0.34, -0.12), "VenaCava"],
 	"heart_shell_back": [Vector3(0.0, -0.02, -0.42), "Wall"],
 	"lungs": [Vector3(0.3, 0.22, 0.0), "Lung"],
@@ -125,18 +126,20 @@ var EXPLODE := {
 ## papillary muscles as one piece, into the gap between its two chambers.
 ## A part that isn't listed goes to the model's own `explode_` marker.
 var EXPLODE_DETAILED := {
-	"right_atrium": Vector3(-0.75, 0.05, 0.05),
-	"right_ventricle": Vector3(-0.25, -0.55, 0.45),
-	"left_ventricle": Vector3(0.6, -0.4, 0.05),
+	# Kept clear of the panels: the heart rate and view panels on the left,
+	# the tutor on the right, and the panels that come up in front.
+	"right_atrium": Vector3(-0.62, 0.05, 0.05),
+	"right_ventricle": Vector3(-0.25, -0.5, 0.3),
+	"left_ventricle": Vector3(0.5, -0.4, 0.05),
 	"left_atrium": Vector3(0.45, 0.35, -0.45),
 	"septum_interventricular": Vector3(0.0, 0.0, 0.0),
 	"septum_interatrial": Vector3(0.0, 0.12, -0.3),
-	"valve_tricuspid": Vector3(-0.5, -0.15, 0.25),
-	"chordae_right": Vector3(-0.5, -0.15, 0.25),
-	"papillary_right": Vector3(-0.5, -0.15, 0.25),
-	"valve_mitral": Vector3(0.45, 0.05, -0.15),
-	"chordae_left": Vector3(0.45, 0.05, -0.15),
-	"papillary_left": Vector3(0.45, 0.05, -0.15),
+	"valve_tricuspid": Vector3(-0.45, -0.15, 0.18),
+	"chordae_right": Vector3(-0.45, -0.15, 0.18),
+	"papillary_right": Vector3(-0.45, -0.15, 0.18),
+	"valve_mitral": Vector3(0.4, 0.05, -0.15),
+	"chordae_left": Vector3(0.4, 0.05, -0.15),
+	"papillary_left": Vector3(0.4, 0.05, -0.15),
 	# The pulmonary trunk stays to the left of the aorta (the viewer's
 	# right), as it is in the whole heart, and each exit valve sits between
 	# its ventricle and its artery.

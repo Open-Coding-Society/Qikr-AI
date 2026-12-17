@@ -342,6 +342,7 @@
           "coronary_veins": {"name": "Coronary veins", "about": "They carry used blood from the heart's own muscle back to the right atrium."},
           "wall": {"name": "Heart wall", "about": "The muscle of the heart."},
           "pulmonary_vein_upper": {"name": "Pulmonary veins", "about": "They bring oxygen-rich blood back from the lungs to the left atrium."},
+          "pulmonary_vein_lower": {"name": "Pulmonary veins", "about": "They bring oxygen-rich blood back from the lungs to the left atrium."},
           "lung": {"name": "Lungs", "about": "Here blood drops off carbon dioxide and picks up oxygen. It leaves blue and comes back red."}
         }
       },
