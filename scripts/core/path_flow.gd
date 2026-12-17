@@ -9,7 +9,14 @@ extends Node3D
 ## end, and can surge with a beat (`beat_with`, a scripts/core/pulse.gd) the
 ## way blood moves in pushes, not as a steady stream.
 ##
+## With `follow` set to a scripts/core/cycle.gd the beads move as one of the
+## cycle's tracks says: blood through a valve only while the valve is open.
+## With `live` the route is read again whenever its places move (a model
+## pulled apart by scripts/core/exploded_view.gd).
+##
 ## It only runs while it is visible.
+
+const Cycle := preload("res://scripts/core/cycle.gd")
 
 ## The places the route goes through, in order. Their positions are read
 ## once, when the scene opens.
@@ -30,6 +37,13 @@ extends Node3D
 @export var beat_with: NodePath
 ## How much of the movement comes in pushes (0 is steady, 1 is all pushes).
 @export_range(0.0, 1.0) var surge := 0.7
+## A scripts/core/cycle.gd to keep time with, and the track that says how
+## fast the beads move at each moment (1 is fastest, 0 is still). Over a
+## whole cycle they still average `speed`.
+@export var follow: NodePath
+@export var track := ""
+## Follow the route's places when they move.
+@export var live := false
 ## Multiplies the speed; a lesson changes it to speed the flow up or down.
 var pace := 1.0
 
@@ -42,6 +56,9 @@ var _materials: Array[StandardMaterial3D] = []
 var _change_distance := -1.0
 var _travelled := 0.0
 var _push := 0.0
+var _places: Array[Node3D] = []
+var _points := PackedVector3Array()
+var _cycle: Cycle = null
 
 
 func _ready() -> void:
@@ -51,8 +68,12 @@ func _ready() -> void:
 		if place == null:
 			push_warning("PathFlow %s: there is no place at %s" % [name, path])
 			continue
-		points.append(to_local(place.global_position) if is_inside_tree() else place.position)
-	set_points(points)
+		_places.append(place)
+	set_points(_read_places())
+	if not follow.is_empty():
+		_cycle = get_node_or_null(follow) as Cycle
+		if _cycle == null:
+			push_warning("PathFlow %s: there is no cycle at %s" % [name, follow])
 	var beater := get_node_or_null(beat_with)
 	if beater and beater.has_signal("beat"):
 		beater.beat.connect(func() -> void: _push = 1.0)
@@ -64,6 +85,7 @@ func _ready() -> void:
 
 ## Sets the route from points in this node's own space, and makes the beads.
 func set_points(points: PackedVector3Array) -> void:
+	_points = points
 	_curve = Curve3D.new()
 	_curve.bake_interval = 0.02
 	for i in points.size():
@@ -76,8 +98,18 @@ func set_points(points: PackedVector3Array) -> void:
 	_change_distance = -1.0
 	if change_at >= 0 and change_at < points.size() and length > 0.0:
 		_change_distance = _curve.get_closest_offset(points[change_at])
-	_make_beads()
+	if _beads.size() != (count if length > 0.0 else 0):
+		_make_beads()
 	_place_beads()
+
+
+## Where the route's places are now, in this node's own space.
+func _read_places() -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for place in _places:
+		if is_instance_valid(place):
+			points.append(to_local(place.global_position) if is_inside_tree() else place.position)
+	return points
 
 
 ## Where a bead is after travelling `distance` meters along the route, in
@@ -106,6 +138,11 @@ func size_at(distance: float) -> float:
 ## How fast the beads move right now, in meters a second: steady when
 ## nothing beats, in pushes when something does.
 func speed_now() -> float:
+	if _cycle:
+		var usual := _cycle.mean(track)
+		var share := _cycle.value(track) / usual if usual > 0.0 else 1.0
+		# The gentle show moves the same way, slower.
+		return speed * pace * share * (0.6 if _cycle.gentle else 1.0)
 	if beat_with.is_empty() or surge <= 0.0:
 		return speed * pace
 	# A push starts at six times the speed and fades in a third of a
@@ -115,6 +152,10 @@ func speed_now() -> float:
 
 
 func _process(delta: float) -> void:
+	if live:
+		var now := _read_places()
+		if now != _points:
+			set_points(now)
 	_travelled += speed_now() * delta
 	_push = maxf(_push - delta * 3.0, 0.0)
 	_place_beads()
