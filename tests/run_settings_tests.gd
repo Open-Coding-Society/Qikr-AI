@@ -9,7 +9,7 @@ const SaveServiceScript := preload("res://scripts/save/save_service.gd")
 const LocalSaveBackend := preload("res://scripts/save/local_save_backend.gd")
 
 const TEST_SAVE := "user://test_settings_save.json"
-const KEYS := ["comfort", "room", "height", "reach", "pointer_hand", "far_grab", "snap_turn", "volume"]
+const KEYS := ["comfort", "room", "height", "reach", "pointer_hand", "far_grab", "snap_turn", "motion", "volume"]
 
 var saves: Node
 var made: Array[Node] = []
@@ -21,7 +21,7 @@ func tests() -> Array:
 		_test_text, _test_without_saves,
 		_test_new_settings_have_defaults, _test_room_follows_snap_turn, _test_sounds_follow_volume, _test_menu_opens_settings,
 		_test_lesson_height, _test_lesson_size, _test_height_and_size_reach_the_heart,
-		_test_black_room, _test_black_room_in_the_headset, _test_black_room_from_the_panel, _test_grab_from_afar]
+		_test_black_room, _test_black_room_in_the_headset, _test_black_room_from_the_panel, _test_grab_from_afar, _test_gentle_motion]
 
 
 func before_each() -> void:
@@ -55,7 +55,7 @@ func _clear_save() -> void:
 ## (there is no save service in the tree at all).
 func _panel(how := "given") -> Node:
 	var panel := SettingsPanel.new()
-	panel.size = Vector2(1.1, 1.09)
+	panel.size = Vector2(1.1, 1.21)
 	panel.pixels_per_meter = 1000.0
 	if how == "given":
 		panel.saves = saves
@@ -173,7 +173,7 @@ func _test_done_closes() -> void:
 func _test_everything_fits() -> void:
 	var panel: Node = await _opened()
 	var area := Rect2(Vector2.ZERO, Vector2(panel.viewport.size))
-	check("the panel is 1100 by 1090 pixels", panel.viewport.size == Vector2i(1100, 1090), panel.viewport.size)
+	check("the panel is 1100 by 1210 pixels", panel.viewport.size == Vector2i(1100, 1210), panel.viewport.size)
 	var all: Array = [panel.done_button]
 	for key in panel.buttons:
 		all.append_array(panel.buttons[key])
@@ -202,8 +202,9 @@ func _test_text() -> void:
 	check("text() has every row", lines[2] == "Room: [Real room] Black room" and lines[3] == "Lesson height: Lower [Usual] Higher"
 		and lines[4] == "Lesson size: Smaller [Full size]" and lines[5] == "Pointer hand: Left [Right]"
 		and lines[6] == "Snap from afar: [On] Off"
-		and lines[7] == "Turning: [Snap turn] Off" and lines[8] == "Sound: Off Quiet [Full]", lines)
-	check("text() ends with Done", lines[-1] == "Done" and lines.size() == 10, lines)
+		and lines[7] == "Turning: [Snap turn] Off" and lines[8] == "Motion: [Full] Gentle"
+		and lines[9] == "Sound: Off Quiet [Full]", lines)
+	check("text() ends with Done", lines[-1] == "Done" and lines.size() == 11, lines)
 	panel.choose("volume", 0.5)
 	check("text() follows a change", panel.text().contains("Sound: Off [Quiet] Full"))
 
@@ -458,3 +459,25 @@ class FakeHeadset extends RefCounted:
 
 	func get_supported_environment_blend_modes() -> Array:
 		return [XRInterface.XR_ENV_BLEND_MODE_OPAQUE, XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND] if can_blend else [XRInterface.XR_ENV_BLEND_MODE_OPAQUE]
+
+
+## The Motion setting reaches everything that moves a lot: a cycle (and what
+## follows it) and an exploded view.
+func _test_gentle_motion() -> void:
+	var room := _room()
+	var cycle: Node = load("res://scripts/core/cycle.gd").new()
+	room.add_child(cycle)
+	var view: Node3D = load("res://scripts/core/exploded_view.gd").new()
+	room.add_child(view)
+	var panel: Node = await _opened()
+	var row: Array = panel.buttons["motion"]
+	check("the settings have a Motion row: Full or Gentle", row.size() == 2 and row[0].text == "Full" and row[1].text == "Gentle"
+		and panel.text().contains("Motion: [Full] Gentle"), panel.text())
+	check("motion is full for a new learner", saves.setting("motion") == "full" and not cycle.gentle and not view.gentle)
+	panel.click(row[1])
+	check("pressing Gentle saves it and calms what moves at once", saves.setting("motion") == "gentle" and cycle.gentle and view.gentle)
+	var late: Node = load("res://scripts/core/cycle.gd").new()
+	room.add_child(late)
+	check("something that joins later starts gentle too", late.gentle)
+	panel.click(row[0])
+	check("pressing Full brings the full show back", saves.setting("motion") == "full" and not cycle.gentle and not view.gentle)
