@@ -174,6 +174,7 @@ var STRETCH_PARTS := {
 	"LeftFill": ["left_atrium", "valve_mitral", "left_ventricle"],
 	"ToBody": ["left_ventricle", "valve_aortic", "aorta"],
 	"Coronary": ["coronary_arteries"],
+	"CoronaryRight": ["coronary_arteries"],
 }
 
 ## What rides along with each part when it moves: paths from the Heart node.
@@ -438,10 +439,6 @@ func _read_model() -> void:
 	PULMONARY_TOP = _marker("flow_pulmonary_artery")
 	AORTA_TOP = _marker("flow_aorta")
 	LUNGS = Vector3(0.66, 0.52, -0.05)
-	if _model_path == DETAILED_MODEL and _real.find_child("aorta", true, false):
-		# The drop leaves by the aorta itself: the top of its arch, which
-		# is a little above the middle of the part.
-		AORTA_TOP = _marker("aorta") + Vector3(0, 0.1, 0)
 	_anchors = {
 		"RightAtrium": _marker("snap_right_atrium"),
 		"RightVentricle": _marker("snap_right_ventricle"),
@@ -923,6 +920,7 @@ func _stretches() -> Array:
 			["LeftFill", _chain("la_to_lv"), RED, "filling", 3, 0.02],
 			["ToBody", _chain("lv_to_aorta"), RED, "ejection", 5, 0.02],
 			["Coronary", _chain("coronary"), RED, "coronary", 4, 0.011],
+			["CoronaryRight", _chain("coronary_right"), RED, "coronary", 3, 0.011],
 		]
 		return all.filter(func(stretch) -> bool: return stretch[1].size() >= 2)
 	var veins := _marker("flow_pulmonary_veins") if _real else LEFT_ATRIUM + Vector3(0.12, 0.0, -0.04)

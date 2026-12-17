@@ -255,7 +255,7 @@ func _test_heart_loop_follows_the_blood() -> void:
 	var cycle := scene.get_node("Heart/Cycle")
 	for flow in stretches:
 		var flow_name := String(flow.name)
-		var wants := "coronary" if flow_name == "Coronary" else "filling" if flow_name.ends_with("Fill") else "ejection" if flow_name.begins_with("To") else "return"
+		var wants := "coronary" if flow_name.begins_with("Coronary") else "filling" if flow_name.ends_with("Fill") else "ejection" if flow_name.begins_with("To") else "return"
 		if flow.get_node_or_null(flow.follow) != cycle or flow.track != wants or not cycle.has_track(wants):
 			timing.append("%s follows %s on %s" % [flow_name, flow.follow, flow.track])
 	check("each stretch is pushed along by the heart's beat, on the track for its valve", timing.is_empty(), timing)
