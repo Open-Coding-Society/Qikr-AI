@@ -59,6 +59,7 @@ var _push := 0.0
 var _places: Array[Node3D] = []
 var _points := PackedVector3Array()
 var _cycle: Cycle = null
+var _moving := false
 
 
 func _ready() -> void:
@@ -87,11 +88,9 @@ func _ready() -> void:
 func set_points(points: PackedVector3Array) -> void:
 	_points = points
 	_curve = Curve3D.new()
-	# The beads are round, so the curve needn't know which way is up. A
-	# route that is followed as it moves is baked more coarsely: it is
-	# rebuilt every frame while its places move.
+	# The beads are round, so the curve needn't know which way is up.
 	_curve.up_vector_enabled = false
-	_curve.bake_interval = 0.05 if live else 0.02
+	_curve.bake_interval = 0.02
 	for i in points.size():
 		# Leaning each corner toward its neighbors rounds the route off.
 		var before := points[maxi(i - 1, 0)]
@@ -121,7 +120,27 @@ func _read_places() -> PackedVector3Array:
 func position_at(distance: float) -> Vector3:
 	if length <= 0.0:
 		return Vector3.ZERO
+	if _moving:
+		return _along_lines(fposmod(distance, length) / length)
 	return _curve.sample_baked(fposmod(distance, length))
+
+
+## Where a bead is a share of the way (0 to 1) along straight lines through
+## the route's places. Used while the places are moving: it costs almost
+## nothing, where rounding the route off again every frame does not.
+func _along_lines(share: float) -> Vector3:
+	if _points.size() < 2:
+		return _points[0] if _points.size() == 1 else Vector3.ZERO
+	var total := 0.0
+	for i in range(1, _points.size()):
+		total += _points[i - 1].distance_to(_points[i])
+	var left := share * total
+	for i in range(1, _points.size()):
+		var span := _points[i - 1].distance_to(_points[i])
+		if left <= span or i == _points.size() - 1:
+			return _points[i - 1].lerp(_points[i], clampf(left / span, 0.0, 1.0) if span > 0.0 else 0.0)
+		left -= span
+	return _points[_points.size() - 1]
 
 
 ## The color a bead has at that distance.
@@ -157,8 +176,14 @@ func speed_now() -> float:
 
 func _process(delta: float) -> void:
 	if live:
+		# While the places move the beads follow straight lines between
+		# them; the smooth route is made again once, when they come to rest.
 		var now := _read_places()
 		if now != _points:
+			_points = now
+			_moving = true
+		elif _moving:
+			_moving = false
 			set_points(now)
 	_travelled += speed_now() * delta
 	_push = maxf(_push - delta * 3.0, 0.0)
