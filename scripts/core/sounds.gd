@@ -7,7 +7,8 @@ extends Node3D
 ## files and a lesson can add its own sounds as data. A lesson scene adds one
 ## node with this script, named `Sounds`, where the sound should come from;
 ## scripts/core/lesson_scene.gd plays "grab", "right", "wrong" and "done" on
-## it when those things happen.
+## it when those things happen, and "apart" and "together" when the lesson's
+## exploded view opens and closes.
 ##
 ## A sound is a list of notes. A note is
 ##   [start_s, from_hz, to_hz, length_s, loudness]
@@ -21,6 +22,10 @@ const RECIPES := {
 	"done": [[0.0, 523.0, 523.0, 0.2, 0.4], [0.12, 659.0, 659.0, 0.2, 0.4], [0.24, 784.0, 784.0, 0.2, 0.4], [0.36, 1047.0, 1047.0, 0.55, 0.45]],
 	"beat": [[0.0, 78.0, 46.0, 0.11, 0.9], [0.27, 96.0, 58.0, 0.08, 0.7]],
 	"tap": [[0.0, 880.0, 880.0, 0.05, 0.25]],
+	# Something coming apart: a low thump, a rising sweep, then its parts
+	# settling one after another. And going back together: the same, backward.
+	"apart": [[0.0, 120.0, 52.0, 0.4, 0.75], [0.3, 180.0, 760.0, 0.6, 0.32], [0.34, 270.0, 1140.0, 0.55, 0.16], [0.95, 1175.0, 1175.0, 0.09, 0.2], [1.07, 1397.0, 1397.0, 0.09, 0.2], [1.19, 1568.0, 1568.0, 0.1, 0.2], [1.33, 1760.0, 1760.0, 0.5, 0.24], [1.33, 880.0, 880.0, 0.6, 0.14]],
+	"together": [[0.0, 1760.0, 1760.0, 0.09, 0.2], [0.1, 1568.0, 1568.0, 0.09, 0.2], [0.2, 1397.0, 1397.0, 0.09, 0.2], [0.25, 760.0, 180.0, 0.6, 0.32], [0.29, 1140.0, 270.0, 0.55, 0.16], [0.95, 70.0, 48.0, 0.35, 0.8], [1.0, 523.0, 523.0, 0.45, 0.16]],
 }
 const MIX_RATE := 22050
 
