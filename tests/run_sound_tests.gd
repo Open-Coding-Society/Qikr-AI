@@ -78,7 +78,9 @@ func _test_sounds_are_short_and_clean() -> void:
 			problems.append("%s is too quiet to hear (%d)" % [sound, peak])
 		if last > 600:
 			problems.append("%s ends with a click (%d)" % [sound, last])
-		if sounds.length_of(sound) > 1.2:
+		# "apart" and "together" cover the exploded view's 1.4 s animation.
+		var longest := 2.0 if sound in ["apart", "together"] else 1.2
+		if sounds.length_of(sound) > longest:
 			problems.append("%s is long (%.2f s)" % [sound, sounds.length_of(sound)])
 	check("no sound clips, clicks, drags on or is too quiet", problems.is_empty(), problems)
 	check("the beat is two thumps that fit inside a fast heartbeat", sounds.length_of("beat") < 0.4, sounds.length_of("beat"))
@@ -161,23 +163,38 @@ func _test_heart_has_a_heartbeat() -> void:
 	check("the heart lesson has sounds", sounds is Sounds)
 	if sounds == null:
 		return
-	var ventricles := scene.get_node("Heart/BeatVentricles")
-	check("the beat is heard when the ventricles squeeze", sounds.get_node_or_null(sounds.beat_with) == ventricles)
+	var cycle := scene.get_node("Heart/Cycle")
+	var squeeze_starts := 0.0
+	var squeeze_ends := 0.0
+	var lowest := INF
+	var highest := -INF
+	for i in 100:
+		var at := i / 100.0
+		var squeezed: float = cycle.value("ventricles", at)
+		if squeezed < lowest:
+			lowest = squeezed
+			squeeze_starts = at
+		if squeezed > highest:
+			highest = squeezed
+			squeeze_ends = at
+	check("the beat is heard when the ventricles squeeze", sounds.get_node_or_null(sounds.beat_with) == cycle and absf(cycle.beat_at - squeeze_starts) < 0.02, [sounds.beat_with, cycle.beat_at, squeeze_starts])
 	check("the sound comes from the heart", sounds.global_position.distance_to(scene.get_node("Heart").global_position) < 0.05)
-	check("lub and dub both fit inside one heartbeat", sounds.length_of("beat") < ventricles.period)
+	check("lub and dub both fit inside one heartbeat", sounds.length_of("beat") < cycle.period)
 	var dub: float = Sounds.RECIPES.beat[1][0]
-	check("the dub lands as the squeeze ends", absf(dub - ventricles.beat_time) < 0.08, dub)
+	var squeeze_time: float = (squeeze_ends - cycle.beat_at) * cycle.period
+	check("the dub lands as the squeeze ends", absf(dub - squeeze_time) < 0.08, [dub, squeeze_time])
 	sounds.played.clear()
-	ventricles.set_process(false)
-	ventricles._process(ventricles.delay + 2.5 * ventricles.period)
-	ventricles._process(ventricles.period)
-	check("the heartbeat is heard", Array(sounds.played).count("beat") == 2, sounds.played)
+	cycle.set_process(false)
+	cycle.phase = 0.5
+	for i in 100:
+		cycle.advance(cycle.period / 50.0)
+	check("the heartbeat is heard, once a beat", Array(sounds.played).count("beat") == 2, sounds.played)
 
 
 func _test_heart_sounds_follow_the_lesson() -> void:
 	var scene := _heart()
 	var sounds := scene.get_node("Sounds")
-	scene.get_node("Heart/BeatVentricles").set_process(false)
+	scene.get_node("Heart/Cycle").set_process(false)
 	sounds.played.clear()
 	var lesson: Dictionary = scene.lesson
 	var first: Dictionary = lesson.steps[0]

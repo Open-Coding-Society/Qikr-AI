@@ -182,47 +182,89 @@ func _put(object: GrabbableObject, zone: SnapZone) -> void:
 	object.drop(zone)
 
 
+## The stretches of blood that make up the heart's flow loop.
+func _stretches(loop: Node) -> Array:
+	return loop.get_children().filter(func(node) -> bool: return node is PathFlow) if loop else []
+
+
 func _test_heart_loop_waits_for_the_route() -> void:
 	var scene := _heart()
-	var loop := scene.get_node_or_null("Heart/FlowLoop")
-	check("the heart has a flow loop", loop is PathFlow)
-	if loop == null:
+	var loop: Node3D = scene.get_node_or_null("Heart/FlowLoop")
+	var stretches := _stretches(loop)
+	check("the heart has a flow loop, made of stretches of blood", loop != null and stretches.size() >= 6, stretches.size())
+	if stretches.is_empty():
 		return
-	check("it is hidden while the student still has to find the route", not loop.visible and not loop.is_processing())
+	var running := func() -> bool: return stretches.all(func(flow) -> bool: return flow.is_processing())
+	var resting := func() -> bool: return stretches.all(func(flow) -> bool: return not flow.is_processing())
+	check("it is hidden while the student still has to find the route", not loop.visible and resting.call())
 	for node_name in LABELS:
 		_put(scene.get_node("Labels/" + node_name), scene.get_node("Heart/Tags/" + node_name))
 	for node_name in FLOW.slice(0, 6):
 		_put(scene.get_node("BloodDrop"), scene.get_node("Heart/Flow/" + node_name))
 	check("...right up to the last place", not loop.visible)
 	_put(scene.get_node("BloodDrop"), scene.get_node("Heart/Flow/Aorta"))
-	check("once the route is traced, the blood keeps going round by itself", loop.visible and loop.is_processing())
+	check("once the route is traced, the blood keeps going round by itself", loop.visible and running.call())
 	_put(scene.get_node("NewValve"), scene.get_node("Heart/Seats/Mitral"))
 	check("and it stays after the valve is fixed", loop.visible)
+
+
+## How near a stretch of the given color passes a place: [meters, stretch name].
+func _nearest(stretches: Array, at: Vector3, red: bool) -> Array:
+	var best := [INF, ""]
+	for flow in stretches:
+		if (flow.color.r > flow.color.b) != red:
+			continue
+		for n in 400:
+			var gap: float = flow.to_global(flow.position_at(flow.length * n / 400.0)).distance_to(at)
+			if gap < best[0]:
+				best = [gap, String(flow.name)]
+	return best
 
 
 func _test_heart_loop_follows_the_blood() -> void:
 	var scene := _heart()
 	var loop: Node3D = scene.get_node("Heart/FlowLoop")
+	var stretches := _stretches(loop)
 	var problems := []
+	# A place's ring sits a little in front of the space it marks, so the
+	# blood, which runs down the middle of each space, passes within reach.
 	for i in FLOW.size():
-		var place: Node3D = scene.get_node("Heart/Flow/" + FLOW[i])
-		var closest := 9.0
-		var at := 0.0
-		for n in 400:
-			var distance: float = loop.length * n / 400.0
-			var gap: float = loop.to_global(loop.position_at(distance)).distance_to(place.global_position)
-			if gap < closest:
-				closest = gap
-				at = distance
-		if closest > 0.03:
-			problems.append("%s missed by %.2f m" % [FLOW[i], closest])
-		var wants_red := i >= 3
-		var is_red: bool = loop.color_at(minf(at + 0.01, loop.length - 0.001)) == loop.color_after
-		if is_red != wants_red:
-			problems.append("%s is the wrong color" % FLOW[i])
+		var at: Vector3 = scene.get_node("Heart/Flow/" + FLOW[i]).global_position
+		var wants_red := i >= 4
+		var right: Array = _nearest(stretches, at, wants_red)
+		var wrong: Array = _nearest(stretches, at, not wants_red)
+		if FLOW[i] == "Lungs":
+			# Blue goes into the lungs and red comes out: either color is right.
+			wrong = [INF, ""]
+			var red: Array = _nearest(stretches, at, true)
+			right = right if right[0] <= red[0] else red
+		if right[0] > 0.25:
+			problems.append("%s missed by %.2f m" % [FLOW[i], right[0]])
+		elif wrong[0] < right[0]:
+			problems.append("%s is nearer %s, the wrong color (%.2f m against %.2f m)" % [FLOW[i], wrong[1], wrong[0], right[0]])
 	check("the loop passes every place the student traced, blue to the lungs and red after", problems.is_empty(), problems)
-	check("blue is blue and red is red", loop.color.b > loop.color.r and loop.color_after.r > loop.color_after.b * 2.0)
-	check("it is pushed along by the ventricles", loop.get_node_or_null(loop.beat_with) == scene.get_node("Heart/BeatVentricles"))
-	var lap: float = loop.length / loop.speed
+	var colors := []
+	for flow in stretches:
+		var right_side: bool = String(flow.name).begins_with("FromBody") or String(flow.name) in ["RightFill", "ToLungs", "ToLungsRight"]
+		var is_blue: bool = flow.color.b > flow.color.r and flow.color_after == flow.color
+		var is_red: bool = flow.color.r > flow.color.b * 2.0 and flow.color_after == flow.color
+		if (right_side and not is_blue) or (not right_side and not is_red):
+			colors.append(String(flow.name))
+	check("blue is blue on the right side and red is red on the left", colors.is_empty(), colors)
+	var timing := []
+	var cycle := scene.get_node("Heart/Cycle")
+	for flow in stretches:
+		var flow_name := String(flow.name)
+		var wants := "coronary" if flow_name.begins_with("Coronary") else "filling" if flow_name.ends_with("Fill") else "ejection" if flow_name.begins_with("To") else "return"
+		if flow.get_node_or_null(flow.follow) != cycle or flow.track != wants or not cycle.has_track(wants):
+			timing.append("%s follows %s on %s" % [flow_name, flow.follow, flow.track])
+	check("each stretch is pushed along by the heart's beat, on the track for its valve", timing.is_empty(), timing)
+	var lap := 0.0
+	for flow_name in ["FromBody", "RightFill", "ToLungs", "FromLungs", "LeftFill", "ToBody"]:
+		var flow: Node = loop.get_node_or_null(flow_name)
+		lap += flow.length / flow.speed if flow else 0.0
 	check("one trip round takes a few seconds, slow enough to follow", lap > 4.0 and lap < 20.0, lap)
-	check("few enough beads to stay cheap in the headset", loop.get_child_count() <= 12, loop.get_child_count())
+	var beads := 0
+	for flow in stretches:
+		beads += flow.get_child_count()
+	check("few enough beads to stay cheap in the headset", beads <= 40, beads)

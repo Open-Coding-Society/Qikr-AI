@@ -220,8 +220,8 @@ func _test_heart_opens_at_rest() -> void:
 	check("the heart lesson has a heart rate panel", bar is ChoiceBar)
 	if bar == null:
 		return
-	check("it opens at rest", bar.text() == "Heart rate (60 beats a minute): [Resting] Exercising", bar.text())
-	check("at rest the heart beats as it was built", scene.get_node("Heart/BeatVentricles").rate == 1.0 and scene.get_node("Heart/BeatAtria").rate == 1.0)
+	check("it opens at rest", bar.text() == "Heart rate (72 beats a minute): [Resting] Exercising", bar.text())
+	check("at rest the heart beats as it was built", scene.get_node("Heart/Cycle").rate == 1.0 and scene.get_node("Heart/BeatVentricles").rate == 1.0 and scene.get_node("Heart/BeatAtria").rate == 1.0)
 	check("opening at rest isn't something the tutor talks over the intro for", scene.last_message.begins_with("This is a human heart"), scene.last_message)
 	check("the panel is beside the heart, in reach, and clear of the name slots",
 		bar.global_position.distance_to(scene.get_node("Heart").global_position) < 1.5 and bar.global_position.x < -0.95 and bar.global_position.y > 1.0 and bar.global_position.y < 1.9, bar.global_position)
@@ -240,16 +240,18 @@ func _test_heart_exercise() -> void:
 	var atria: Node = scene.get_node("Heart/BeatAtria")
 	var ventricles: Node = scene.get_node("Heart/BeatVentricles")
 	var leak: Node = scene.get_node("Heart/Leak/Beat")
-	check("the whole heart speeds up together", is_equal_approx(atria.rate, 130.0 / 60.0) and atria.rate == ventricles.rate and leak.rate == atria.rate, [atria.rate, ventricles.rate, leak.rate])
+	var cycle: Node = scene.get_node("Heart/Cycle")
+	check("the whole heart speeds up together", is_equal_approx(cycle.rate, 130.0 / 72.0) and atria.rate == cycle.rate and atria.rate == ventricles.rate and leak.rate == atria.rate, [cycle.rate, atria.rate, ventricles.rate, leak.rate])
 	check("the tutor says why", scene.last_message.contains("muscles use oxygen faster"), scene.last_message)
 	check("the press is heard", sounds.played[-1] == "tap", sounds.played)
-	ventricles.set_process(false)
+	# The heartbeat sound keeps time with the heart's cycle.
+	cycle.set_process(false)
 	sounds.played.clear()
 	for i in 180:
-		ventricles._process(1.0 / 60.0)
+		cycle._process(1.0 / 60.0)
 	var heard := Array(sounds.played).count("beat")
 	check("in three seconds the heartbeat is heard six or seven times, not three", heard == 6 or heard == 7, heard)
-	check("lub and dub still fit inside one fast beat", sounds.length_of("beat") < ventricles.period / ventricles.rate, sounds.length_of("beat"))
+	check("lub and dub still fit inside one fast beat", sounds.length_of("beat") < cycle.period / cycle.rate, sounds.length_of("beat"))
 
 
 func _test_heart_back_to_rest() -> void:
@@ -257,7 +259,7 @@ func _test_heart_back_to_rest() -> void:
 	scene.get_node("Heart/Tempo").ease_time = 0.0
 	scene.choose("pace", "exercise")
 	scene.choose("pace", "rest")
-	check("back at rest the heart is as it was built", scene.get_node("Heart/BeatVentricles").rate == 1.0)
+	check("back at rest the heart is as it was built", scene.get_node("Heart/Cycle").rate == 1.0 and scene.get_node("Heart/BeatVentricles").rate == 1.0)
 	check("the tutor says what a resting rate is", scene.last_message.contains("60 to 100 times a minute"), scene.last_message)
 	check("a choice that doesn't exist changes nothing", not scene.choose("pace", "sprint") and not scene.choose("volume", "rest") and scene.controls.pace.chosen == "rest")
 	scene.get_node("Heart/Tempo").ease_time = 1.5

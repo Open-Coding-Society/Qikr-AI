@@ -35,6 +35,8 @@ const ROWS := [
 		"options": [{"label": "On", "value": true}, {"label": "Off", "value": false}]},
 	{"key": "snap_turn", "title": "Turning", "default": true,
 		"options": [{"label": "Snap turn", "value": true}, {"label": "Off", "value": false}]},
+	{"key": "motion", "title": "Motion", "default": "full",
+		"options": [{"label": "Full", "value": "full"}, {"label": "Gentle", "value": "gentle"}]},
 	{"key": "volume", "title": "Sound", "default": 1.0,
 		"options": [{"label": "Off", "value": 0.0}, {"label": "Quiet", "value": 0.5}, {"label": "Full", "value": 1.0}]},
 ]

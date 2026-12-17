@@ -6,14 +6,15 @@ In the headset the student stays in their real room. The headset's cameras show 
 
 The first lesson is **Inside the heart**:
 
-1. Walk around a beating heart, many times real size, and look inside.
+1. Walk around a beating heart, many times real size, and look inside. Its walls are see-through, so the valves and the blood show.
+   Press **Explode heart** and the room dims a little, then the heart comes apart into its parts, each straight out from where it sits. Every part keeps working: the walls squeeze, the valves open and shut, and blood runs along its real routes in time with the beat. Point at a part to read what it does. **Whole** puts it back together.
 2. Grab six labels and put each on the chamber or valve it names. Reach for one, or point at it from where you stand: hold and swing it to its place, or click it and then click the place. Panel buttons snap too: point just beside one and the click still lands on it.
 3. Carry one drop of blood through the heart in order: body, right atrium, right ventricle, lungs, left atrium, left ventricle, body. It turns from blue to red at the lungs.
 4. One valve leaks. Work out which, and fit a replacement.
 
 A tutor panel explains every step and every mistake. At the end a success screen shows the score, the time, the mistakes and what the lesson taught, and the result is saved.
 
-The heart is a model made for this lesson (`lessons/biology/heart/heart.glb`): the four chambers, the four valves and the great vessels, opened at the front so you can see inside. The lesson's slots and waypoints are placed from markers inside the model, so a new version of the model drops in by re-running one tool.
+The heart is a model made for this lesson (`lessons/biology/heart/heart_exploded.glb`): 24 separate parts in their true places, from the chambers and valves to the heart strings and the coronary vessels. The lesson's slots, its explode layout and the blood's routes are placed from markers inside the model, so a new version of the model drops in by re-running one tool. If that file is missing or lacks what the lesson needs, the tool builds the lesson around the first heart (`heart.glb`, cut open at the front), and without that from simple shapes. What the heart does and when is written down, with sources, in [docs/HEART_BEHAVIOR.md](docs/HEART_BEHAVIOR.md).
 
 ## Run it on a laptop
 

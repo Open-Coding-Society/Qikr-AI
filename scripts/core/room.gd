@@ -45,6 +45,9 @@ const REACHES := {"small": 0.8, "full": 1.0}
 const MENU_ACTIONS := ["menu_button", "by_button"]
 ## Degrees one flick of the thumbstick turns the lesson around the player.
 const SNAP_TURN := 30.0
+## How far from the player the shell that dims the room is (meters): past
+## everything a lesson shows.
+const DIM_RADIUS := 6.0
 
 ## What the laptop camera looks at and walks around, and what a headset
 ## player's snap turn swings around (meters).
@@ -98,6 +101,10 @@ var _turn_ready := true
 ## stand in for it.
 var _xr = null
 var _built_environment: Environment
+
+## How much darker than usual everything around the lesson is (0 to 1).
+var dim := 0.0
+var _dim: MeshInstance3D = null
 
 
 func _ready() -> void:
@@ -213,8 +220,8 @@ func clear_virtual_room(background := Color(0.0, 0.0, 0.0, 0.0)) -> void:
 
 ## Applies the learner's settings: the room behind the lesson, seated or
 ## standing, how high and how big the lesson is, which hand points,
-## whether a thumbstick flick turns them, and whether things can be grabbed
-## from afar.
+## whether a thumbstick flick turns them, whether things can be grabbed
+## from afar, and how much things move (the "motion" setting).
 func apply_settings() -> void:
 	var saves := get_node_or_null("/root/SaveService")
 	var comfort: String = saves.setting("comfort", "standing") if saves else "standing"
@@ -226,6 +233,8 @@ func apply_settings() -> void:
 	snap_turn = bool(saves.setting("snap_turn", true)) if saves else true
 	set_far_grab(bool(saves.setting("far_grab", true)) if saves else true)
 	show_room(str(saves.setting("room", "real")) if saves else "real")
+	if is_inside_tree():
+		get_tree().call_group(&"motion", "set_gentle", (str(saves.setting("motion", "full")) if saves else "full") == "gentle")
 
 
 ## Turns snapping from afar on or off, for the controllers and the mouse:
@@ -252,6 +261,46 @@ func place_lesson(lower: float, look := 1.0) -> void:
 	# the drop is set in the lesson's own meters.
 	xr_origin.world_scale = 1.0 / lesson_look
 	xr_origin.position.y = lower / lesson_look
+
+
+## Darkens everything around the lesson by `amount` (0 is as usual, 1 is
+## black), so the lesson stands out: the real room seen through the headset,
+## or the built floor and sky. The lesson's own things stay as bright as
+## they were. It is a dark, see-through shell around the player, well
+## outside the lesson, drawn before anything else see-through.
+func set_dim(amount: float) -> void:
+	dim = clampf(amount, 0.0, 1.0)
+	if _dim == null:
+		if dim <= 0.0:
+			return
+		_dim = _make_dim()
+	_dim.visible = dim > 0.001
+	(_dim.material_override as StandardMaterial3D).albedo_color = Color(0.0, 0.0, 0.0, dim)
+	_dim.global_position = eye_position()
+	# The built floor is nearer than the shell, so it is faded as well.
+	for near in [$Floor, $Stage]:
+		near.transparency = dim * 0.6
+
+
+func _make_dim() -> MeshInstance3D:
+	var shell := SphereMesh.new()
+	shell.radius = DIM_RADIUS
+	shell.height = DIM_RADIUS * 2.0
+	shell.radial_segments = 24
+	shell.rings = 12
+	shell.flip_faces = true
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.render_priority = -100
+	var node := MeshInstance3D.new()
+	node.name = "Dim"
+	node.mesh = shell
+	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.top_level = true
+	add_child(node)
+	return node
 
 
 ## Where the player's eyes are: the headset in VR, the camera on a laptop.
@@ -281,6 +330,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _dim and _dim.visible:
+		_dim.global_position = eye_position()
 	if in_vr:
 		_read_snap_turn()
 		return
