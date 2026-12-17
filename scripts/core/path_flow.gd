@@ -87,7 +87,11 @@ func _ready() -> void:
 func set_points(points: PackedVector3Array) -> void:
 	_points = points
 	_curve = Curve3D.new()
-	_curve.bake_interval = 0.02
+	# The beads are round, so the curve needn't know which way is up. A
+	# route that is followed as it moves is baked more coarsely: it is
+	# rebuilt every frame while its places move.
+	_curve.up_vector_enabled = false
+	_curve.bake_interval = 0.05 if live else 0.02
 	for i in points.size():
 		# Leaning each corner toward its neighbors rounds the route off.
 		var before := points[maxi(i - 1, 0)]
