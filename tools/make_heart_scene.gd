@@ -694,6 +694,25 @@ func _beats(heart: Node3D) -> void:
 	if _real:
 		lower = [_beat_path("right_ventricle"), _beat_path("left_ventricle")]
 		ventricles.about_center = true
+	if _real:
+		# Every other part the model can squeeze by itself (a "contract"
+		# shape key) beats too: with the atria or with the ventricles, as the
+		# model says (`beat_group`) or as its name suggests.
+		for mesh in _real.find_children("*", "MeshInstance3D", true, false):
+			if mesh.find_blend_shape_by_name("contract") < 0:
+				continue
+			var path := NodePath("../Model/Body/" + str(_real.get_path_to(mesh)))
+			if upper.has(path) or lower.has(path):
+				continue
+			var extras: Dictionary = mesh.get_meta("extras", {})
+			var group := str(extras.get("beat_group", ""))
+			if group == "":
+				group = "atria" if ["atri", "vena_cava", "pulmonary_vein"].any(func(word) -> bool: return String(mesh.name).contains(word)) else "ventricles"
+			if group == "atria":
+				upper.append(path)
+			else:
+				lower.append(path)
+	atria.targets = upper
 	ventricles.targets = lower
 	ventricles.amount = 0.88
 	ventricles.follow = NodePath("../Cycle")
