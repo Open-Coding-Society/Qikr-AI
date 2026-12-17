@@ -65,6 +65,9 @@ signal focused(part: String)
 ## How near the player's aim has to pass a part's middle to pick it (meters).
 @export var focus_reach := 0.16
 
+## Names nearer each other than this (meters) would overlap: only one shows.
+@export var name_gap := 0.16
+
 ## True from the moment it is told to open.
 var is_open := false
 ## How far apart the parts are right now: 0 together, 1 fully apart.
@@ -93,6 +96,7 @@ var _glass: Array = []
 var _heights: Array[float] = []
 ## What is put away right now: node -> its collision layer before.
 var _away: Dictionary = {}
+var _since_tidy := 0.0
 
 
 func _ready() -> void:
@@ -164,6 +168,7 @@ func set_value(new_value: float, now := false) -> void:
 		_clock = _length() if is_open else 0.0
 		_apply()
 		_settle()
+		set_process(is_open)
 	else:
 		set_process(true)
 
@@ -226,10 +231,17 @@ func _gap() -> float:
 
 
 func _process(delta: float) -> void:
-	_clock = move_toward(_clock, _length() if is_open else 0.0, delta)
-	_apply()
+	var target := _length() if is_open else 0.0
+	if _clock != target:
+		_clock = move_toward(_clock, target, delta)
+		_apply()
 	if is_open:
 		_point()
+		# Something put down or picked up while it is open is tidied too.
+		_since_tidy += delta
+		if _since_tidy >= 0.25:
+			_since_tidy = 0.0
+			_tidy()
 	_settle()
 
 
@@ -319,7 +331,10 @@ func _swap_shown(open: bool) -> void:
 			if node == null:
 				continue
 			if open:
-				_was[node] = node.visible
+				# Opened again before it had finished closing, what it was
+				# before the first opening still stands.
+				if not _was.has(node):
+					_was[node] = node.visible
 				node.visible = list == show_when_open
 			elif _was.has(node):
 				node.visible = _was[node]
@@ -378,7 +393,7 @@ func _center_of(part: Node3D) -> Vector3:
 ## What a part is called in the lesson's data: its node's name in
 ## snake_case, so "RightAtrium" and "right_atrium" are the same part.
 func part_key(index: int) -> String:
-	return String(_parts[index].name).to_snake_case() if _parts[index] else ""
+	return String(_parts[index].name).to_snake_case() if _parts[index] and is_instance_valid(_parts[index]) else ""
 
 
 ## Where a part's middle is now, in the world.
@@ -426,6 +441,13 @@ func _place_names() -> void:
 		var at := part_center(i)
 		at.y += _heights[i] / 2.0 + 0.05
 		_names[i].global_position = at
+		# Where names would sit on top of each other, only the first shows
+		# (and the one pointed at).
+		if _names[i].visible and not picked:
+			for other in i:
+				if _names[other] and _names[other].visible and _names[other].global_position.distance_to(at) < name_gap:
+					_names[i].visible = false
+					break
 		_names[i].scale = Vector3.ONE * (1.2 if picked else 1.0)
 		_abouts[i].global_position = at
 		_abouts[i].offset = Vector2(0, -_abouts[i].font_size * 1.8)
