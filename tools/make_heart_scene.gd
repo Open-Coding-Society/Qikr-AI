@@ -134,19 +134,23 @@ var EXPLODE_DETAILED := {
 	"valve_tricuspid": Vector3(-0.5, -0.15, 0.25),
 	"chordae_right": Vector3(-0.5, -0.15, 0.25),
 	"papillary_right": Vector3(-0.5, -0.15, 0.25),
-	"valve_mitral": Vector3(0.35, 0.0, 0.3),
-	"chordae_left": Vector3(0.35, 0.0, 0.3),
-	"papillary_left": Vector3(0.35, 0.0, 0.3),
-	"valve_pulmonary": Vector3(-0.15, 0.3, 0.4),
-	"valve_aortic": Vector3(0.25, 0.42, 0.15),
-	"pulmonary_trunk": Vector3(-0.15, 0.55, 0.3),
-	"aorta": Vector3(0.2, 0.5, 0.0),
+	"valve_mitral": Vector3(0.45, 0.05, -0.15),
+	"chordae_left": Vector3(0.45, 0.05, -0.15),
+	"papillary_left": Vector3(0.45, 0.05, -0.15),
+	# The pulmonary trunk stays to the left of the aorta (the viewer's
+	# right), as it is in the whole heart, and each exit valve sits between
+	# its ventricle and its artery.
+	"valve_pulmonary": Vector3(0.05, 0.3, 0.4),
+	"valve_aortic": Vector3(0.3, 0.1, -0.05),
+	"pulmonary_trunk": Vector3(0.15, 0.55, 0.3),
+	"aorta": Vector3(-0.1, 0.5, 0.0),
 	"pulmonary_artery_left": Vector3(0.7, 0.45, -0.2),
 	"pulmonary_artery_right": Vector3(-0.65, 0.5, -0.2),
 	"vena_cava_superior": Vector3(-0.85, 0.45, 0.1),
 	"vena_cava_inferior": Vector3(-0.6, -0.3, 0.0),
 	"pulmonary_veins_left": Vector3(0.75, 0.1, -0.4),
-	"pulmonary_veins_right": Vector3(-0.55, 0.15, -0.5),
+	# Both sets of pulmonary veins stay by the left atrium, which they feed.
+	"pulmonary_veins_right": Vector3(0.0, 0.3, -0.75),
 	"coronary_arteries": Vector3(0.0, 0.0, -0.85),
 	"coronary_veins": Vector3(0.0, 0.0, -0.85),
 	"lungs": Vector3(0.6, 0.45, -0.3),
@@ -156,6 +160,21 @@ var EXPLODE_DETAILED := {
 ## times its size in front of a standing player, the parts go wider to the
 ## sides and back than up or toward the player.
 const EXPLODE_SPREAD := Vector3(2.0, 1.2, 1.3)
+
+## The parts each stretch of the blood's route runs through, in order (the
+## names of both hearts; the ones a model doesn't have are skipped).
+var STRETCH_PARTS := {
+	"FromBody": ["vena_cava", "vena_cava_superior", "right_atrium"],
+	"FromBodyBelow": ["vena_cava_inferior", "right_atrium"],
+	"RightFill": ["right_atrium", "valve_tricuspid", "right_ventricle"],
+	"ToLungs": ["right_ventricle", "valve_pulmonary", "pulmonary_artery", "pulmonary_trunk", "pulmonary_artery_left", "lungs"],
+	"ToLungsRight": ["pulmonary_trunk", "pulmonary_artery_right"],
+	"FromLungs": ["lungs", "pulmonary_veins", "pulmonary_veins_left", "left_atrium"],
+	"FromLungsRight": ["pulmonary_veins_right", "left_atrium"],
+	"LeftFill": ["left_atrium", "valve_mitral", "left_ventricle"],
+	"ToBody": ["left_ventricle", "valve_aortic", "aorta"],
+	"Coronary": ["coronary_arteries"],
+}
 
 ## What rides along with each part when it moves: paths from the Heart node.
 ## A part can go by more than one name (the names a newer model uses).
@@ -197,7 +216,7 @@ var _scene: Node3D
 ## The modeled heart, when there is one.
 var _real: Node3D = null
 ## The markers the blood's route goes through, to ride along with the parts.
-var _route_markers: Array[Marker3D] = []
+var _route_markers := {}
 var _model_path := ""
 ## With the model: where each label's line ends, where each of the blood
 ## drop's places is, and where each label slot floats.
@@ -673,6 +692,8 @@ func _beats(heart: Node3D) -> void:
 	cycle.tracks = CYCLE
 	# The beat is heard as the ventricles start to squeeze.
 	cycle.beat_at = 0.14
+	# And again as the exit valves shut.
+	cycle.second_beat_at = 0.48
 	_add(heart, cycle)
 	var atria: Node = Node.new()
 	atria.name = "BeatAtria"
@@ -823,6 +844,9 @@ func _sounds() -> void:
 	var sounds := _node(_scene, "Sounds", HEART_AT)
 	sounds.set_script(Sounds)
 	sounds.beat_with = NodePath("../Heart/Cycle")
+	# "Lub" as the ventricles start to squeeze and "dub" as they finish, each
+	# on the cycle's own mark, so they stay right at any heart rate.
+	sounds.extra = {"beat": [[0.0, 78.0, 46.0, 0.11, 0.9]], "beat2": [[0.0, 96.0, 58.0, 0.08, 0.7]]}
 	sounds.reach = 3.0
 
 
@@ -845,7 +869,9 @@ func _flow_loop(heart: Node3D) -> void:
 			marker.name = "%s%d" % [stretch[0], i + 1]
 			marker.position = points[i]
 			_add(route, marker)
-			_route_markers.append(marker)
+			if not _route_markers.has(stretch[0]):
+				_route_markers[stretch[0]] = []
+			_route_markers[stretch[0]].append(marker)
 			places.append(NodePath("../../Route/" + marker.name))
 		var flow := _node(loop, stretch[0])
 		flow.set_script(PathFlow)
@@ -925,6 +951,7 @@ func _explode(heart: Node3D) -> void:
 	var riders: Array[NodePath] = []
 	var rides := PackedInt32Array()
 	var boxes: Array[AABB] = []
+	var part_names: Array[String] = []
 	var names := EXPLODE.keys()
 	var own_markers: Array = _real.find_children("explode_*", "", true, false) if _real else []
 	if not own_markers.is_empty():
@@ -952,16 +979,29 @@ func _explode(heart: Node3D) -> void:
 				riders.append(NodePath("../" + rider))
 				rides.append(parts.size())
 		parts.append(view.get_path_to(part))
+		part_names.append(part_name)
 		offsets.append(offset)
 		boxes.append(_box_of(part))
 		if OS.has_environment("HEART_BOXES"):
 			print("BOX %s c=%s s=%s" % [part_name, _box_of(part).get_center().snappedf(0.01), _box_of(part).size.snappedf(0.01)])
-	# Each point of the blood's route rides with the part it is inside.
-	for marker in _route_markers:
-		var on := _part_at(marker.position, boxes)
-		if on >= 0:
+	# Each point of the blood's route rides with one of the parts its
+	# stretch runs through, and never with an earlier part than the point
+	# before it: blood goes vein, atrium, valve, ventricle, valve, artery.
+	for stretch in _route_markers:
+		var through: Array[int] = []
+		for part_name in STRETCH_PARTS.get(stretch, []):
+			if part_names.has(part_name):
+				through.append(part_names.find(part_name))
+		var reached := 0
+		for marker in _route_markers[stretch]:
+			if through.is_empty():
+				break
+			var choices: Array[AABB] = []
+			for index in through:
+				choices.append(boxes[index])
+			reached = maxi(reached, _part_at(marker.position, choices))
 			riders.append(NodePath("../Route/" + marker.name))
-			rides.append(on)
+			rides.append(through[reached])
 	view.parts = parts
 	view.offsets = offsets
 	view.riders = riders
@@ -1072,8 +1112,8 @@ func _box_of(part: Node) -> AABB:
 	return box
 
 
-## Which part a point belongs to: the smallest part whose box holds it, or
-## else the part whose middle is nearest.
+## Which of some boxes a point belongs to: the smallest one that holds it,
+## or else the one whose middle is nearest.
 func _part_at(point: Vector3, boxes: Array[AABB]) -> int:
 	var best := -1
 	for i in boxes.size():
