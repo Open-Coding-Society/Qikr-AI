@@ -49,7 +49,7 @@ func tests() -> Array:
 		_test_heart_scene_is_clean, _test_heart_view_control, _test_heart_slots_ride_their_parts,
 		_test_heart_placed_card_stays_on_its_slot, _test_heart_names_wait_for_their_labels,
 		_test_heart_flow_shown_while_open, _test_heart_flow_kept_once_earned_while_open, _test_heart_flow_kept_once_earned_before,
-		_test_heart_cards_wait_while_open, _test_heart_room_dims_while_open, _test_heart_rapid_toggles, _test_heart_budget,
+		_test_heart_cards_wait_while_open, _test_heart_room_dims_while_open, _test_heart_rapid_toggles, _test_heart_reopened_while_closing, _test_heart_budget,
 		_test_catalog_checks_explore]
 
 
@@ -901,6 +901,51 @@ func _test_heart_rapid_toggles() -> void:
 		if now[i].distance_to(start[i]) > 1e-3:
 			off.append("%s is %.4f m off" % [view.part_key(i), now[i].distance_to(start[i])])
 	check("after 20 quick presses and a close every part is back in place", off.is_empty() and not view.is_processing(), off)
+
+
+## Opened again before it finished closing, the view must still remember what
+## was showing before the first opening.
+func _test_heart_reopened_while_closing() -> void:
+	var scene := _heart()
+	var view: Node = scene.get_node("Heart/Explode")
+	var watched := ["Heart/FlowLoop", "Caption", "Heart/Model/ToLungs", "Heart/Model/FromLungs"]
+	var before := watched.map(func(path) -> bool: return scene.get_node(path).visible)
+	view.set_value(1.0)
+	_finish(view)
+	view.set_value(0.0)
+	for i in 20:
+		view._process(1.0 / 60.0)
+	view.set_value(1.0)
+	_finish(view)
+	view.set_value(0.0)
+	_finish(view)
+	var after := watched.map(func(path) -> bool: return scene.get_node(path).visible)
+	check("opening again part way through closing leaves nothing shown or hidden that shouldn't be", after == before, [before, after])
+	view.set_value(1.0, true)
+	view.aim_override = [view.part_center(0) + Vector3(0, 0, 2), Vector3(0, 0, -1)]
+	check("a view opened at once still follows where the player points", view.is_processing())
+	view._process(1.0 / 60.0)
+	check("and picks the part pointed at", view.focus == view.part_key(0), view.focus)
+	var shown := 0
+	var clashes := []
+	var labels: Array = view.find_children("*", "Label3D", false, false).filter(func(label) -> bool: return label.visible and label.font_size == 40)
+	for i in labels.size():
+		shown += 1
+		for j in i:
+			if labels[i].global_position.distance_to(labels[j].global_position) < view.name_gap * 0.99 and view.focus == "":
+				clashes.append("%s / %s" % [labels[i].text, labels[j].text])
+	check("names that would sit on top of each other are not both shown", shown > 5 and clashes.is_empty(), [shown, clashes])
+	scene.toggle_pause()
+	check("the pause panel coming up puts the heart back together", not view.is_open and scene.controls.view.chosen == "whole"
+		and scene.get_node("ViewBar").selected == "whole", scene.controls.view.chosen)
+	scene.toggle_pause()
+	var slot: SnapZone = scene.get_node("Heart/Tags/RightAtrium")
+	view.set_value(1.0, true)
+	var card: GrabbableObject = scene.get_node("Labels/RightAtrium")
+	check("an empty slot is out of sight while the heart is open", not slot.visible)
+	card.is_held = true
+	card.drop(slot)
+	check("and takes nothing while it is out of sight", not card.is_installed and scene.runner.mistakes() == 0)
 
 
 func _test_heart_budget() -> void:
