@@ -227,4 +227,6 @@ func _place_beads() -> void:
 		var distance := _travelled + length * float(i) / float(_beads.size())
 		_beads[i].position = position_at(distance)
 		_beads[i].scale = Vector3.ONE * maxf(size_at(distance), 0.001)
-		_beads[i].material_override = _materials[1] if color_at(distance) == color_after and _change_distance >= 0.0 else _materials[0]
+		var material := _materials[1] if _change_distance >= 0.0 and color_at(distance) == color_after else _materials[0]
+		if _beads[i].material_override != material:
+			_beads[i].material_override = material
