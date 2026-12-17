@@ -105,6 +105,25 @@ A control is something the student can switch that isn't scored, such as the hea
 
 In the scene, `node` is a `Node3D` with `scripts/ui/choice_bar.gd` and `target` is anything with `set_value(number)`, such as a `scripts/core/tempo.gd` that lists the scene's `pulse.gd` nodes. The first option is the one in use when the lesson opens. When the student picks another, the target gets its `value` and the tutor says its `say`.
 
+An option can carry a `"note"`, the short line shown beside the title while it is picked; without one the panel shows the value and the unit.
+
+## A model that comes apart
+
+A lesson whose scene has a `scripts/core/exploded_view.gd` can give each part of the model a name and a line about what it does:
+
+```json
+"explore": {
+  "node": "Heart/Explode",
+  "locked": "Put its label on first, then you will see what it does.",
+  "parts": {
+    "right_atrium": {"name": "Right atrium", "about": "Collects blood from the body.", "after": "biology.heart.label_right_atrium"},
+    "aorta": {"name": "Aorta", "about": "The body's biggest artery."}
+  }
+}
+```
+
+A part is named by its node's name in the model, in snake_case. `after` is a step: until it is done the part shows `?` and the `locked` line, so pulling the model apart never gives away an answer the student is still working on. A control opens and closes the view; its `target` is the same node, with values 0 and 1.
+
 ## Scoring
 
 `"score": {"start": 100, "per_mistake": 10, "per_hint": 0, "min": 0}`. Leave out what you don't change.
