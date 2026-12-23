@@ -2,6 +2,24 @@
 
 A mixed reality lesson for the Meta Quest 3, built in Godot 4.7.2 as a demo for [Qikr AI](https://www.qikr.ai/). Qikr makes AI tutors for schools. This shows what one of their lessons could be when a student can walk around it instead of reading about it.
 
+![The heart coming apart into its parts and going back together, with the blood still moving](docs/media/heart-explode.gif)
+
+[Run it on a laptop](#run-it-on-a-laptop) · [Run it on the Quest 3](#run-it-on-the-quest-3) · [Add a lesson](#add-a-lesson) · [Architecture](docs/ARCHITECTURE.md) · [Demo guide](docs/DEMO.md)
+
+**Where it stands:** the heart lesson plays from start to finish on a laptop with a mouse. The Quest build exports, but the lesson has not been tested on a headset yet.
+
+## What it shows
+
+| Pick a lesson | Name the parts | Take the heart apart |
+|---|---|---|
+| ![The lesson menu with Inside the heart selected](docs/media/menu.jpg) | ![A see-through heart with empty label slots and the tutor panel](docs/media/whole.jpg) | ![The heart pulled apart into named pieces](docs/media/exploded.jpg) |
+
+- **Learning by doing.** Students place labels, carry a drop of blood through the heart and replace a leaky valve.
+- **A tutor that explains mistakes.** Every step has a hint and a reason. The tutor is a local one for now, behind an interface where a real AI tutor could plug in.
+- **Lessons are data.** A new lesson is one entry in a JSON file and one scene. The engine code stays the same.
+
+## The heart lesson
+
 In the headset the student stays in their real room. The headset's cameras show the room around them, and only the lesson is drawn into it: the menu, the heart, the labels and the tutor's panel. There is no virtual room.
 
 The first lesson is **Inside the heart**:

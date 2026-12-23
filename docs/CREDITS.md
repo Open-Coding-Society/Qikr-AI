@@ -34,6 +34,7 @@ These files started as copies from [Open-Coding-Society/vr-game](https://github.
 - The flat cusps that stand in for the valves' own flaps until the model can move them are made by `tools/make_heart_scene.gd`.
 - The pink shape that stands in for the lungs, the labels, the blood drop and the replacement valve are Godot's own shapes, placed by `tools/make_heart_scene.gd`.
 - `cover.png` is a picture of the lesson's scene taken with `tools/shoot.gd`.
+- The pictures in `docs/media/` are taken from the running app. They show the detailed heart, so they carry the same credit: *BodyParts3D, (c) The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan*.
 - The app adds no third-party models, textures, fonts or sounds of its own.
 
 ## About
